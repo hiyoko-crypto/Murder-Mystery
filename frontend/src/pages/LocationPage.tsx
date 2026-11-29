@@ -9,7 +9,6 @@ import { useSceneTransition } from '../contexts/sceneTransitionContext'
 import { examineItem, fetchBriefing, type BriefingResult } from '../api/examine'
 import { suspectAvatarEmoji } from '../utils/avatar'
 import { portraitUrl } from '../utils/portraits'
-import { chime, discover, paper, ping } from '../utils/sfx'
 import { getExamine, hasSeenOnMap, hasVisited, hasVisitedAny, isRevealed, markSeenOnMap, markVisited } from '../utils/gameProgress'
 import ConfirmResetDialog from '../components/ConfirmResetDialog'
 import NotebookLauncher from '../components/notebook/NotebookLauncher'
@@ -122,7 +121,6 @@ function LocationView({ id }: { id: string }) {
       const locName = locations.find(l => l.id === res.unlocked_location)?.name ?? res.unlocked_location
       // A beat after the find is shown, so it reads as a consequence of it
       noteTimer.current = setTimeout(() => {
-        chime()
         setNote(tt(`${locName}が開放されました`, `${locName} is now open`))
       }, 2500)
       appendHistory({
@@ -144,7 +142,6 @@ function LocationView({ id }: { id: string }) {
   const handleExamine = async () => {
     if (examining) return
     setPanel('none')
-    ping()
 
     if (!cluesRef.current) {
       setExamining(true)
@@ -188,7 +185,6 @@ function LocationView({ id }: { id: string }) {
     setShown(d)
     say(tt(`${d.name}を発見した。`, `Found it: ${d.name}.`))
     if (fresh) {
-      discover()
       appendHistory({
         type: 'examine_location',
         locationId: id,
@@ -305,7 +301,6 @@ function LocationView({ id }: { id: string }) {
           />
           <GoldButton label={tt('移動', 'Move')} icon={<DoorOpen size={28} />} onClick={() => {
               if (panel !== 'move') {
-                paper()
                 setShown(null)
                 // Places that became reachable since the map was last opened get a NEW badge, once
                 setMapNew(unlockedLocations.filter(l => l !== id && !hasSeenOnMap(l)))

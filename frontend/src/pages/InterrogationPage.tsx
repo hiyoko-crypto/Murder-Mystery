@@ -10,7 +10,6 @@ import { callIndict } from '../api/examine'
 import { ArrowLeft, ChevronDown, ChevronUp, Gavel, Lock, Plus, Search, Send, X } from 'lucide-react'
 import NotebookLauncher from '../components/notebook/NotebookLauncher'
 import { AppHeader, DetectiveMark, GoldButton, OrnamentDivider, Panel, PaperCard, PortraitSilhouette } from '../components/ui/Noir'
-import { chime, solved, stamp } from '../utils/sfx'
 import ItemIcon from '../components/ItemIcon'
 import { EXPRESSIONS, portraitUrl, suspectIconUrl, type Expression } from '../utils/portraits'
 import type { Message } from '../types'
@@ -204,7 +203,6 @@ export default function InterrogationPage() {
         const text = tt(`🗺️ 新しい場所が解放されました：${locName}`, `🗺️ New area unlocked: ${locName}`)
         setMessages(prev => [...prev, { role: 'system', text }])
         setUnlockNotice({ id: res.unlocked_location, name: locName })
-        chime()
         appendHistory({
           type: 'unlock_location',
           locationId: res.unlocked_location,
@@ -245,7 +243,6 @@ export default function InterrogationPage() {
         setConfessing(true)
         deliverReply(confessionLine, () => {
           setTimeout(() => {
-            solved()
             setIndictResult({ message: win.message })
           }, 1200)
         })
@@ -268,7 +265,6 @@ export default function InterrogationPage() {
     accusationRef.current = []
     setShowEvidencePanel(false)
     setShowIndictFlash(true)
-    stamp()
     flashTimerRef.current = setTimeout(() => setShowIndictFlash(false), 1100)
 
     const openingLine = tt('犯人はあなただ！', `You're the culprit!`)

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SceneTransitionContext, type TransitionKind } from '../contexts/sceneTransitionContext'
-import { footsteps } from '../utils/sfx'
 import './SceneTransition.css'
 
 type Phase = 'idle' | 'out' | 'hold' | 'in'
@@ -26,7 +25,7 @@ export default function SceneTransition({ children }: { children: ReactNode }) {
     const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms))
 
     setPhase('out')
-    const hold = kind === 'walk' ? footsteps(3, 0.25) : kind === 'step' ? footsteps(2, 0.2) : 150
+    const hold = kind === 'walk' ? 750 : kind === 'step' ? 400 : 150
     later(() => {
       setPhase('hold')
       if (typeof to === 'number') navigate(to)

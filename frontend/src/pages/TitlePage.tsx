@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useGame } from '../contexts/GameContext'
 import { DetectiveMark, GoldButton, OrnamentDivider } from '../components/ui/Noir'
-import SoundToggle from '../components/SoundToggle'
 import type { Lang } from '../i18n'
 import './TitlePage.css'
 
@@ -26,7 +25,6 @@ export default function TitlePage() {
   return (
     <div className="noir">
       <div className="nr-scene nr-desk title">
-        <SoundToggle className="title__sound" />
         <div className="title__content">
           <div className="title__mark">
             <DetectiveMark size={64} />
