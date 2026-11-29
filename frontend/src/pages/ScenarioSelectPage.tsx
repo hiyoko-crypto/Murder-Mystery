@@ -81,7 +81,6 @@ export default function ScenarioSelectPage() {
             <span className="scn__prop scn__prop--envelope" />
             <span className="scn__prop scn__prop--note" />
             <span className="scn__prop scn__prop--polaroid" />
-            <span className="scn__prop scn__prop--clip-a" />
             <span className="scn__prop scn__prop--clip-b" />
           </div>
           {loading && <p className="scn__status nr-loading"><Loader2 size={22} className="nr-spin" />{tt('読み込み中…', 'Loading…')}</p>}
