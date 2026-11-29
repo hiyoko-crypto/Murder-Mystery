@@ -14,6 +14,7 @@ import ItemIcon from '../components/ItemIcon'
 import { EXPRESSIONS, portraitUrl, suspectIconUrl, type Expression } from '../utils/portraits'
 import type { Message } from '../types'
 import './InterrogationPage.css'
+import suspectVoices from '../data/suspectVoices.json'
 
 export default function InterrogationPage() {
   const { id } = useParams<{ id: string }>()
@@ -180,6 +181,10 @@ export default function InterrogationPage() {
 
   const suspectLine = (ja: string, en: string): Message => ({ role: 'suspect', text: tt(ja, en) })
 
+  // Each suspect has their own way of speaking in these fixed lines (gender, manner); the
+  // generic line is only the fallback for a suspect without an entry.
+  const voice = (suspectVoices as Record<string, Record<string, { accused: string; exasperated: string[]; confess: string }>>)[id ?? '']?.[lang]
+
   const getErrorReply = (): Message =>
     suspectLine('…（通信エラー。バックエンドを確認してください）', '…(Connection error. Please check the backend.)')
 
@@ -236,10 +241,12 @@ export default function InterrogationPage() {
           suspectId: suspect.id,
           summary: tt(`${suspect.name}を追及の末、自白させた`, `Pressed ${suspect.name} into a confession`),
         })
-        const confessionLine = suspectLine(
-          '……もう、ごまかせないみたいですね。……私が、やりました。',
-          "……There's no point pretending anymore. …I did it.",
-        )
+        const confessionLine: Message = voice
+          ? { role: 'suspect', text: voice.confess }
+          : suspectLine(
+              '……もう、ごまかせないみたいですね。……私が、やりました。',
+              "……There's no point pretending anymore. …I did it.",
+            )
         setConfessing(true)
         deliverReply(confessionLine, () => {
           setTimeout(() => {
@@ -268,7 +275,9 @@ export default function InterrogationPage() {
     flashTimerRef.current = setTimeout(() => setShowIndictFlash(false), 1100)
 
     const openingLine = tt('犯人はあなただ！', `You're the culprit!`)
-    const openingReply = suspectLine('……なぜそう思うんですか？', '…Why would you think that?')
+    const openingReply: Message = voice
+      ? { role: 'suspect', text: voice.accused }
+      : suspectLine('……なぜそう思うんですか？', '…Why would you think that?')
     setLastPlayerText(openingLine)
     setMessages(prev => [...prev, { role: 'player', text: openingLine }, openingReply])
     startTyping(openingReply)
@@ -290,7 +299,7 @@ export default function InterrogationPage() {
     setInterrogating(false)
     accusationRef.current = []
     if (confessing) return
-    const pool = lang === 'ja' ? EXASPERATED_JA : EXASPERATED_EN
+    const pool = voice?.exasperated ?? (lang === 'ja' ? EXASPERATED_JA : EXASPERATED_EN)
     deliverReply({ role: 'suspect', text: pool[Math.floor(Math.random() * pool.length)] })
   }
 

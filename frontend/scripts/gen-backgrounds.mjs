@@ -113,7 +113,7 @@ async function judge(img, name) {
   const instruction =
     `This is a background picture for a mystery game location called "${name}". ` +
     `Answer with JSON only: {"has_people": bool (any person or figure visible), ` +
-    `"has_text": bool (any readable letters, words, signs or logos), ` +
+    `"has_text": bool (a clearly readable word, sign, banner or logo that stands out; ignore tiny marks, tiny labels on small objects and decorative patterns), ` +
     `"has_white_border": bool (white or paper-like edge/border along the sides), ` +
     `"matches_place": bool (it clearly looks like "${name}" and nothing else)}`
   try {
