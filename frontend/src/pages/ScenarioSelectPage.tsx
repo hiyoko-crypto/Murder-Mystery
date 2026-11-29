@@ -73,6 +73,12 @@ export default function ScenarioSelectPage() {
         />
 
         <main className="scn__main">
+          <div className="scn__desk" aria-hidden="true">
+            <span className="scn__blank scn__blank--a" />
+            <span className="scn__blank scn__blank--b" />
+            <span className="scn__loose scn__loose--a" />
+            <span className="scn__loose scn__loose--b" />
+          </div>
           {loading && <p className="scn__status nr-loading"><Loader2 size={22} className="nr-spin" />{tt('読み込み中…', 'Loading…')}</p>}
           {error && <p className="scn__status is-error">{tt('シナリオの取得に失敗しました', 'Could not load scenarios')}</p>}
           {!loading && !error && scenarios.length === 0 && (
@@ -81,32 +87,34 @@ export default function ScenarioSelectPage() {
 
           {!loading && !error && (
             <div className="scn__grid">
-              {cards.map(({ info, thumb, tagline, ...s }) => {
-                return (
-                  <button
-                    key={s.id}
-                    className={`scn__card${s.active ? ' is-active' : ''}`}
-                    onClick={() => handleSelect(s.id)}
-                    disabled={selecting !== null}
-                  >
-                    <span className="scn__thumb" style={{ backgroundImage: `url(${thumb})` }} />
-                    <span className="scn__body">
-                      <span className="scn__title">{info?.title ?? scenarioLabel(s.id)}</span>
-                      {tagline && <span className="scn__summary">{tagline}</span>}
-                      <span className="scn__meta">
-                        {info && (
-                          <span className="scn__suspects">
-                            <Users size={16} /> {tt(`容疑者：${info.suspects.length}人`, `${info.suspects.length} suspects`)}
-                          </span>
-                        )}
-                        {selecting === s.id
-                          ? <span className="scn__badge">{tt('読み込み中…', 'Loading…')}</span>
-                          : s.active && <span className="scn__badge">{tt('前回選択', 'Last played')}</span>}
-                      </span>
+              {cards.map(({ info, thumb, tagline, ...s }, i) => (
+                <button
+                  key={s.id}
+                  className={`scn__card scn__card--${i % 3}${s.active ? ' is-active' : ''}`}
+                  onClick={() => handleSelect(s.id)}
+                  disabled={selecting !== null}
+                >
+                  <span className="scn__tab">CASE {String(i + 1).padStart(2, '0')}</span>
+                  {i === 0 && <span className="scn__clip" aria-hidden="true" />}
+                  <span className="scn__sheet">
+                    <span className="scn__photo">
+                      <span className="scn__thumb" style={{ backgroundImage: `url(${thumb})` }} />
                     </span>
-                  </button>
-                )
-              })}
+                    <span className="scn__title">{info?.title ?? scenarioLabel(s.id)}</span>
+                    {tagline && <span className="scn__summary">{tagline}</span>}
+                    <span className="scn__meta">
+                      {info && (
+                        <span className="scn__suspects">
+                          <Users size={16} /> {tt(`容疑者：${info.suspects.length}人`, `${info.suspects.length} suspects`)}
+                        </span>
+                      )}
+                      {selecting === s.id
+                        ? <span className="scn__badge">{tt('読み込み中…', 'Loading…')}</span>
+                        : s.active && <span className="scn__badge">{tt('前回選択', 'Last played')}</span>}
+                    </span>
+                  </span>
+                </button>
+              ))}
             </div>
           )}
         </main>
