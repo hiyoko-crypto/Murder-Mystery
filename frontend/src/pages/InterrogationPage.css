@@ -471,104 +471,24 @@
 
 /* ── Ending (confession) ── */
 
-.iv-ending {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.iv-ending::after {
-  content: '';
-  position: absolute;
+/* Fade to black between the confession and the ending */
+.iv__blackout {
+  position: fixed;
   inset: 0;
-  z-index: -1;
-  background: rgba(8, 6, 4, 0.55);
+  z-index: 90;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease-in;
 }
 
-.iv-ending__body {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 40px;
-  padding: 32px 56px;
-}
-
-.iv-ending__headline h1 {
-  font-weight: 900;
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  letter-spacing: 0.2em;
-  line-height: 1.2;
-}
-
-.iv-ending__sub {
-  color: var(--nr-gold-bright);
-  letter-spacing: 0.35em;
-  font-size: 1.2rem;
-}
-
-.iv-ending__label {
-  display: flex;
-  gap: 16px;
-  margin-top: 18px;
-  color: var(--nr-text-dim);
-  letter-spacing: 0.1em;
-}
-
-.iv-ending__paper {
-  transform: rotate(2deg);
-  text-align: center;
-}
-
-.iv-ending__masthead {
-  font-family: var(--nr-font-masthead);
-  font-size: 2.4rem;
-  line-height: 1.1;
-}
-
-.iv-ending__news {
-  font-family: var(--nr-font-headline);
-  font-weight: 800;
-  font-size: 2.2rem;
-  transform: scaleY(1.15);
-  margin: 6px 0 10px;
-}
-
-/* Newspaper photo of the culprit (grayscale, like newsprint) */
-.iv-ending__photo {
-  float: right;
-  width: 38%;
-  margin: 14px 0 8px 18px;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  background: #cbb892;
-  border: 1px solid rgba(42, 31, 20, 0.5);
-}
-
-.iv-ending__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  filter: grayscale(1) sepia(0.35) contrast(1.15);
-}
-
-.iv-ending__truth {
-  margin-top: 14px;
-  text-align: left;
-  white-space: pre-line;
-  line-height: 1.9;
-}
-
-.iv-ending__actions {
-  display: flex;
-  justify-content: center;
-  padding-bottom: 40px;
+.iv__blackout.is-on {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 @media (max-width: 900px) {
-  .iv__body,
-  .iv-ending__body {
+  .iv__body {
     grid-template-columns: 1fr;
   }
 }

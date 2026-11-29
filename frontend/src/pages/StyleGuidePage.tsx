@@ -6,6 +6,8 @@ import CaseFileCard from '../components/CaseFileCard'
 import MapView from '../components/MapView'
 import mapsData from '../data/maps.json'
 import { bakedBriefing, type BriefingResult } from '../api/examine'
+import EndingScreen from '../components/EndingScreen'
+import { portraitUrl } from '../utils/portraits'
 import CaseNotebookModal from '../components/notebook/CaseNotebookModal'
 import './StyleGuidePage.css'
 
@@ -55,6 +57,17 @@ export default function StyleGuidePage() {
           </div>
         </div>
       </div>
+    )
+  }
+  // /style-guide?ending previews the ending screen (for screenshots).
+  if (new URLSearchParams(window.location.search).has('ending')) {
+    return (
+      <EndingScreen
+        suspectName="エレナ・ロストヴァ"
+        portrait={portraitUrl('n_elena', 'resigned')}
+        confession="……もう、ごまかせないみたいね。……私が、やりました。"
+        message={'エレナは、休憩中に換気ダクトを通ってマーカスの楽屋に入り、真鍮の燭台で彼を殴った。内側から鍵がかかった部屋の謎は、ダクトが唯一の侵入経路だったことで解ける。ダクトの中から見つかった、E.R. と刻まれた銀のコンパクトが、動かぬ証拠だった。'}
+      />
     )
   }
   // /style-guide?notebook opens the notebook modal on load (for screenshots).

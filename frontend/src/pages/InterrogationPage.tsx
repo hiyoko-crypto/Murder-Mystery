@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useGame } from '../contexts/GameContext'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useScenario } from '../contexts/ScenarioContext'
@@ -9,16 +9,16 @@ import { sendChat } from '../api/chat'
 import { callIndict } from '../api/examine'
 import { ArrowLeft, ChevronDown, ChevronUp, Gavel, Lock, Plus, Search, Send, X } from 'lucide-react'
 import NotebookLauncher from '../components/notebook/NotebookLauncher'
-import { AppHeader, DetectiveMark, GoldButton, OrnamentDivider, Panel, PaperCard, PortraitSilhouette } from '../components/ui/Noir'
+import { AppHeader, DetectiveMark, GoldButton, Panel, PortraitSilhouette } from '../components/ui/Noir'
 import ItemIcon from '../components/ItemIcon'
 import { EXPRESSIONS, portraitUrl, suspectIconUrl, type Expression } from '../utils/portraits'
 import type { Message } from '../types'
 import './InterrogationPage.css'
 import suspectVoices from '../data/suspectVoices.json'
+import EndingScreen from '../components/EndingScreen'
 
 export default function InterrogationPage() {
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { go } = useSceneTransition()
   const { foundItems, refetchState, getConversation, setConversation } = useGame()
   const { lang, t, tt } = useLanguage()
@@ -53,8 +53,9 @@ export default function InterrogationPage() {
   const [interrogating, setInterrogating] = useState(false)
   // True from the moment the verdict check succeeds (drives the resigned face)
   const [confessing, setConfessing] = useState(false)
+  const [blackout, setBlackout] = useState(false)
   const [showIndictFlash, setShowIndictFlash] = useState(false)
-  const [indictResult, setIndictResult] = useState<{ message: string } | null>(null)
+  const [indictResult, setIndictResult] = useState<{ message: string; confession: string } | null>(null)
 
   const logEndRef = useRef<HTMLDivElement>(null)
   const dialogueScrollRef = useRef<HTMLDivElement>(null)
@@ -138,38 +139,7 @@ export default function InterrogationPage() {
   const resignedPortrait = portraitUrl(suspect.id, 'resigned')
 
   if (indictResult) {
-    return (
-      <div className="noir">
-        <div className="nr-scene iv-ending" style={{ backgroundImage: `url(${bgUrl})` }}>
-          <AppHeader sectionJa={tt('結末', 'Ending')} sectionEn={lang === 'ja' ? 'Ending' : undefined} />
-          <div className="iv-ending__body">
-            <div className="iv-ending__headline">
-              <h1 className="nr-gold-text">{tt('事件解決', 'Case Solved')}</h1>
-              <div className="iv-ending__sub">— CASE SOLVED —</div>
-              <OrnamentDivider style={{ width: 320, margin: '10px 0 0' }} />
-              <p className="iv-ending__label">
-                <span>{t('ending.confession')}</span>
-                <span>{suspect.name}</span>
-              </p>
-            </div>
-            <PaperCard className="iv-ending__paper">
-              <div className="iv-ending__masthead">The Daily Chronicle</div>
-              <div className="iv-ending__news">MURDER CASE SOLVED</div>
-              <OrnamentDivider />
-              {resignedPortrait && (
-                <div className="iv-ending__photo">
-                  <img src={resignedPortrait} alt={suspect.name} />
-                </div>
-              )}
-              <p className="iv-ending__truth">{indictResult.message}</p>
-            </PaperCard>
-          </div>
-          <div className="iv-ending__actions">
-            <GoldButton size="lg" variant="primary" label={t('ending.toTitle')} chevron onClick={() => navigate('/')} />
-          </div>
-        </div>
-      </div>
-    )
+    return <EndingScreen suspectName={suspect.name} portrait={resignedPortrait} confession={indictResult.confession} message={indictResult.message} />
   }
 
   const foundEvidenceItems = items.filter((item) => foundItems.includes(item.id))
@@ -250,9 +220,11 @@ export default function InterrogationPage() {
             )
         setConfessing(true)
         deliverReply(confessionLine, () => {
+          // Let the confession sink in, fade to black, and only then bring up the newspaper
           setTimeout(() => {
-            setIndictResult({ message: win.message })
-          }, 1200)
+            setBlackout(true)
+            setTimeout(() => setIndictResult({ message: win.message, confession: confessionLine.text }), 1600)
+          }, 3200)
         })
       } else {
         deliverReply({ role: 'suspect', text: res.text })
@@ -366,6 +338,7 @@ export default function InterrogationPage() {
         className={`nr-scene iv${interrogating ? ' is-accusing' : ''}`}
         style={{ backgroundImage: `url(${bgUrl})` }}
       >
+        <div className={`iv__blackout${blackout ? ' is-on' : ''}`} aria-hidden="true" />
         {showIndictFlash && (
           <div className="iv-flash">
             <span className="nr-gold-text">{tt('犯人はあなただ', "J'accuse!")}</span>
