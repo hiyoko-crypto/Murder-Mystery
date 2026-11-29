@@ -7,6 +7,7 @@ import { useScenario } from '../contexts/ScenarioContext'
 import { useSceneTransition } from '../contexts/sceneTransitionContext'
 import { fetchBriefing, type BriefingResult } from '../api/examine'
 import { paper } from '../utils/sfx'
+import { portraitUrl } from '../utils/portraits'
 import CaseFileCard from '../components/CaseFileCard'
 import PoirotIntro from '../components/PoirotIntro'
 import { AppHeader, GoldButton } from '../components/ui/Noir'
@@ -75,6 +76,8 @@ export default function OpeningPage() {
   }, [briefing])
 
   const firstLocation = locations(lang).find(l => l.id === firstLocationId)
+  // The victim's portrait (src/assets/portraits/<victimId>/neutral.webp) when it exists; otherwise the place photo
+  const victimPhoto = scenario?.victim ? portraitUrl(scenario.victim.id, 'neutral') : undefined
 
   return (
     <div className="noir">
@@ -111,8 +114,8 @@ export default function OpeningPage() {
               </div>
               <CaseFileCard
                 briefing={briefing}
-                photoUrl={firstLocationId ? locationBg(firstLocationId) : undefined}
-                photoCaption={firstLocation?.name}
+                photoUrl={victimPhoto ?? (firstLocationId ? locationBg(firstLocationId) : undefined)}
+                photoCaption={victimPhoto ? undefined : firstLocation?.name}
               />
             </div>
           )}
