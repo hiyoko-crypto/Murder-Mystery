@@ -56,7 +56,6 @@ function LocationView({ id }: { id: string }) {
   // Each press of Examine shows one more clue; nothing happens on its own
   const cluesRef = useRef<Discovery[] | null>(null)
   const cursorRef = useRef(0)
-  const freshRef = useRef<Set<string>>(new Set())
   const [shown, setShown] = useState<Discovery | null>(null)
   const [unlockBanner, setUnlockBanner] = useState<string | null>(null)
   const [mapNew, setMapNew] = useState<string[]>([])
@@ -157,7 +156,6 @@ function LocationView({ id }: { id: string }) {
           emoji: items.find(i => i.id === b.id)?.emoji ?? '📦',
           name: b.name,
         }))
-        freshRef.current = new Set(result.newly_found.map(i => i.id))
       } catch {
         say(tt('……うまくいかないな。もう一度調べてみよう。', 'Hm, that did not work. Let us try again.'))
         return
@@ -175,7 +173,9 @@ function LocationView({ id }: { id: string }) {
       return
     }
     const d = clues[cursorRef.current++]
-    const fresh = freshRef.current.has(d.itemId) && !isRevealed(d.itemId)
+    // "New" means this play-through has not shown it yet. The backend's newly/already-found split is
+    // not used: after a reload it remembers items the screen never showed.
+    const fresh = !isRevealed(d.itemId)
     releaseItem(d.itemId)
     setShown(d)
     if (fresh) {
