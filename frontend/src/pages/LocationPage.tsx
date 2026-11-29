@@ -184,17 +184,15 @@ function LocationView({ id }: { id: string }) {
     const fresh = !isRevealed(d.itemId)
     releaseItem(d.itemId)
     setShown(d)
+    say(tt(`${d.name}を発見した。`, `Found it: ${d.name}.`))
     if (fresh) {
       discover()
-      say(tt(`${d.name}を発見した。`, `Found it: ${d.name}.`))
       appendHistory({
         type: 'examine_location',
         locationId: id,
         itemIds: [d.itemId],
         summary: lang === 'ja' ? `${location.name}を調べ、${d.name}を発見` : `Examined ${location.name}, found ${d.name}`,
       })
-    } else {
-      say(tt(`${d.name}。先ほど見つけたものだ。`, `${d.name}: the one we found earlier.`))
     }
     void examineClueInBackground(d)
     if (cursorRef.current < clues.length) return
