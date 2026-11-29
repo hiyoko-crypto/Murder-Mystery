@@ -119,10 +119,6 @@ function LocationView({ id }: { id: string }) {
       const res = await examineItem(d.itemId, lang)
       if (!res.unlocked_location) return
       const locName = locations.find(l => l.id === res.unlocked_location)?.name ?? res.unlocked_location
-      // A beat after the find is shown, so it reads as a consequence of it
-      noteTimer.current = setTimeout(() => {
-        setNote(tt(`${locName}が開放されました`, `${locName} is now open`))
-      }, 2500)
       appendHistory({
         type: 'unlock_location',
         locationId: res.unlocked_location,
@@ -184,6 +180,15 @@ function LocationView({ id }: { id: string }) {
     releaseItem(d.itemId)
     setShown(d)
     say(tt(`${d.name}を発見した。`, `Found it: ${d.name}.`))
+    // The backend reports an unlock only on its first call (not after a reload), so the
+    // announcement comes from the scenario's own clue -> place link. A beat after the find.
+    const opens = scenario?.reveals[d.itemId]
+    if (fresh && opens) {
+      const placeName = locations.find(l => l.id === opens)?.name ?? opens
+      noteTimer.current = setTimeout(() => {
+        setNote(tt(`${placeName}が開放されました`, `${placeName} is now open`))
+      }, 2500)
+    }
     if (fresh) {
       appendHistory({
         type: 'examine_location',

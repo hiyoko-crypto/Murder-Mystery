@@ -29,6 +29,8 @@ export interface ApiScenario {
   locations: ApiLocation[]
   items: ApiItem[]
   victim: { id: string; name: string; description: string } | null
+  /** clue id -> place it opens (REVEALS edges); the screen announces these itself */
+  reveals: Record<string, string>
   displayNamesJa?: Record<string, string>
 }
 
@@ -131,8 +133,14 @@ function parseKgFormat(raw: any): ApiScenario {
     }
   }
 
+  const reveals: Record<string, string> = {}
+  for (const edge of kg.edges) {
+    if (edge.rel === 'REVEALS') reveals[edge.from] = edge.to
+  }
+
   return {
     scenarioId: raw.scenario_id ?? '',
+    reveals,
     suspects: suspectNodes.map((s: any) => ({
       id: s.id,
       name: s.properties?.name ?? s.id,

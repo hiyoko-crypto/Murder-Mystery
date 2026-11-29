@@ -98,7 +98,7 @@ function EvidenceTab() {
 
 export default function CaseNotebookModal({ onClose }: { onClose: () => void }) {
   const { lang } = useLanguage()
-  const [tab, setTab] = useState<Tab>('history')
+  const [tab, setTab] = useState<Tab>('evidence')
   const ja = lang === 'ja'
 
   const tabs: { key: Tab; label: string }[] = [

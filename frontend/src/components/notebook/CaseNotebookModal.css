@@ -15,15 +15,30 @@
 }
 
 .nb-panel {
+  position: relative;
   width: 100%;
   max-width: 1040px;
   height: min(760px, 90vh);
   display: flex;
   flex-direction: column;
-  background: var(--nr-panel-solid);
-  border: 1px solid var(--nr-gold-line);
-  box-shadow: var(--nr-frame), 0 18px 48px rgba(0, 0, 0, 0.7);
-  padding: 18px 22px 22px;
+  /* leather cover with a stitched inner edge */
+  background-color: #3a2517;
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 220, 160, 0.1), transparent 60%),
+    var(--nr-noise);
+  border: 1px solid #14100b;
+  border-radius: 6px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 220, 160, 0.12);
+  padding: 20px 26px 26px 34px;
+}
+
+.nb-panel::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1.5px dashed rgba(220, 180, 110, 0.4);
+  border-radius: 4px;
+  pointer-events: none;
 }
 
 .nb-header {
@@ -35,49 +50,86 @@
 }
 
 .nb-tabs {
+  position: relative;
+  z-index: 2;
   display: flex;
-  gap: 6px;
-  padding-left: 18px;
-  overflow-x: auto;
+  align-items: flex-end;
+  gap: 12px;
+  padding-left: 40px;
+  margin-bottom: -4px; /* the notes overlap the top edge of the page */
   flex-shrink: 0;
 }
 
+/* Sticky notes (付箋): coloured, slightly crooked, with a lighter glue strip on top */
 .nb-tab {
-  padding: 8px 22px 7px;
-  background: linear-gradient(180deg, #2a2016, #1a140e);
-  border: 1px solid var(--nr-gold-line);
-  border-bottom: none;
-  color: var(--nr-text-dim);
+  --note: #f6e27a;
+  position: relative;
+  padding: 12px 22px 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0 16%, rgba(255, 255, 255, 0) 16%),
+    var(--note);
+  border: 0;
+  border-radius: 2px 2px 1px 1px;
+  color: var(--nr-ink);
   font-family: var(--nr-font-ja);
   font-size: 0.95rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   white-space: nowrap;
-  transition: color 0.15s;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  transform: translateY(6px) rotate(var(--tilt, -1.5deg));
+  transform-origin: bottom center;
+  transition: transform 0.15s;
 }
 
+.nb-tab:nth-child(1) { --note: #f6e27a; --tilt: -2deg; }
+.nb-tab:nth-child(2) { --note: #f4a6b8; --tilt: 1.5deg; }
+.nb-tab:nth-child(3) { --note: #9fd3f0; --tilt: -1deg; }
+.nb-tab:nth-child(4) { --note: #b7e0a0; --tilt: 2deg; }
+.nb-tab:nth-child(5) { --note: #f7b987; --tilt: -1.5deg; }
+
 .nb-tab:hover {
-  color: var(--nr-text);
+  transform: translateY(2px) rotate(var(--tilt, 0deg));
 }
 
 .nb-tab.is-active {
-  background: #e3d0a8;
-  border-color: #e3d0a8;
-  color: var(--nr-ink);
-  font-weight: 700;
+  transform: translateY(-6px) rotate(0deg);
+  z-index: 1;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5);
 }
 
 .nb-page {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 18px 20px;
+  padding: 18px 20px 18px 44px;
   overflow: hidden;
-  background-color: #e3d0a8;
+  background-color: #efe3c4;
   background-image:
-    radial-gradient(ellipse at center, transparent 60%, rgba(92, 60, 24, 0.35) 100%),
+    linear-gradient(90deg, transparent 34px, rgba(176, 60, 50, 0.45) 34px 36px, transparent 36px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(80, 110, 150, 0.22) 31px 32px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(92, 60, 24, 0.3) 100%),
     var(--nr-noise);
   color: var(--nr-ink);
+  border-radius: 2px;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.15), 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Binding rings down the left edge */
+.nb-page::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  background:
+    radial-gradient(circle at 50% 50%, #1a120b 0 5px, transparent 6px) 0 0 / 18px 52px repeat-y,
+    radial-gradient(circle at 50% 50%, #c9ccd2 5.5px, #7d8189 8px, transparent 8.5px) 0 0 / 18px 52px repeat-y;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .nb-empty {
