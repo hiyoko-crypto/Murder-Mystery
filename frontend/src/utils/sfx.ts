@@ -16,11 +16,12 @@ const REVERB_SEND = 0.3
 let ctx: AudioContext | null = null
 let bus: GainNode | null = null
 
+/** Sound is off until the player turns it on with the speaker button. */
 export function isMuted(): boolean {
   try {
-    return localStorage.getItem(MUTE_KEY) === '1'
+    return localStorage.getItem(MUTE_KEY) !== '0'
   } catch {
-    return false
+    return true
   }
 }
 
