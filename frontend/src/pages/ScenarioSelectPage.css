@@ -156,6 +156,10 @@
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) brightness(0.8) saturate(0.85);
 }
 
+.scn__card--soon:hover:not(:disabled) {
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) brightness(0.8) saturate(0.85);
+}
+
 .scn__soon {
   position: absolute;
   left: 50%;
