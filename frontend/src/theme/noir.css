@@ -84,6 +84,15 @@
   pointer-events: none;
 }
 
+/* The detective's desk, used for the title, scenario and case-file screens */
+.nr-scene.nr-desk {
+  background-image: url('../assets/desk.webp');
+}
+
+.nr-scene.nr-desk::before {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(8, 6, 4, 0.55) 100%);
+}
+
 /* ── Gold text and ornaments ───────────────────────────────────────────── */
 
 .nr-gold-text {

@@ -9,7 +9,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(8, 6, 4, 0.6);
+  background: rgba(8, 6, 4, 0.12);
 }
 
 .opening__main {

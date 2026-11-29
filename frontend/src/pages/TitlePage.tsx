@@ -1,14 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useGame } from '../contexts/GameContext'
-import { BG_LIBRARY } from '../utils/backgroundMatch'
 import { DetectiveMark, GoldButton, OrnamentDivider } from '../components/ui/Noir'
 import SoundToggle from '../components/SoundToggle'
 import type { Lang } from '../i18n'
 import './TitlePage.css'
 
 // A study / library photo until a dedicated title illustration exists.
-const titleBg = BG_LIBRARY.find(b => b.keywords.includes('study'))?.url ?? BG_LIBRARY[0].url
 
 const LANGS: { value: Lang; label: string }[] = [
   { value: 'ja', label: '日本語' },
@@ -27,7 +25,7 @@ export default function TitlePage() {
 
   return (
     <div className="noir">
-      <div className="nr-scene title" style={{ backgroundImage: `url(${titleBg})` }}>
+      <div className="nr-scene nr-desk title">
         <SoundToggle className="title__sound" />
         <div className="title__content">
           <div className="title__mark">

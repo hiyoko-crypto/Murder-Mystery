@@ -79,8 +79,7 @@ export default function OpeningPage() {
   return (
     <div className="noir">
       <div
-        className="nr-scene opening"
-        style={firstLocationId ? { backgroundImage: `url(${locationBg(firstLocationId)})` } : undefined}
+        className="nr-scene nr-desk opening"
       >
         <AppHeader
           sectionJa={tt('事件ファイル', 'Case File')}

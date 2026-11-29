@@ -10,7 +10,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse at center, rgba(8, 6, 4, 0.45) 0%, rgba(8, 6, 4, 0.85) 100%);
+  background: radial-gradient(ellipse at center, rgba(8, 6, 4, 0.1) 0%, rgba(8, 6, 4, 0.45) 100%);
 }
 
 .title__sound {

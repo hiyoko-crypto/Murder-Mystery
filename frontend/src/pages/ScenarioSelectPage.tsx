@@ -65,7 +65,7 @@ export default function ScenarioSelectPage() {
 
   return (
     <div className="noir">
-      <div className="nr-scene scn">
+      <div className="nr-scene nr-desk scn">
         <AppHeader
           sectionJa={tt('シナリオ選択', 'Select a Scenario')}
           sectionEn={lang === 'ja' ? 'Select a Scenario' : undefined}
@@ -76,8 +76,6 @@ export default function ScenarioSelectPage() {
           <div className="scn__desk" aria-hidden="true">
             <span className="scn__blank scn__blank--a" />
             <span className="scn__blank scn__blank--b" />
-            <span className="scn__loose scn__loose--a" />
-            <span className="scn__loose scn__loose--b" />
           </div>
           {loading && <p className="scn__status nr-loading"><Loader2 size={22} className="nr-spin" />{tt('読み込み中…', 'Loading…')}</p>}
           {error && <p className="scn__status is-error">{tt('シナリオの取得に失敗しました', 'Could not load scenarios')}</p>}
