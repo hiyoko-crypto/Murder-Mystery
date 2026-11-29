@@ -103,6 +103,13 @@ export default function OpeningPage() {
           )}
           {briefing && (
             <div className="opening__file">
+              {/* Papers on the desk, peeking out from under the case file */}
+              <div className="desk" aria-hidden="true">
+                <span className="desk__sheet desk__sheet--a" />
+                <span className="desk__sheet desk__sheet--b" />
+                <span className="desk__envelope"><i className="desk__seal" /></span>
+                <span className="desk__note"><b /><b /><b /></span>
+              </div>
               <CaseFileCard
                 briefing={briefing}
                 photoUrl={firstLocationId ? locationBg(firstLocationId) : undefined}
