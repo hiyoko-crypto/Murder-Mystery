@@ -380,12 +380,15 @@
 .iv__input {
   flex: 1;
   min-width: 0;
-  padding: 11px 14px;
+  min-height: 104px;
+  padding: 12px 14px;
   background: rgba(8, 6, 4, 0.7);
   border: 1px solid var(--nr-gold-line);
   color: var(--nr-text);
   font-family: var(--nr-font-ja);
-  font-size: 0.98rem;
+  font-size: 1.12rem;
+  line-height: 1.6;
+  resize: vertical;
 }
 
 .iv__input::placeholder {
@@ -399,7 +402,7 @@
 }
 
 .iv__send {
-  width: 46px;
+  width: 56px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

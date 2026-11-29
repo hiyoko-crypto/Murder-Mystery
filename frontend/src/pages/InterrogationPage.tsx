@@ -510,11 +510,18 @@ export default function InterrogationPage() {
             )}
 
             <div className="iv__input-row">
-              <input
+              <textarea
                 className="iv__input"
+                rows={3}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && handleSend()}
+                onKeyDown={(e) => {
+                  // Enter sends; Shift+Enter starts a new line (not while a Japanese IME is converting)
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault()
+                    handleSend()
+                  }
+                }}
                 placeholder={
                   selectedEvidence
                     ? t('interro.comment')
