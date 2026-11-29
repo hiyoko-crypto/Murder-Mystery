@@ -91,7 +91,6 @@ export default function ScenarioSelectPage() {
                   onClick={() => handleSelect(s.id)}
                   disabled={selecting !== null}
                 >
-                  <span className="scn__tab">CASE {String(i + 1).padStart(2, '0')}</span>
                   {i === 0 && <span className="scn__clip" aria-hidden="true" />}
                   <span className="scn__sheet">
                     <span className="scn__photo">
@@ -112,7 +111,6 @@ export default function ScenarioSelectPage() {
               ))}
               {Array.from({ length: Math.max(0, FOLDER_SLOTS - cards.length) }, (_, k) => (
                 <div key={`soon-${k}`} className="scn__card scn__card--soon" aria-hidden="true">
-                  <span className="scn__tab">CASE {String(cards.length + k + 1).padStart(2, '0')}</span>
                   <span className="scn__soon">COMING SOON</span>
                 </div>
               ))}
