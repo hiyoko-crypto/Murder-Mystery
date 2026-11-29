@@ -87,13 +87,16 @@
 }
 
 .timeline-time-input {
-  width: 100px;
-  flex-shrink: 0;
-}
-
-.timeline-suspect-select {
   flex: 1;
   min-width: 0;
+}
+
+/* Only the dropdown arrow is needed here: it moves the entry to another column */
+.timeline-suspect-select {
+  flex: 0 0 44px;
+  width: 44px;
+  padding-left: 6px;
+  padding-right: 2px;
 }
 
 .timeline-time-input,

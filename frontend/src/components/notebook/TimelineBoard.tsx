@@ -50,7 +50,7 @@ function Column({
               <div className="timeline-card-row">
                 <input
                   className="timeline-time-input"
-                  placeholder={lang === 'ja' ? '時刻（例：20:15）' : 'Time (e.g. 20:15)'}
+                  placeholder={lang === 'ja' ? '時刻 20:15' : 'Time 20:15'}
                   value={entry.time}
                   onChange={(e) => updateTimelineEntry(entry.id, { time: e.target.value })}
                 />
