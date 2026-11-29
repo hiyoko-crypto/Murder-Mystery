@@ -54,48 +54,62 @@
   z-index: 2;
   display: flex;
   align-items: flex-end;
-  gap: 12px;
-  padding-left: 40px;
-  margin-bottom: -4px; /* the notes overlap the top edge of the page */
+  gap: 10px;
+  padding-left: 44px;
+  margin-bottom: -18px; /* the flags overlap the top edge of the page */
   flex-shrink: 0;
+  pointer-events: none; /* only the flags themselves take clicks */
 }
 
-/* Sticky notes (付箋): coloured, slightly crooked, with a lighter glue strip on top */
+/* Page flags (付箋): stuck on and straight, they never move. The upper part sticks out
+   above the page and is opaque; the lower part is the see-through film lying on the page. */
 .nb-tab {
   --note: #f6e27a;
+  pointer-events: auto;
   position: relative;
-  padding: 12px 22px 8px;
+  min-width: 96px;
+  height: 52px;
+  display: flex;
+  align-items: flex-start; /* label on the opaque part, above the page edge */
+  justify-content: center;
+  padding: 6px 16px 0;
+  line-height: 1.5;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0 16%, rgba(255, 255, 255, 0) 16%),
-    var(--note);
+    linear-gradient(180deg, var(--note) 0 60%, color-mix(in srgb, var(--note) 55%, transparent) 60% 100%);
   border: 0;
-  border-radius: 2px 2px 1px 1px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 2px 2px 0 0;
   color: var(--nr-ink);
   font-family: var(--nr-font-ja);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+  text-align: center;
   white-space: nowrap;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
-  transform: translateY(6px) rotate(var(--tilt, -1.5deg));
-  transform-origin: bottom center;
-  transition: transform 0.15s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
-.nb-tab:nth-child(1) { --note: #f6e27a; --tilt: -2deg; }
-.nb-tab:nth-child(2) { --note: #f4a6b8; --tilt: 1.5deg; }
-.nb-tab:nth-child(3) { --note: #9fd3f0; --tilt: -1deg; }
-.nb-tab:nth-child(4) { --note: #b7e0a0; --tilt: 2deg; }
-.nb-tab:nth-child(5) { --note: #f7b987; --tilt: -1.5deg; }
-
-.nb-tab:hover {
-  transform: translateY(2px) rotate(var(--tilt, 0deg));
+/* the cut line between the opaque flag and the film */
+.nb-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 60%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.14);
 }
 
+.nb-tab:nth-child(1) { --note: #f6e27a; }
+.nb-tab:nth-child(2) { --note: #f4a6b8; }
+.nb-tab:nth-child(3) { --note: #9fd3f0; }
+.nb-tab:nth-child(4) { --note: #b7e0a0; }
+.nb-tab:nth-child(5) { --note: #f7b987; }
+
+/* The open tab is marked, not moved: dark label and a bar along the bottom of the film */
 .nb-tab.is-active {
-  transform: translateY(-6px) rotate(0deg);
-  z-index: 1;
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 -4px 0 var(--nr-ink);
+  color: #000;
 }
 
 .nb-page {
@@ -104,7 +118,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 18px 20px 18px 44px;
+  padding: 34px 20px 18px 44px;
   overflow: hidden;
   background-color: #efe3c4;
   background-image:
