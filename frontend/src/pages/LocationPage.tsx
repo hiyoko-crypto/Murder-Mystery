@@ -110,6 +110,9 @@ function LocationView({ id }: { id: string }) {
 
   // Looking at a clue also "examines" it on the backend, which can open a new place.
   const examineClueInBackground = async (d: Discovery) => {
+    // Only clues that open a place need the backend call (which also makes the local LLM
+    // translate the clue: slow, and it queues up the next Examine behind it).
+    if (!scenario?.reveals[d.itemId]) return
     try {
       const res = await examineItem(d.itemId, lang)
       if (!res.unlocked_location) return
@@ -181,6 +184,11 @@ function LocationView({ id }: { id: string }) {
     if (fresh && opens) {
       const placeName = locations.find(l => l.id === opens)?.name ?? opens
       setNote(tt(`${placeName}が開放されました`, `${placeName} is now open`))
+      // Start searching that place now, so it is ready by the time Poirot walks there. Its clues
+      // stay hidden until shown (the backend marks them found as soon as it is searched).
+      void getExamine(opens, lang).then(r => {
+        if (r) holdItems([...r.newly_found, ...r.already_found].map(i => i.id))
+      })
     }
     if (fresh) {
       appendHistory({

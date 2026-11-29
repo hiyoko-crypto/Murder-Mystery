@@ -133,9 +133,15 @@ function parseKgFormat(raw: any): ApiScenario {
     }
   }
 
+  // A clue can open a place in two ways: a REVEALS edge, or the place's own
+  // unlock_from_item rule (examine_rules). Both are read here.
   const reveals: Record<string, string> = {}
   for (const edge of kg.edges) {
     if (edge.rel === 'REVEALS') reveals[edge.from] = edge.to
+  }
+  const rules = (raw.examine_rules?.locations ?? {}) as Record<string, { unlock_from_item?: string | null }>
+  for (const [locId, rule] of Object.entries(rules)) {
+    if (rule?.unlock_from_item) reveals[rule.unlock_from_item] = locId
   }
 
   return {
