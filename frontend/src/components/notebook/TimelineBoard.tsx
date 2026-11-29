@@ -20,13 +20,14 @@ function Column({
   lang: string
 }) {
   const { addTimelineEntry, updateTimelineEntry, removeTimelineEntry, reorderTimeline } = useCaseNotes()
+  const face = suspectIconUrl(columnId)
   const [dragId, setDragId] = useState<string | null>(null)
   const dragOverId = useRef<string | null>(null)
 
   return (
     <div className="timeline-column">
       <div className="timeline-column-header">
-        {suspectIconUrl(columnId) && <img className="timeline-column-face" src={suspectIconUrl(columnId)} alt="" />}
+        {face && <img className="timeline-column-face" src={face} alt="" />}
         <span>{title}</span>
       </div>
       <div className="timeline-column-list">

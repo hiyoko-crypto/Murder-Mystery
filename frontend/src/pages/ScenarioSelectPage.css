@@ -7,9 +7,11 @@
 }
 
 .scn__main {
+  position: relative;
   flex: 1;
   min-height: 0;
   padding: 24px 48px 0;
+  overflow: hidden;
 }
 
 .scn__status {
@@ -18,11 +20,6 @@
 
 .scn__status.is-error {
   color: #e39a8f;
-}
-
-.scn__main {
-  position: relative;
-  overflow: hidden;
 }
 
 .scn__grid {

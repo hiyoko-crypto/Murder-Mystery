@@ -75,11 +75,6 @@
 
 .iv__nameplate,
 .iv__dialogue,
-.iv__unlock {
-  position: relative;
-  z-index: 1;
-}
-
 .iv__portrait > * {
   max-height: 100%;
   width: auto;
@@ -202,6 +197,8 @@
 }
 
 .iv__unlock {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;

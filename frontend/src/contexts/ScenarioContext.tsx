@@ -11,6 +11,9 @@ const GENERATED_BG = import.meta.glob('../assets/backgrounds/*/*.jpg', {
   import: 'default',
 }) as Record<string, string>
 
+const generatedBgUrl = (scenarioId: string, locationId: string): string | undefined =>
+  GENERATED_BG[`../assets/backgrounds/${scenarioId}/${locationId}.jpg`]
+
 const STATIC_BG: Record<string, string> = {
   garden:   BG_LIBRARY[0].url,
   ballroom: BG_LIBRARY[1].url,
@@ -75,14 +78,13 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
     // used, not just browsed — each of these is the one we've committed to
     // showing for that location, so it's a real "use," not casual browsing.
     for (const [id, match] of bgMatches) {
-      if (GENERATED_BG[`../assets/backgrounds/${scenario.scenarioId}/${id}.jpg`]) continue // not an Unsplash photo
+      if (generatedBgUrl(scenario.scenarioId, id)) continue // not an Unsplash photo
       triggerUnsplashDownload(match.credit.unsplashId)
     }
   }, [scenario, bgMatches])
 
   // A generated illustration (scripts/gen-backgrounds.mjs) wins over the photo match.
-  const generatedBg = (id: string): string | undefined =>
-    scenario ? GENERATED_BG[`../assets/backgrounds/${scenario.scenarioId}/${id}.jpg`] : undefined
+  const generatedBg = (id: string): string | undefined => (scenario ? generatedBgUrl(scenario.scenarioId, id) : undefined)
   const locationBg = (id: string) => generatedBg(id) ?? bgMap[id] ?? BG_LIBRARY[0].url
   const locationBgCredit = (id: string): BgCredit | null => (generatedBg(id) ? null : bgCreditMap[id] ?? null)
 

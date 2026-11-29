@@ -68,15 +68,12 @@
   font-size: 0.85rem;
   text-align: center;
   width: auto;
-}
-
-/* 顔写真つきのノード: 顔と名前を横に並べる */
-.relationship-canvas .react-flow__node.rel-node {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+/* 顔写真つきのノード: 顔と名前を横に並べる */
 .rel-node__face {
   width: 30px;
   height: 30px;
@@ -84,7 +81,7 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: center top;
-  background: radial-gradient(circle at 50% 38%, #6a5238, #1c140d);
+  background: var(--nr-portrait-bg);
   border: 1px solid var(--gold);
 }
 
