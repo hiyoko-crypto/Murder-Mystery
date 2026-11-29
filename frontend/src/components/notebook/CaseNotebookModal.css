@@ -50,8 +50,7 @@
 }
 
 .nb-tabs {
-  position: relative;
-  z-index: 2;
+  /* no stacking context of its own: each flag is layered against the page individually */
   display: flex;
   align-items: flex-end;
   gap: 10px;
@@ -67,6 +66,7 @@
   --note: #f6e27a;
   pointer-events: auto;
   position: relative;
+  z-index: 1; /* behind the page: only the part above the page edge shows */
   min-width: 96px;
   height: 52px;
   display: flex;
@@ -106,14 +106,17 @@
 .nb-tab:nth-child(4) { --note: #b7e0a0; }
 .nb-tab:nth-child(5) { --note: #f7b987; }
 
-/* The open tab is marked, not moved: dark label and a bar along the bottom of the film */
+/* The open tab's flag lies in front of the page, so it shows down to its end; the
+   others are tucked behind the page. Marked with a bar along the bottom, never moved. */
 .nb-tab.is-active {
+  z-index: 3;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 -4px 0 var(--nr-ink);
   color: #000;
 }
 
 .nb-page {
   position: relative;
+  z-index: 2; /* in front of the idle flags, behind the open one */
   flex: 1;
   min-height: 0;
   display: flex;
