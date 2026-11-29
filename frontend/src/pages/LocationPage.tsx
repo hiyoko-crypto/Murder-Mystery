@@ -86,7 +86,9 @@ function LocationView({ id }: { id: string }) {
   useEffect(() => {
     let cancelled = false
     getExamine(id, lang).then(result => {
-      if (result && !cancelled) holdItems(result.newly_found.map(i => i.id))
+      // Hold every clue here, not just the newly found ones: the backend also lists clues it
+      // remembers from earlier (a reload, a previous run) that this screen has not shown yet.
+      if (result && !cancelled) holdItems([...result.newly_found, ...result.already_found].map(i => i.id))
     })
     return () => { cancelled = true }
   }, [id, lang, holdItems])
