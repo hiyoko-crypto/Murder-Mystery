@@ -106,10 +106,16 @@
 .nb-tab:nth-child(4) { --note: #b7e0a0; }
 .nb-tab:nth-child(5) { --note: #f7b987; }
 
+/* The open flag is one solid piece, so no cut line */
+.nb-tab.is-active::after {
+  display: none;
+}
+
 /* The open tab's flag lies in front of the page, so it shows down to its end; the
    others are tucked behind the page. Marked with a bar along the bottom, never moved. */
 .nb-tab.is-active {
   z-index: 3;
+  background: var(--note); /* solid all the way down: nothing of the page shows through */
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 -4px 0 var(--nr-ink);
   color: #000;
 }
