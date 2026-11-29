@@ -238,6 +238,14 @@
   font-size: 1.05rem;
 }
 
+.iv__side-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--nr-text-dim);
+}
+
 .iv__side-head:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -256,6 +264,11 @@
   flex-direction: column;
   gap: 12px;
   padding-right: 4px;
+}
+
+.iv__log.is-compact {
+  flex: none;
+  height: 150px;
 }
 
 .iv__log-entry {
@@ -373,6 +386,8 @@
 }
 
 .iv__input-row {
+  flex: 1; /* the input takes all the room the log and evidence strips leave */
+  min-height: 0;
   display: flex;
   gap: 8px;
 }
@@ -380,15 +395,15 @@
 .iv__input {
   flex: 1;
   min-width: 0;
-  min-height: 104px;
+  min-height: 160px;
+  resize: none;
   padding: 12px 14px;
   background: rgba(8, 6, 4, 0.7);
   border: 1px solid var(--nr-gold-line);
   color: var(--nr-text);
   font-family: var(--nr-font-ja);
-  font-size: 1.12rem;
-  line-height: 1.6;
-  resize: vertical;
+  font-size: 1.25rem;
+  line-height: 1.65;
 }
 
 .iv__input::placeholder {
@@ -402,7 +417,9 @@
 }
 
 .iv__send {
-  width: 56px;
+  align-self: flex-end; /* stays button-sized at the bottom-right of the tall input */
+  width: 46px;
+  height: 46px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

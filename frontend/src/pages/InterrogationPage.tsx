@@ -41,7 +41,8 @@ export default function InterrogationPage() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [showEvidencePanel, setShowEvidencePanel] = useState(false)
-  const [showLog, setShowLog] = useState(true)
+  // The log is a small strip by default (the input needs the room); "詳細を確認" opens it up
+  const [logExpanded, setLogExpanded] = useState(false)
   const [selectedEvidence, setSelectedEvidence] = useState<typeof items[0] | null>(null)
 
   const [displayedText, setDisplayedText] = useState('')
@@ -79,8 +80,8 @@ export default function InterrogationPage() {
   const suspect = suspects.find((s) => s.id === id)
 
   useEffect(() => {
-    if (showLog) logEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, showLog])
+    logEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, logExpanded])
 
   // Keeps the newest line in view as the suspect's reply streams in — long
   // replies no longer get clipped by the dialogue box's fixed height, they
@@ -441,13 +442,15 @@ export default function InterrogationPage() {
 
           {/* ── Right: log, evidence, input ── */}
           <Panel className="iv__side">
-            <button className="iv__side-head" onClick={() => setShowLog(v => !v)}>
+            <button className="iv__side-head" onClick={() => setLogExpanded(v => !v)}>
               <span className="nr-section-title__ja">{t('interro.log')}</span>
-              {showLog ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              <span className="iv__side-more">
+                {logExpanded ? tt('小さくする', 'Collapse') : tt('詳細を確認', 'View all')}
+                {logExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              </span>
             </button>
 
-            {showLog && (
-              <div className="iv__log">
+            <div className={`iv__log${logExpanded ? '' : ' is-compact'}`}>
                 {messages.length === 0 && <p className="iv__muted">{tt('まだ会話がない', 'No messages yet')}</p>}
                 {messages.map((msg, i) => (
                   msg.role === 'system' ? (
@@ -467,8 +470,7 @@ export default function InterrogationPage() {
                   )
                 ))}
                 <div ref={logEndRef} />
-              </div>
-            )}
+            </div>
 
             <div className="iv__evidence">
               <button
