@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { BookOpen, DoorOpen, Loader2, Menu, MapPin, MessageSquare, Search, Unlock, X } from 'lucide-react'
+import { BookOpen, DoorOpen, Loader2, Menu, MapPin, MessageSquare, Search, X } from 'lucide-react'
 import { useGame } from '../contexts/GameContext'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useScenario } from '../contexts/ScenarioContext'
@@ -18,7 +18,7 @@ import CaseFileCard from '../components/CaseFileCard'
 import MapView from '../components/MapView'
 import PoirotBox from '../components/PoirotBox'
 import ThoughtBubble from '../components/ThoughtBubble'
-import { AppHeader, GoldButton, OrnamentDivider, Panel, SectionTitle } from '../components/ui/Noir'
+import { AppHeader, GoldButton, Panel, SectionTitle } from '../components/ui/Noir'
 import ItemIcon from '../components/ItemIcon'
 import './LocationPage.css'
 
@@ -57,7 +57,9 @@ function LocationView({ id }: { id: string }) {
   const cluesRef = useRef<Discovery[] | null>(null)
   const cursorRef = useRef(0)
   const [shown, setShown] = useState<Discovery | null>(null)
-  const [unlockBanner, setUnlockBanner] = useState<string | null>(null)
+  // Small green system line under Poirot's words, e.g. when a clue opens a new place
+  const [note, setNote] = useState<string | null>(null)
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [mapNew, setMapNew] = useState<string[]>([])
 
   // Poirot (the player) comments on what he sees; the first line depends on whether
@@ -69,7 +71,10 @@ function LocationView({ id }: { id: string }) {
       ? tt(`ここは${name}か。何か手がかりがあるだろうか。`, `So this is ${name}. Let us see what it holds.`)
       : tt('ここが殺人の現場か……。空気が重いな。', 'So this is where it happened… The air is heavy.')
   })
-  const say = setPoirot
+  const say = (line: string) => {
+    setNote(null)
+    setPoirot(line)
+  }
 
   useEffect(() => {
     markVisited(id)
@@ -89,11 +94,9 @@ function LocationView({ id }: { id: string }) {
   // What Poirot is thinking while he waits for the search to finish
   const [thought, setThought] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!unlockBanner) return
-    const timer = setTimeout(() => setUnlockBanner(null), 3600)
-    return () => clearTimeout(timer)
-  }, [unlockBanner])
+  useEffect(() => () => {
+    if (noteTimer.current) clearTimeout(noteTimer.current)
+  }, [])
 
   // Case File overlay
   const [showCaseFile, setShowCaseFile] = useState(false)
@@ -115,8 +118,11 @@ function LocationView({ id }: { id: string }) {
       const res = await examineItem(d.itemId, lang)
       if (!res.unlocked_location) return
       const locName = locations.find(l => l.id === res.unlocked_location)?.name ?? res.unlocked_location
-      chime()
-      setUnlockBanner(locName)
+      // A beat after the find is shown, so it reads as a consequence of it
+      noteTimer.current = setTimeout(() => {
+        chime()
+        setNote(tt(`${locName}が開放されました`, `${locName} is now open`))
+      }, 2500)
       appendHistory({
         type: 'unlock_location',
         locationId: res.unlocked_location,
@@ -238,18 +244,6 @@ function LocationView({ id }: { id: string }) {
           </div>
         )}
 
-        {/* A new place opened up: say so across the whole screen */}
-        {unlockBanner && (
-          <div className="unlock-banner" onClick={() => setUnlockBanner(null)}>
-            <div className="unlock-banner__inner">
-              <Unlock size={46} />
-              <p className="unlock-banner__label">{tt('新しい場所が解放された', 'NEW AREA UNLOCKED')}</p>
-              <OrnamentDivider style={{ width: 360 }} />
-              <h2 className="unlock-banner__name">{unlockBanner}</h2>
-            </div>
-          </div>
-        )}
-
         <div className="loc__body">
           <div className="loc__title">
             <h1 className="loc__name">
@@ -291,7 +285,7 @@ function LocationView({ id }: { id: string }) {
           )}
         </div>
 
-        <PoirotBox key={poirot} text={poirot} />
+        <PoirotBox key={poirot} text={poirot} note={note} />
 
         <Panel className="loc__actions">
           <GoldButton

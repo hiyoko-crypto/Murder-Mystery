@@ -12,3 +12,12 @@
   line-height: 1.8;
   cursor: pointer;
 }
+
+/* System message: not Poirot speaking, so small and green */
+.poirot-box__note {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: #7fd08f;
+  animation: nr-fade-in 0.5s ease-out both;
+}
