@@ -144,3 +144,22 @@
   background: var(--gold);
   color: var(--paper-white);
 }
+
+/* Face portrait beside the person's name at the top of their column */
+.timeline-column-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.timeline-column-face {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  background: radial-gradient(circle at 50% 38%, #6a5238, #1c140d);
+  border: 1px solid var(--gold);
+}

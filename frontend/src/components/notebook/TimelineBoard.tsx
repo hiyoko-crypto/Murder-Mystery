@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useCaseNotes, type TimelineEntry } from '../../contexts/CaseNotesContext'
+import { suspectIconUrl } from '../../utils/portraits'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { useScenario } from '../../contexts/ScenarioContext'
 import './TimelineBoard.css'
@@ -24,7 +25,10 @@ function Column({
 
   return (
     <div className="timeline-column">
-      <div className="timeline-column-header">{title}</div>
+      <div className="timeline-column-header">
+        {suspectIconUrl(columnId) && <img className="timeline-column-face" src={suspectIconUrl(columnId)} alt="" />}
+        <span>{title}</span>
+      </div>
       <div className="timeline-column-list">
         {entries.map(entry => (
           <div
