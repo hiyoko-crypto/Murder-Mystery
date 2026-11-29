@@ -315,6 +315,8 @@
 /* ── App header: logo + section name, gold rule ─────────────────────────── */
 
 .nr-header {
+  position: relative;
+  z-index: 45; /* stays clickable above the full-screen narration (z 40) */
   display: flex;
   align-items: center;
   gap: 28px;
