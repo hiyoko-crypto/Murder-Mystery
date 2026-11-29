@@ -177,3 +177,29 @@
 @media (max-width: 900px) {
   .scn__grid { grid-template-columns: repeat(2, var(--fw)); }
 }
+
+/* ── Props on the desk, in the free strips left and right of the folders ── */
+
+.scn__props {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scn__prop {
+  position: absolute;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+}
+
+.scn__prop--envelope { left: 3%; top: 36%; width: 12vw; aspect-ratio: 487 / 332; background-image: url('../assets/paper/envelope.webp'); transform: rotate(-9deg); }
+.scn__prop--note { right: 3%; top: 56%; width: 10vw; aspect-ratio: 458 / 320; background-image: url('../assets/paper/note.webp'); transform: rotate(7deg); }
+.scn__prop--polaroid { right: 4%; top: 28%; width: 7.5vw; aspect-ratio: 321 / 380; background-image: url('../assets/paper/polaroid.webp'); transform: rotate(-6deg); }
+.scn__prop--clip-a { left: 15%; top: 70%; width: 3.6vw; aspect-ratio: 281 / 306; background-image: url('../assets/paper/clip.webp'); transform: rotate(32deg); }
+.scn__prop--clip-b { right: 15%; top: 14%; width: 3.2vw; aspect-ratio: 281 / 306; background-image: url('../assets/paper/clip.webp'); transform: rotate(-24deg); }
+
+@media (max-width: 1100px) {
+  .scn__props { display: none; }
+}
