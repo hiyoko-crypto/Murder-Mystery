@@ -58,7 +58,6 @@ function LocationView({ id }: { id: string }) {
   const [shown, setShown] = useState<Discovery | null>(null)
   // Small green system line under Poirot's words, e.g. when a clue opens a new place
   const [note, setNote] = useState<string | null>(null)
-  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [mapNew, setMapNew] = useState<string[]>([])
 
   // Poirot (the player) comments on what he sees; the first line depends on whether
@@ -94,10 +93,6 @@ function LocationView({ id }: { id: string }) {
 
   // What Poirot is thinking while he waits for the search to finish
   const [thought, setThought] = useState<string | null>(null)
-
-  useEffect(() => () => {
-    if (noteTimer.current) clearTimeout(noteTimer.current)
-  }, [])
 
   // Case File overlay
   const [showCaseFile, setShowCaseFile] = useState(false)
@@ -181,13 +176,11 @@ function LocationView({ id }: { id: string }) {
     setShown(d)
     say(tt(`${d.name}を発見した。`, `Found it: ${d.name}.`))
     // The backend reports an unlock only on its first call (not after a reload), so the
-    // announcement comes from the scenario's own clue -> place link. A beat after the find.
+    // announcement comes from the scenario's own clue -> place link, the moment the clue shows.
     const opens = scenario?.reveals[d.itemId]
     if (fresh && opens) {
       const placeName = locations.find(l => l.id === opens)?.name ?? opens
-      noteTimer.current = setTimeout(() => {
-        setNote(tt(`${placeName}が開放されました`, `${placeName} is now open`))
-      }, 2500)
+      setNote(tt(`${placeName}が開放されました`, `${placeName} is now open`))
     }
     if (fresh) {
       appendHistory({
