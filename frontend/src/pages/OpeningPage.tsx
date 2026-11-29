@@ -106,8 +106,8 @@ export default function OpeningPage() {
               <div className="desk" aria-hidden="true">
                 <span className="desk__sheet desk__sheet--a" />
                 <span className="desk__sheet desk__sheet--b" />
-                <span className="desk__envelope"><i className="desk__seal" /></span>
-                <span className="desk__note"><b /><b /><b /></span>
+                <span className="desk__envelope" />
+                <span className="desk__note" />
               </div>
               <CaseFileCard
                 briefing={briefing}

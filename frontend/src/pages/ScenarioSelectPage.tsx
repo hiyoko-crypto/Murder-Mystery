@@ -18,6 +18,9 @@ function scenarioLabel(id: string): string {
   return cleaned.replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
+// The desk shows this many case folders; the ones without a scenario yet say COMING SOON.
+const FOLDER_SLOTS = 6
+
 export default function ScenarioSelectPage() {
   const navigate = useNavigate()
   const { refetchScenario } = useScenario()
@@ -73,10 +76,6 @@ export default function ScenarioSelectPage() {
         />
 
         <main className="scn__main">
-          <div className="scn__desk" aria-hidden="true">
-            <span className="scn__blank scn__blank--a" />
-            <span className="scn__blank scn__blank--b" />
-          </div>
           {loading && <p className="scn__status nr-loading"><Loader2 size={22} className="nr-spin" />{tt('読み込み中…', 'Loading…')}</p>}
           {error && <p className="scn__status is-error">{tt('シナリオの取得に失敗しました', 'Could not load scenarios')}</p>}
           {!loading && !error && scenarios.length === 0 && (
@@ -88,7 +87,7 @@ export default function ScenarioSelectPage() {
               {cards.map(({ info, thumb, tagline, ...s }, i) => (
                 <button
                   key={s.id}
-                  className={`scn__card scn__card--${i % 3}${s.active ? ' is-active' : ''}`}
+                  className="scn__card"
                   onClick={() => handleSelect(s.id)}
                   disabled={selecting !== null}
                 >
@@ -106,12 +105,16 @@ export default function ScenarioSelectPage() {
                           <Users size={16} /> {tt(`容疑者：${info.suspects.length}人`, `${info.suspects.length} suspects`)}
                         </span>
                       )}
-                      {selecting === s.id
-                        ? <span className="scn__badge">{tt('読み込み中…', 'Loading…')}</span>
-                        : s.active && <span className="scn__badge">{tt('前回選択', 'Last played')}</span>}
+                      {selecting === s.id && <span className="scn__badge">{tt('読み込み中…', 'Loading…')}</span>}
                     </span>
                   </span>
                 </button>
+              ))}
+              {Array.from({ length: Math.max(0, FOLDER_SLOTS - cards.length) }, (_, k) => (
+                <div key={`soon-${k}`} className="scn__card scn__card--soon" aria-hidden="true">
+                  <span className="scn__tab">CASE {String(cards.length + k + 1).padStart(2, '0')}</span>
+                  <span className="scn__soon">COMING SOON</span>
+                </div>
               ))}
             </div>
           )}

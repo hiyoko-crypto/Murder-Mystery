@@ -1,7 +1,11 @@
 .casefile {
   display: flex;
   gap: 32px;
-  overflow: hidden;
+  /* The sheet is a photographed paper (creases, stains); text sits on top of it */
+  padding: 56px 72px 60px;
+  background: url('../assets/paper/paper.webp') center / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6));
 }
 
 .casefile__photo {

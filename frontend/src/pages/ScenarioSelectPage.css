@@ -1,11 +1,15 @@
 .scn {
   display: flex;
   flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .scn__main {
   flex: 1;
-  padding: 40px 48px;
+  min-height: 0;
+  padding: 24px 48px 0;
 }
 
 .scn__status {
@@ -21,75 +25,45 @@
   overflow: hidden;
 }
 
-/* ── The desk: empty folders and loose sheets behind the real cases ── */
-
-.scn__desk {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.scn__blank {
-  position: absolute;
-  width: 300px;
-  height: 210px;
-  background:
-    repeating-linear-gradient(transparent 0 24px, rgba(42, 31, 20, 0.1) 24px 25px),
-    #bda982;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
-  opacity: 0.8;
-}
-
-.scn__blank--a { left: 3%; bottom: 8%; transform: rotate(-6deg); }
-.scn__blank--b { right: 4%; top: 6%; transform: rotate(5deg); }
-
-.scn__loose {
-  position: absolute;
-  width: 220px;
-  height: 280px;
-  background:
-    repeating-linear-gradient(transparent 0 22px, rgba(42, 31, 20, 0.12) 22px 23px),
-    #cfc19e;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
-  opacity: 0.7;
-}
-
-.scn__loose--a { right: 1%; bottom: 4%; transform: rotate(9deg); }
-.scn__loose--b { left: 1%; top: 4%; transform: rotate(-8deg); }
-
 .scn__grid {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, var(--fw));
   justify-content: center;
-  align-items: flex-start;
-  gap: 40px 56px;
-  max-width: 1100px;
-  margin: 3vh auto 0;
+  gap: 26px 44px;
+  margin: 1vh auto 0;
+  /* sized by whichever is tighter, width or height, so two rows always fit without scrolling */
+  --fw: clamp(150px, min(18vw, calc((100vh - 150px) / 2.9)), 280px);
 }
 
-/* ── A case folder ── */
+/* ── A case folder (photographed manila folder; the text sits on its face) ── */
 
 .scn__card {
   position: relative;
   display: block;
-  width: 340px;
+  width: var(--fw);
+  font-size: calc(var(--fw) * 0.0444); /* 16px at 360px wide: inner sizes are in em */
+  aspect-ratio: 634 / 890;
   padding: 0;
-  margin-top: 26px; /* room for the tab */
   text-align: left;
-  background: none;
+  background: url('../assets/paper/folder.webp') center / 100% 100% no-repeat;
   border: 0;
   color: var(--nr-ink);
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6));
   transition: transform 0.25s, filter 0.25s;
 }
 
-.scn__card--0 { transform: rotate(-3deg); }
-.scn__card--1 { transform: rotate(2.5deg) translateY(18px); }
-.scn__card--2 { transform: rotate(-1.5deg) translateY(-6px); }
+/* Folders are laid down a little crooked, like on a real desk */
+.scn__grid > :nth-child(6n + 1) { transform: rotate(-3deg); }
+.scn__grid > :nth-child(6n + 2) { transform: rotate(2deg) translateY(14px); }
+.scn__grid > :nth-child(6n + 3) { transform: rotate(-1.5deg) translateY(-4px); }
+.scn__grid > :nth-child(6n + 4) { transform: rotate(2.5deg) translateY(-8px); }
+.scn__grid > :nth-child(6n + 5) { transform: rotate(-2deg); }
+.scn__grid > :nth-child(6n) { transform: rotate(1.5deg) translateY(10px); }
 
 .scn__card:hover:not(:disabled) {
   transform: rotate(0deg) translateY(-8px) scale(1.03);
-  filter: brightness(1.06);
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.7)) brightness(1.06);
   z-index: 3;
 }
 
@@ -99,64 +73,36 @@
 
 .scn__tab {
   position: absolute;
-  top: -26px;
-  left: 18px;
-  padding: 4px 16px 3px;
-  background: #cbb88f;
+  top: 17%;
+  left: 10%;
   color: var(--nr-ink-soft);
-  font-size: 0.78rem;
+  font-size: 0.74em;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  clip-path: polygon(0 100%, 8% 0, 92% 0, 100% 100%);
+  letter-spacing: 0.18em;
 }
 
 .scn__clip {
   position: absolute;
-  top: -22px;
-  right: 38px;
+  top: 4%;
+  right: 9%;
   z-index: 2;
-  width: 52px;
-  height: 34px;
-  background: linear-gradient(#3a3a3a, #111);
-  border-radius: 4px 4px 2px 2px;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+  width: 17%;
+  aspect-ratio: 281 / 306;
+  background: url('../assets/paper/clip.webp') center / contain no-repeat;
+  transform: rotate(8deg);
 }
-
-.scn__clip::before,
-.scn__clip::after {
-  content: '';
-  position: absolute;
-  top: -14px;
-  width: 4px;
-  height: 22px;
-  background: #b8b8b8;
-  border-radius: 2px;
-}
-
-.scn__clip::before { left: 8px; transform: rotate(-12deg); }
-.scn__clip::after { right: 8px; transform: rotate(12deg); }
 
 .scn__sheet {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px 20px 16px;
-  background-color: var(--nr-paper);
-  background-image:
-    radial-gradient(ellipse at 45% 40%, rgba(255, 248, 226, 0.4) 0%, transparent 60%),
-    radial-gradient(ellipse at center, transparent 55%, rgba(92, 60, 24, 0.45) 100%),
-    var(--nr-noise);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
-}
-
-.scn__card.is-active .scn__sheet {
-  outline: 2px solid rgba(166, 40, 30, 0.55);
-  outline-offset: -8px;
+  gap: 8px;
+  padding: 23% 10% 8%;
+  height: 100%;
 }
 
 .scn__photo {
   display: block;
-  padding: 6px 6px 18px;
+  padding: 5px 5px 14px;
   background: #efe7d4;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
   transform: rotate(-1.5deg);
@@ -164,14 +110,14 @@
 
 .scn__thumb {
   display: block;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   background-size: cover;
   background-position: center;
   filter: sepia(0.35) contrast(1.05);
 }
 
 .scn__title {
-  font-size: 1.35rem;
+  font-size: 1.25em;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-align: center;
@@ -180,22 +126,23 @@
 
 .scn__summary {
   color: var(--nr-ink-soft);
-  font-size: 0.9rem;
-  line-height: 1.7;
+  font-size: 0.86em;
+  line-height: 1.65;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .scn__meta {
-  padding-top: 8px;
+  margin-top: auto;
+  padding-top: 6px;
   border-top: 1px solid rgba(42, 31, 20, 0.3);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.88rem;
+  font-size: 0.86em;
 }
 
 .scn__suspects {
@@ -210,12 +157,30 @@
   padding: 1px 8px;
   border: 1px solid rgba(166, 40, 30, 0.6);
   color: #a6281e;
-  font-size: 0.78rem;
+  font-size: 0.76em;
   font-weight: 700;
   letter-spacing: 0.06em;
 }
 
+/* An empty folder: nothing in it yet */
+.scn__card--soon {
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) brightness(0.8) saturate(0.85);
+}
+
+.scn__soon {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  padding: 0.3em 0.9em;
+  border: 3px solid rgba(150, 38, 28, 0.75);
+  color: rgba(150, 38, 28, 0.8);
+  font-size: 1.5em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+
 @media (max-width: 900px) {
-  .scn__blank,
-  .scn__loose { display: none; }
+  .scn__grid { grid-template-columns: repeat(2, var(--fw)); }
 }
