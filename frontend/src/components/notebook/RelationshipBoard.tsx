@@ -24,6 +24,7 @@ import '@xyflow/react/dist/style.css'
 import { useCaseNotes, type RelationshipNode } from '../../contexts/CaseNotesContext'
 import { useScenario } from '../../contexts/ScenarioContext'
 import { useLanguage } from '../../contexts/LanguageContext'
+import { suspectIconUrl } from '../../utils/portraits'
 import './RelationshipBoard.css'
 
 // Common relationship types, ready to pick with one click instead of typing
@@ -174,12 +175,14 @@ const edgeTypes = { fanned: FannedEdge }
 // connect to each other freely.
 function RelNode({ data }: NodeProps) {
   const label = String((data as { label?: string } | undefined)?.label ?? '')
+  const icon = (data as { icon?: string } | undefined)?.icon
   return (
     <>
       <Handle type="source" position={Position.Top} id="top" className="rel-handle rel-handle-top" />
       <Handle type="source" position={Position.Right} id="right" className="rel-handle rel-handle-right" />
       <Handle type="source" position={Position.Bottom} id="bottom" className="rel-handle rel-handle-bottom" />
       <Handle type="source" position={Position.Left} id="left" className="rel-handle rel-handle-left" />
+      {icon && <img className="rel-node__face" src={icon} alt="" />}
       <span>{label}</span>
     </>
   )
@@ -192,7 +195,7 @@ function toFlowNodes(nodes: RelationshipNode[], victimId: string | undefined): N
     id: n.id,
     type: 'relNode',
     position: { x: n.x, y: n.y },
-    data: { label: n.label },
+    data: { label: n.label, icon: suspectIconUrl(n.id) },
     className: n.id === victimId ? 'rel-node rel-node-victim' : 'rel-node',
   }))
 }
