@@ -5,6 +5,12 @@ import { triggerUnsplashDownload } from '../api/unsplashFallback'
 import type { Suspect, Location, Item } from '../types'
 import type { Lang } from '../i18n'
 
+const GENERATED_BG = import.meta.glob('../assets/backgrounds/*/*.jpg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>
+
 const STATIC_BG: Record<string, string> = {
   garden:   BG_LIBRARY[0].url,
   ballroom: BG_LIBRARY[1].url,
@@ -68,13 +74,17 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
     // Unsplash's guidelines want a download ping for every photo actually
     // used, not just browsed — each of these is the one we've committed to
     // showing for that location, so it's a real "use," not casual browsing.
-    for (const [, match] of bgMatches) {
+    for (const [id, match] of bgMatches) {
+      if (GENERATED_BG[`../assets/backgrounds/${scenario.scenarioId}/${id}.jpg`]) continue // not an Unsplash photo
       triggerUnsplashDownload(match.credit.unsplashId)
     }
   }, [scenario, bgMatches])
 
-  const locationBg = (id: string) => bgMap[id] ?? BG_LIBRARY[0].url
-  const locationBgCredit = (id: string): BgCredit | null => bgCreditMap[id] ?? null
+  // A generated illustration (scripts/gen-backgrounds.mjs) wins over the photo match.
+  const generatedBg = (id: string): string | undefined =>
+    scenario ? GENERATED_BG[`../assets/backgrounds/${scenario.scenarioId}/${id}.jpg`] : undefined
+  const locationBg = (id: string) => generatedBg(id) ?? bgMap[id] ?? BG_LIBRARY[0].url
+  const locationBgCredit = (id: string): BgCredit | null => (generatedBg(id) ? null : bgCreditMap[id] ?? null)
 
   const ja = (enName: string, lang: Lang): string => {
     if (lang !== 'ja' || !scenario?.displayNamesJa) return enName

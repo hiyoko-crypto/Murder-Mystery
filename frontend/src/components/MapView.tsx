@@ -9,6 +9,9 @@ import './MapView.css'
 // the clickable places and their names are overlaid from data/maps.json.
 const mapFiles = import.meta.glob('../assets/maps/*', { eager: true, import: 'default' }) as Record<string, string>
 
+// The scenario JSON's own id can differ from its file name (maps are keyed by file name).
+const SCENARIO_FILE_ID: Record<string, string> = { sc_bletchley_001: 'z_The_Four_Pillars_of_Murder' }
+
 function mapImage(scenarioId: string): string | undefined {
   return Object.entries(mapFiles).find(([path]) => path.includes(`/${scenarioId}.`))?.[1]
 }
@@ -28,8 +31,9 @@ interface Props {
 
 /** The map: the scenario's illustrated plan with its places as buttons. Until the
  *  art exists for a scenario, the unlocked places are shown as photo cards instead. */
-export default function MapView({ scenarioId, locations, unlocked, currentId, locationBg, onGo, newIds = [] }: Props) {
+export default function MapView({ scenarioId: rawScenarioId, locations, unlocked, currentId, locationBg, onGo, newIds = [] }: Props) {
   const { tt } = useLanguage()
+  const scenarioId = SCENARIO_FILE_ID[rawScenarioId] ?? rawScenarioId
   const spots = (mapsData as Record<string, Record<string, Spot>>)[scenarioId] ?? {}
   const image = mapImage(scenarioId)
   // Only places the player can reach right now are marked
