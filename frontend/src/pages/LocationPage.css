@@ -109,6 +109,16 @@
 
 /* ── Case file overlay ── */
 
+.loc-casefile__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  background: rgba(239, 231, 212, 0.85);
+}
+
 .loc-casefile {
   position: relative;
   width: 100%;
@@ -314,8 +324,9 @@
 .clue-showcase {
   position: absolute;
   top: 150px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  margin: 0 auto; /* centered without a transform, so the fade-up animation can't push it sideways */
   z-index: 6;
   width: min(560px, 86vw);
   cursor: pointer;

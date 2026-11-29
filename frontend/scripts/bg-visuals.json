@@ -1,0 +1,13 @@
+{
+  "the_final_act/n_dressing_room": "Empty dressing room, old theatre, downtown, scattered papers, faint cologne, still, eerie, dim lighting, wooden furniture, musty smell",
+  "the_final_act/n_vent_shaft": "Empty ventilation shaft, old theatre, downtown, narrow passageway, disturbed dust, faint light, musty smell",
+  "the_final_act/n_elena_room": "Empty dressing room, old theatre, downtown, wooden floor, faded mirrors, cracked bench, dim lighting, ventilation shaft grate visible",
+  "the_final_act/n_lobby": "Empty theatre lobby, worn wooden floors, old leather armchairs, faded posters, dim lighting, musty scent, quiet atmosphere",
+  "the_final_act/n_bar": "Empty barroom, old theatre, downtown, wooden floors, worn leather stools, dim lighting, dusty mirrors, empty bottles, cigarette ashtrays",
+  "the_final_act/n_stage": "Empty stage, old theatre, worn wooden floor, faded red curtains, dim lighting, dust-covered seats, musty air, cobwebbed corners",
+  "the_final_act/n_stalls": "Empty front row stalls, old theatre, worn wooden seats, faded red carpet, dim lighting, musty air, sparse, quiet, dusty",
+  "sc_bletchley_001/n_loc_server_room": "Ice-cold sub-zero basement, concrete vault, rows of automated mainframe racks, pulsing blue emergency strobe lights, collapsed Server Rack 4-B",
+  "sc_bletchley_001/n_loc_monitoring_station": "Dark, warm room, reinforced glass window, security terminals, master-override switches, industrial furniture, dim lighting, metallic materials, tense atmosphere",
+  "sc_bletchley_001/n_loc_vance_office": "A ground-floor study, mahogany bookshelves, heavy oak desk, glowing development terminal, pipe tobacco scent, old paper, basement lighting, cryptography texts, quiet, scholarly atmosphere",
+  "sc_bletchley_001/n_loc_sector2_sandbox": "Empty server room, metal shelves, dim blue lighting, cold industrial feel, quiet hum of inactive servers"
+}

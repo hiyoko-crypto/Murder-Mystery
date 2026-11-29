@@ -188,7 +188,7 @@ function LocationView({ id }: { id: string }) {
         summary: lang === 'ja' ? `${location.name}を調べ、${d.name}を発見` : `Examined ${location.name}, found ${d.name}`,
       })
     } else {
-      say(tt(`${d.name}がある。`, `${d.name} is here.`))
+      say(tt(`${d.name}。先ほど見つけたものだ。`, `${d.name}: the one we found earlier.`))
     }
     void examineClueInBackground(d)
     if (cursorRef.current < clues.length) return

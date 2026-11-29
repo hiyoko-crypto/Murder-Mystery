@@ -6,6 +6,7 @@
  *   node scripts/gen-backgrounds.mjs --force         # regenerate everything
  *   node scripts/gen-backgrounds.mjs --scenario the_final_act --only n_stage
  *   node scripts/gen-backgrounds.mjs --dry           # print prompts, no API calls
+ *   --no-llm (skip prompt writing)  --no-judge (skip the picture check)
  *
  * Needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in frontend/.env
  * (never committed). Output: src/assets/backgrounds/<scenarioId>/<locationId>.jpg
@@ -42,16 +43,49 @@ function arg(name) {
   return i === -1 ? null : (process.argv[i + 1] ?? true)
 }
 
-function buildPrompt(scenario, loc) {
+// The room text mixes plot (alibis, names, events) with looks. A local LLM boils it
+// down to what could be seen in an empty room; results are cached so reruns are
+// stable and need no Ollama. Without Ollama the prompt falls back to name + setting.
+const OLLAMA = 'http://127.0.0.1:11434/api/generate'
+const OLLAMA_MODEL = 'qwen2.5:7b'
+const cacheFile = join(here, 'bg-visuals.json')
+const visualCache = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : {}
+
+async function visualsOf(sid, loc, setting, name) {
+  const key = `${sid}/${loc.id}`
+  if (visualCache[key]) return visualCache[key]
+  const text = String(loc.properties?.room_description ?? loc.properties?.description ?? '').trim()
+  if (!text || process.argv.includes('--no-llm')) return ''
+  const instruction =
+    `Write an image-generation prompt (max 35 words, English, comma-separated) for an EMPTY room.\n` +
+    `Place: ${name}. Setting: ${setting}\nNotes: ${text}\n` +
+    `Describe only what is physically visible: the kind of room, furniture, objects, materials, lighting, mood. ` +
+    `Never mention people, names, times, alibis, events, signs or writing. Output the prompt only.`
+  try {
+    const res = await fetch(OLLAMA, {
+      method: 'POST',
+      body: JSON.stringify({ model: OLLAMA_MODEL, prompt: instruction, stream: false, options: { temperature: 0.4 } }),
+    })
+    const out = String((await res.json()).response ?? '').trim().replace(/^["']|["']$/g, '')
+    if (out) {
+      visualCache[key] = out
+      writeFileSync(cacheFile, JSON.stringify(visualCache, null, 2))
+    }
+    return out
+  } catch {
+    return '' // Ollama not running
+  }
+}
+
+async function buildPrompt(scenario, loc, sid) {
   // First sentence = era/place. Proper names ("The Meridian Theatre") are dropped:
   // the image model would paint them onto signs and marquees.
   const setting = String(scenario.setting ?? '')
     .split(/(?<=[.。])\s/)[0]
     .replace(/The [A-Z][\w']+ /g, 'an old ')
-  // The room text mixes in plot (alibis, names) that the image model would try
-  // to draw, so the prompt uses only the place name and the setting.
   const name = String(loc.properties?.name ?? '').replace(/^[A-Z][\w]*'s /, '') // "Marcus's X" -> "X"
-  return `${name}. Setting: ${setting} ${STYLE}`
+  const visuals = await visualsOf(sid, loc, setting, name)
+  return `${name}. ${visuals} Setting: ${setting} ${STYLE}`
 }
 
 async function generate(prompt) {
@@ -60,7 +94,7 @@ async function generate(prompt) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt, steps: 6 }),
+    body: JSON.stringify({ prompt, steps: 8 }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok || !body.result?.image) {
@@ -68,6 +102,54 @@ async function generate(prompt) {
     throw new Error(`${res.status} ${msg}`)
   }
   return Buffer.from(body.result.image, 'base64')
+}
+
+// A local vision model checks each picture; failures are regenerated (max tries).
+const JUDGE_MODEL = 'qwen3.5:9b'
+const MAX_TRIES = 3
+
+/** Returns the list of problems found (empty = pass), or null if no judge is available. */
+async function judge(img, name) {
+  const instruction =
+    `This is a background picture for a mystery game location called "${name}". ` +
+    `Answer with JSON only: {"has_people": bool (any person or figure visible), ` +
+    `"has_text": bool (any readable letters, words, signs or logos), ` +
+    `"has_white_border": bool (white or paper-like edge/border along the sides), ` +
+    `"matches_place": bool (it clearly looks like "${name}" and nothing else)}`
+  try {
+    const res = await fetch('http://127.0.0.1:11434/api/chat', {
+      method: 'POST',
+      body: JSON.stringify({
+        model: JUDGE_MODEL,
+        stream: false,
+        think: false,
+        format: 'json',
+        options: { temperature: 0 },
+        messages: [{ role: 'user', content: instruction, images: [img.toString('base64')] }],
+      }),
+    })
+    const v = JSON.parse((await res.json()).message?.content ?? '{}')
+    const problems = []
+    if (v.has_people) problems.push('people')
+    if (v.has_text) problems.push('text')
+    if (v.has_white_border) problems.push('white border')
+    if (v.matches_place === false) problems.push('wrong place')
+    return problems
+  } catch {
+    return null
+  }
+}
+
+async function generateChecked(prompt, name, noJudge) {
+  let best = null
+  for (let n = 1; n <= MAX_TRIES; n++) {
+    const img = await generate(prompt)
+    const problems = noJudge ? [] : await judge(img, name)
+    if (problems === null || problems.length === 0) return { img, problems: [], tries: n }
+    console.log(`     try ${n}: ${problems.join(', ')}`)
+    if (!best || problems.length < best.problems.length) best = { img, problems }
+  }
+  return { ...best, tries: MAX_TRIES }
 }
 
 async function main() {
@@ -91,13 +173,14 @@ async function main() {
       if (onlyLoc && onlyLoc !== loc.id) continue
       const dest = join(outRoot, sid, `${loc.id}.jpg`)
       if (existsSync(dest) && !force) { skipped++; continue }
-      const prompt = buildPrompt(scenario, loc)
+      const prompt = await buildPrompt(scenario, loc, sid)
       if (dry) { console.log(`[${sid}/${loc.id}]\n  ${prompt}\n`); continue }
       try {
-        const img = await generate(prompt)
+        const { img, problems, tries } = await generateChecked(prompt, loc.properties?.name, process.argv.includes('--no-judge'))
         mkdirSync(dirname(dest), { recursive: true })
         writeFileSync(dest, img)
-        console.log(`ok   ${sid}/${loc.id}  (${Math.round(img.length / 1024)} KB)`)
+        const flag = problems.length ? `  NEEDS REVIEW (${problems.join(', ')})` : ''
+        console.log(`ok   ${sid}/${loc.id}  (${Math.round(img.length / 1024)} KB, ${tries} tries)${flag}`)
         made++
       } catch (e) {
         console.error(`FAIL ${sid}/${loc.id}: ${e.message}`)
