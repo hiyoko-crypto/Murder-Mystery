@@ -103,3 +103,8 @@
   transform: rotate(-10deg);
   pointer-events: none;
 }
+
+/* A portrait cut-out has no background of its own: give it a dark studio backdrop */
+.casefile__photo .nr-polaroid div {
+  background: radial-gradient(circle at 50% 38%, #6a5238 0%, #1c140d 85%);
+}
