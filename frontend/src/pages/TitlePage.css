@@ -242,3 +242,11 @@
 .tnb.is-open .tnb__leaf {
   left: -1.6%;
 }
+
+/* The buttons inside the 3D notebook do not shift on press: a moving element in a 3D-transformed
+   layer made the mouse-up land on the cover instead of the button, so the click never fired. */
+.tnb .nr-btn,
+.tnb .nr-btn:active:not(:disabled) {
+  transform: none;
+  transition: box-shadow 0.2s, border-color 0.2s, color 0.2s;
+}
