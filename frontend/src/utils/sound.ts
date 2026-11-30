@@ -28,7 +28,7 @@ interface Settings {
 }
 
 const KEY = 'poirot_sound'
-const DEFAULTS: Settings = { on: true, volume: 0.4 }
+const DEFAULTS: Settings = { on: true, volume: 0.7 }
 
 function load(): Settings {
   try {
