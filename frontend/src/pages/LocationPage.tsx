@@ -44,7 +44,7 @@ function LocationView({ id }: { id: string }) {
   const { go } = useSceneTransition()
   const { unlockedLocations, refetchState, resetGame, holdItems, releaseItem } = useGame()
   const { lang, t, tt } = useLanguage()
-  const { scenario, locations: getLocations, items: getItems, suspects: getSuspects, locationBg } = useScenario()
+  const { scenario, loading: scenarioLoading, locations: getLocations, items: getItems, suspects: getSuspects, locationBg } = useScenario()
   const { appendHistory } = useCaseNotes()
 
   const locations   = getLocations(lang)
@@ -105,7 +105,23 @@ function LocationView({ id }: { id: string }) {
   const [resetting, setResetting] = useState(false)
 
   const location = locations.find((l) => l.id === id)
-  if (!location) return <div>{t('not.found')}</div>
+  if (!location) {
+    // Still loading the scenario, or the place is not in the scenario that is selected (a reload, an old link)
+    return (
+      <div className="noir">
+        <div className="nr-scene nr-desk loc-lost">
+          {scenarioLoading ? (
+            <p className="loc-lost__msg"><Loader2 size={22} className="nr-spin" /> {tt('読み込み中…', 'Loading…')}</p>
+          ) : (
+            <Panel className="loc-lost__panel">
+              <p className="loc-lost__msg">{tt('この場所は、いま選んでいる事件の中に見つかりませんでした。', 'This place is not part of the case you have selected.')}</p>
+              <GoldButton variant="primary" label={tt('事件を選び直す', 'Choose a case')} onClick={() => navigate('/scenario-select')} />
+            </Panel>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   const suspectsHere    = allSuspects.filter((s) => location.suspects.includes(s.id))
 

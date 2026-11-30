@@ -370,3 +370,27 @@
   color: var(--nr-text);
   text-align: left;
 }
+
+/* A place that is not in the selected case: say so, with a way back, instead of a black page */
+.loc-lost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loc-lost__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 36px;
+  max-width: 460px;
+  text-align: center;
+}
+
+.loc-lost__msg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.8;
+}
