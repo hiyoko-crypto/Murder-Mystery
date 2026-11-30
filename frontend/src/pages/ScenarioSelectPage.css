@@ -224,3 +224,27 @@
     transition: none;
   }
 }
+
+/* The folders are laid onto the desk one after another (the individual `translate` property
+   is used so the folders' own tilt, set with `transform`, is not touched) */
+.scn__grid .scn__card {
+  animation: scn-lay-down 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 110ms + 150ms);
+}
+
+@keyframes scn-lay-down {
+  from {
+    opacity: 0;
+    translate: 0 -48px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scn__grid .scn__card {
+    animation: none;
+  }
+}

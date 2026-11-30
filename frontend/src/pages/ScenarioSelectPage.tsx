@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSceneTransition } from '../contexts/sceneTransitionContext'
 import { playSound } from '../utils/sound'
@@ -101,6 +101,7 @@ export default function ScenarioSelectPage() {
             <div className={`scn__grid${chosen ? ' has-chosen' : ''}`}>
               {cards.map(({ info, thumb, tagline, ...s }, i) => (
                 <button
+                  style={{ '--i': i } as CSSProperties}
                   key={s.id}
                   className={`scn__card${chosen === s.id ? ' is-chosen' : ''}`}
                   onClick={() => handleSelect(s.id)}
@@ -125,7 +126,7 @@ export default function ScenarioSelectPage() {
                 </button>
               ))}
               {Array.from({ length: Math.max(0, FOLDER_SLOTS - cards.length) }, (_, k) => (
-                <div key={`soon-${k}`} className="scn__card scn__card--soon" aria-hidden="true">
+                <div key={`soon-${k}`} className="scn__card scn__card--soon" aria-hidden="true" style={{ '--i': cards.length + k } as CSSProperties}>
                   <span className="scn__soon">COMING SOON</span>
                 </div>
               ))}
