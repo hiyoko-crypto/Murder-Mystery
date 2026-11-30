@@ -15,7 +15,6 @@ import { EXPRESSIONS, portraitUrl, suspectIconUrl, type Expression } from '../ut
 import type { Message } from '../types'
 import './InterrogationPage.css'
 import suspectVoices from '../data/suspectVoices.json'
-import { playSound } from '../utils/sound'
 import EndingScreen from '../components/EndingScreen'
 
 export default function InterrogationPage() {
@@ -246,7 +245,6 @@ export default function InterrogationPage() {
     accusationRef.current = []
     setShowEvidencePanel(false)
     setShowIndictFlash(true)
-    playSound('stamp')
     flashTimerRef.current = setTimeout(() => setShowIndictFlash(false), 1100)
 
     const openingLine = tt('犯人はあなただ！', `You're the culprit!`)

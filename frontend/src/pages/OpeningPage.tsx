@@ -7,7 +7,6 @@ import { useScenario } from '../contexts/ScenarioContext'
 import { useSceneTransition } from '../contexts/sceneTransitionContext'
 import { fetchBriefing, type BriefingResult } from '../api/examine'
 import { suspectIconUrl } from '../utils/portraits'
-import { playSound } from '../utils/sound'
 import CaseFileCard from '../components/CaseFileCard'
 import PoirotIntro from '../components/PoirotIntro'
 import { AppHeader, GoldButton } from '../components/ui/Noir'
@@ -69,11 +68,6 @@ export default function OpeningPage() {
     const id = setTimeout(() => setIntro(true), 2300)
     return () => clearTimeout(id)
   }, [briefing, firstLocationId])
-
-  // The paper slides in as soon as the case file is ready
-  useEffect(() => {
-    if (briefing) playSound('paper')
-  }, [briefing])
 
   const firstLocation = locations(lang).find(l => l.id === firstLocationId)
   // The victim's portrait (face icon in src/assets/portraits/<victimId>/) when it exists; otherwise the place photo

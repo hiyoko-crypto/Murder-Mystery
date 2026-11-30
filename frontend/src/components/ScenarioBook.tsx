@@ -7,7 +7,6 @@ import { useScenario } from '../contexts/ScenarioContext'
 import { useGame } from '../contexts/GameContext'
 import { useLanguage } from '../contexts/LanguageContext'
 import { matchBackground, thumbnailUrl } from '../utils/backgroundMatch'
-import { playSound } from '../utils/sound'
 import { generatedBackground } from '../utils/generatedBackgrounds'
 import './ScenarioBook.css'
 
@@ -78,7 +77,6 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
   const handleSelect = async (id: string) => {
     if (chosen) return
     setChosen(id)
-    playSound('paper')
     const lift = new Promise(resolve => setTimeout(resolve, 650)) // let the picked row stand out first
     try {
       await selectScenario(id)
@@ -92,10 +90,7 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
     }
   }
 
-  const turn = (to: number) => {
-    playSound('paper')
-    setSpread(to)
-  }
+  const turn = (to: number) => setSpread(to)
 
   const renderRow = (row: Row, index: number) => {
     const number = String(index + 1).padStart(2, '0')

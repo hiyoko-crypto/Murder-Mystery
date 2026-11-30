@@ -6,7 +6,6 @@ import { useLanguage } from '../contexts/LanguageContext'
 import { useScenario } from '../contexts/ScenarioContext'
 import { useCaseNotes } from '../contexts/CaseNotesContext'
 import { useSceneTransition } from '../contexts/sceneTransitionContext'
-import { playSound } from '../utils/sound'
 import { examineItem, fetchBriefing, type BriefingResult } from '../api/examine'
 import { suspectAvatarEmoji } from '../utils/avatar'
 import { portraitUrl } from '../utils/portraits'
@@ -195,14 +194,12 @@ function LocationView({ id }: { id: string }) {
     releaseItem(d.itemId)
     setShown(d)
     say(tt(`${d.name}を発見した。`, `Found it: ${d.name}.`))
-    if (fresh) playSound('found')
     // The backend reports an unlock only on its first call (not after a reload), so the
     // announcement comes from the scenario's own clue -> place link, the moment the clue shows.
     const opens = scenario?.reveals[d.itemId]
     if (fresh && opens) {
       const placeName = locations.find(l => l.id === opens)?.name ?? opens
       setNote(tt(`${placeName}が開放されました`, `${placeName} is now open`))
-      setTimeout(() => playSound('unlock'), 700) // right after the find's own sound
       // Start searching that place now, so it is ready by the time Poirot walks there. Its clues
       // stay hidden until shown (the backend marks them found as soon as it is searched).
       void getExamine(opens, lang).then(r => {
@@ -223,7 +220,6 @@ function LocationView({ id }: { id: string }) {
   }
 
   const handleOpenCaseFile = async () => {
-    playSound('paper')
     setShowCaseFile(true)
     if (!briefing && !briefingLoading) {
       setBriefingLoading(true)
@@ -327,7 +323,6 @@ function LocationView({ id }: { id: string }) {
           />
           <GoldButton label={tt('移動', 'Move')} icon={<DoorOpen size={28} />} onClick={() => {
               if (panel !== 'move') {
-                playSound('paper')
                 setShown(null)
                 // Places that became reachable since the map was last opened get a NEW badge, once
                 setMapNew(unlockedLocations.filter(l => l !== id && !hasSeenOnMap(l)))

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useGame } from '../contexts/GameContext'
-import { playSound } from '../utils/sound'
 import SoundControl from '../components/SoundControl'
 import ScenarioBook from '../components/ScenarioBook'
 import NotebookLeaf from '../components/NotebookLeaf'
@@ -39,10 +38,8 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
   const handleStart = () => {
     if (opening) return
     setOpening(true)
-    playSound('paper')
     reset.current = resetGame() // runs while the cover opens
-    setTimeout(() => { setFlip('going'); playSound('paper') }, FLIP_AT)
-    setTimeout(() => playSound('paper'), FLIP_AT + 260)
+    setTimeout(() => setFlip('going'), FLIP_AT)
     setTimeout(() => setShowList(true), LIST_AT)
   }
 
