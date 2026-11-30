@@ -179,12 +179,14 @@ function LocationView({ id }: { id: string }) {
     releaseItem(d.itemId)
     setShown(d)
     say(tt(`${d.name}を発見した。`, `Found it: ${d.name}.`))
+    if (fresh) playSound('found')
     // The backend reports an unlock only on its first call (not after a reload), so the
     // announcement comes from the scenario's own clue -> place link, the moment the clue shows.
     const opens = scenario?.reveals[d.itemId]
     if (fresh && opens) {
       const placeName = locations.find(l => l.id === opens)?.name ?? opens
       setNote(tt(`${placeName}が開放されました`, `${placeName} is now open`))
+      setTimeout(() => playSound('unlock'), 700) // right after the find's own sound
       // Start searching that place now, so it is ready by the time Poirot walks there. Its clues
       // stay hidden until shown (the backend marks them found as soon as it is searched).
       void getExamine(opens, lang).then(r => {

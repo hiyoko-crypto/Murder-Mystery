@@ -6,12 +6,12 @@
 import { useSyncExternalStore } from 'react'
 import { Howl, Howler } from 'howler'
 
-export type SoundName = 'steps' | 'paper' | 'stamp'
+export type SoundName = 'steps' | 'paper' | 'stamp' | 'found' | 'unlock' | 'send' | 'receive'
 
 const files = import.meta.glob('../assets/sfx/*.{wav,ogg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
 /** How loud each sound is relative to the player's master volume. */
-const RELATIVE: Record<SoundName, number> = { steps: 0.7, paper: 0.55, stamp: 0.8 }
+const RELATIVE: Record<SoundName, number> = { steps: 0.7, paper: 0.55, stamp: 0.8, found: 0.55, unlock: 0.5, send: 0.3, receive: 0.35 }
 
 function urlsFor(name: SoundName): string[] {
   return Object.entries(files)
