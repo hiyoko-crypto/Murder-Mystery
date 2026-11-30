@@ -94,7 +94,7 @@ async function generate(prompt) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt, steps: 8 }),
+    body: JSON.stringify({ prompt, steps: 4 }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok || !body.result?.image) {
