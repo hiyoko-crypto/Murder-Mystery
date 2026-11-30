@@ -20,6 +20,8 @@ import ThoughtBubble from '../components/ThoughtBubble'
 import { AppHeader, GoldButton, Panel, SectionTitle } from '../components/ui/Noir'
 import ItemIcon from '../components/ItemIcon'
 import './LocationPage.css'
+import Atmosphere from '../components/Atmosphere'
+import { moodForLocation } from '../utils/atmosphereMood'
 
 /** What the right-hand side panel shows. */
 type SidePanel = 'none' | 'talk' | 'move'
@@ -241,6 +243,7 @@ function LocationView({ id }: { id: string }) {
   return (
     <div className="noir">
       <div className="nr-scene loc" style={{ backgroundImage: `url(${locationBg(location.id)})` }}>
+        <Atmosphere mood={moodForLocation(location.id)} />
         <AppHeader
           right={
             <GoldButton size="sm" label={tt('メインメニュー', 'Main Menu')} icon={<Menu size={16} />} onClick={() => setShowMenuConfirm(true)} />

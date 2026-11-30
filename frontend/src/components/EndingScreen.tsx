@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { GoldButton } from './ui/Noir'
 import './EndingScreen.css'
+import Atmosphere from './Atmosphere'
 
 interface Props {
   suspectName: string
@@ -22,6 +23,7 @@ export default function EndingScreen({ suspectName, portrait, confession, messag
   return (
     <div className="noir">
       <div className="nr-scene nr-desk ending">
+        <Atmosphere mood="calm" />
         <main className="ending__main">
           <article className="paper">
             <header className="paper__top">

@@ -16,6 +16,7 @@ import type { Message } from '../types'
 import './InterrogationPage.css'
 import suspectVoices from '../data/suspectVoices.json'
 import EndingScreen from '../components/EndingScreen'
+import Atmosphere from '../components/Atmosphere'
 
 export default function InterrogationPage() {
   const { id } = useParams<{ id: string }>()
@@ -338,6 +339,7 @@ export default function InterrogationPage() {
         className={`nr-scene iv${interrogating ? ' is-accusing' : ''}`}
         style={{ backgroundImage: `url(${bgUrl})` }}
       >
+        <Atmosphere mood="tense" />
         <div className={`iv__blackout${blackout ? ' is-on' : ''}`} aria-hidden="true" />
         {showIndictFlash && (
           <div className="iv-flash">

@@ -10,6 +10,8 @@ import EndingScreen from '../components/EndingScreen'
 import { portraitUrl } from '../utils/portraits'
 import CaseNotebookModal from '../components/notebook/CaseNotebookModal'
 import './StyleGuidePage.css'
+import Atmosphere from '../components/Atmosphere'
+import type { AtmosphereMood } from '../utils/atmosphereMood'
 
 // Dev-only preview of the noir theme's building blocks (/style-guide).
 const theatre = BG_LIBRARY.find(b => b.keywords.includes('theatre'))?.url ?? BG_LIBRARY[0].url
@@ -55,6 +57,17 @@ export default function StyleGuidePage() {
             onGo={() => {}}
           />
           </div>
+        </div>
+      </div>
+    )
+  }
+  // /style-guide?mood=cold|dusty|tense|room|calm|case previews one atmosphere mood on the desk (for screenshots).
+  const moodParam = new URLSearchParams(window.location.search).get('mood')
+  if (moodParam) {
+    return (
+      <div className="noir">
+        <div className="nr-scene nr-desk" style={{ minHeight: '100vh' }}>
+          <Atmosphere mood={moodParam as AtmosphereMood} />
         </div>
       </div>
     )

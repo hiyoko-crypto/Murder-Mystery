@@ -10,6 +10,7 @@ import NotebookLeaf from '../components/NotebookLeaf'
 import { DetectiveMark, GoldButton, OrnamentDivider } from '../components/ui/Noir'
 import type { Lang } from '../i18n'
 import './TitlePage.css'
+import Atmosphere from '../components/Atmosphere'
 
 const LANGS: { value: Lang; label: string }[] = [
   { value: 'ja', label: '日本語' },
@@ -55,6 +56,7 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
   return (
     <div className="noir">
       <div className="nr-scene nr-desk title">
+        <Atmosphere />
         <SoundControl className="title__sound" />
         {showList && !leaving && (
           <div className="title__back">

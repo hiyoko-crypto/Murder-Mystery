@@ -11,6 +11,7 @@ import CaseFileCard from '../components/CaseFileCard'
 import PoirotIntro from '../components/PoirotIntro'
 import { AppHeader, GoldButton } from '../components/ui/Noir'
 import './OpeningPage.css'
+import Atmosphere from '../components/Atmosphere'
 
 const stripEnd = (s: string) => s.replace(/[。.\s]+$/, '')
 
@@ -78,6 +79,7 @@ export default function OpeningPage() {
       <div
         className="nr-scene nr-desk opening"
       >
+        <Atmosphere mood="case" />
         <AppHeader
           sectionJa={tt('事件ファイル', 'Case File')}
           sectionEn={lang === 'ja' ? 'Case File' : undefined}
