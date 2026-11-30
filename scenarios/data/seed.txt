@@ -1,0 +1,20 @@
+Generate a detective mystery scenario.
+
+Setting:
+A remote mountain hotel during a snowstorm.
+
+Crime:
+The hotel owner is found dead inside a locked room.
+
+Requirements:
+- 1 victim
+- 4 suspects
+- 1 actual murderer
+- At least 5 locations
+- A locked-room murder mechanism
+- Multiple misleading clues
+- A fair and logically solvable mystery
+
+Style:
+Agatha Christie inspired deduction.
+Avoid supernatural explanations.

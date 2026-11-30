@@ -14,6 +14,35 @@ from auto_sceneraio import generate_scenario
 from validator import validate_scenario
 from prompt import MY_PROMPT
 
+def ensure_valid_input_json(input_path: str) -> None:
+    """Create an empty JSON file ({}) if the target file does not exist or is empty."""
+    # Ensure parent directories exist (e.g., scenarios/auto/)
+    parent_dir = os.path.dirname(input_path)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
+
+    is_empty = False
+
+    if not os.path.exists(input_path) or os.path.getsize(input_path) == 0:
+        is_empty = True
+    else:
+        with open(input_path, "r", encoding="utf-8") as f:
+            content = f.read().strip()
+            if not content:
+                is_empty = True
+            else:
+                try:
+                    data = json.loads(content)
+                    # Also treat an empty dict/list/null as empty input
+                    if not data:
+                        is_empty = True
+                except json.JSONDecodeError:
+                    raise ValueError(f"Input file '{input_path}' contains invalid JSON.")
+
+    if is_empty:
+        with open(input_path, "w", encoding="utf-8") as f:
+            json.dump({}, f, indent=2)
+        print(f"Input file was missing or empty; initialized an empty JSON at: {input_path}")
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -31,7 +60,7 @@ def parse_args():
         "--input-file",
         type=str,
         default="input.json",
-        help="Input seed or draft JSON filename.",
+        help="Input seed or draft JSON filename. If none, the generator will create a null scenario.",
     )
     parser.add_argument(
         "--output-file",
@@ -117,6 +146,9 @@ def main():
         os.path.join(args.data_dir, args.example_file) if args.example_file else None
     )
 
+    # Check if input JSON is missing or empty; if so, initialize {}
+    ensure_valid_input_json(input_path)
+
     print(f"Generating scenario with model [{args.model}] ({args.base_url})...")
     result = generate_scenario(
         prompt=MY_PROMPT,
@@ -127,6 +159,7 @@ def main():
         model=args.model,
         base_url=args.base_url,
         api_key_env=args.api_key_env,
+        model_kwargs={"reasoning_effort": "none"}
     )
 
     # Ensure the generated JSON is saved to disk if generate_scenario returns a dict without writing

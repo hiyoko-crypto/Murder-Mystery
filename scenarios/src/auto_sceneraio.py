@@ -283,7 +283,7 @@ def generate_scenario(
     api_key_env: Optional[str] = None,
     base_url: Optional[str] = None,
     temperature: float = 0.2,
-    max_tokens: int = 16000,
+    max_tokens: int = 20000,
     timeout: float = 180.0,
     max_retries: int = 2,
     json_mode: bool = True,
@@ -379,7 +379,25 @@ def generate_scenario(
     for attempt in range(max_retries + 1):
         try:
             response = caller(messages=messages, **call_kwargs)
+            raw_output = response.choices[0].message.content
+
+            print("========== RAW MODEL OUTPUT ==========")
+            print(repr(raw_output))
+            print("========== FINISH REASON =============")
+            print(response.choices[0].finish_reason)
+            
             last_text = _extract_response_text(response)
+            finish_reason = response.choices[0].finish_reason
+
+            print("Finish reason:", finish_reason)
+            print("Output length:", len(last_text))
+
+            if finish_reason == "length":
+                raise ScenarioGenerationError(
+                    "Model output was truncated because max_tokens was reached. "
+                    "Do not retry with the truncated JSON in conversation history."
+                )
+
             result = _parse_json_response(last_text)
             shape_errors = _template_shape_errors(
                 template_data,
