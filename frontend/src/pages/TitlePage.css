@@ -28,7 +28,7 @@
 .tnb__book {
   position: relative;
   width: min(500px, 82vw, calc((100vh - 110px) * 0.724));
-  aspect-ratio: 482 / 666; /* the cover picture, ribbon included */
+  aspect-ratio: 470 / 662; /* the cover picture, ribbon included */
   transform-style: preserve-3d;
   transform: rotate(-1.2deg);
   transition: transform 1.3s cubic-bezier(0.5, 0, 0.2, 1);
@@ -50,12 +50,19 @@
   inset: 0 0 10% 0;
   background: url('../assets/notebook/inside.webp') center / 100% 100% no-repeat;
   transform: scaleX(-1) translateZ(-4px);
+  opacity: 0; /* closed, it would show through the cover's ragged edge */
+  transition: opacity 0.3s;
+}
+
+.tnb.is-open .tnb__backcover {
+  opacity: 1;
+  transition-delay: 0.5s;
 }
 
 /* the page block: its stacked edges show on the right and at the bottom */
 .tnb__stack {
   position: absolute;
-  inset: 4% 4.5% 14% 0;
+  inset: 4% 4.5% 14% 4%;
   background: #e6d9ba;
   box-shadow:
     1px 1px 0 #a8956b, 2px 2px 0 #eadfc4, 3px 3px 0 #a8956b, 4px 4px 0 #eadfc4,
@@ -66,7 +73,7 @@
 /* the page the case list is written on (right side, at the bottom of the stack) */
 .tnb__page {
   position: absolute;
-  inset: 4% 4.5% 14% 0;
+  inset: 4% 4.5% 14% 4%;
   display: flex;
   flex-direction: column;
   padding: 7% 6% 5% 14.6%; /* clear of the margin line on the left */
@@ -76,7 +83,7 @@
 /* blank pages that turn over, one after another, to reach it */
 .tnb__leaf {
   position: absolute;
-  inset: 4% 4.5% 14% 0;
+  inset: 4% 4.5% 14% 4%;
   transform-origin: 1.57% center; /* = the spine */
   transform-style: preserve-3d;
   transform: rotateY(0deg) translateZ(calc(var(--d) * 1px));
@@ -221,8 +228,15 @@
   z-index: 2;
 }
 
-/* Once open, the pages reach 1.6% past the spine so the turned and the right pages overlap there
-   (closed, they stay inside the cover and nothing sticks out on the left). */
+/* Closed, the pages are tucked well inside the cover (its edge is ragged: anything near it shows through).
+   Once open, they reach 1.6% past the spine so the turned and the right pages overlap there. */
+.tnb:not(.is-open) .tnb__stack,
+.tnb:not(.is-open) .tnb__page,
+.tnb:not(.is-open) .tnb__leaf,
+.tnb:not(.is-open) .tnb__gutter {
+  visibility: hidden; /* nothing but the cover is on show while the notebook is closed */
+}
+
 .tnb.is-open .tnb__stack,
 .tnb.is-open .tnb__page,
 .tnb.is-open .tnb__leaf {
