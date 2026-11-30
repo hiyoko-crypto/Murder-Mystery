@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Loader2, Users } from 'lucide-react'
 import { fetchScenarioList, selectScenario, type ScenarioListEntry } from '../api/scenario'
 import { bakedBriefing } from '../api/examine'
 import scenarioCards from '../data/scenarioCards.json'
+import { playSound } from '../utils/sound'
 import { useScenario } from '../contexts/ScenarioContext'
 import { useGame } from '../contexts/GameContext'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -77,6 +78,7 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
   const handleSelect = async (id: string) => {
     if (chosen) return
     setChosen(id)
+    playSound('paper')
     const lift = new Promise(resolve => setTimeout(resolve, 650)) // let the picked row stand out first
     try {
       await selectScenario(id)
@@ -90,7 +92,10 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
     }
   }
 
-  const turn = (to: number) => setSpread(to)
+  const turn = (to: number) => {
+    playSound('paper')
+    setSpread(to)
+  }
 
   const renderRow = (row: Row, index: number) => {
     const number = String(index + 1).padStart(2, '0')

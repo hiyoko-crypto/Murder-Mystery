@@ -1,17 +1,18 @@
 /**
  * Sound effects: recorded CC0 samples (src/assets/sfx, credits in CREDITS.md) played with Howler.
- * Only footsteps (when moving between places) are in the game on purpose: everything else is silent.
+ * In play only footsteps (when moving between places) sound, on purpose; the title notebook and the case
+ * list keep their paper sounds. Everything else is silent.
  * To add a sound, drop `<name>.ogg` (or `<name>-1.wav`, ...) into src/assets/sfx and add the name to SoundName. A missing file just means that sound is skipped.
  */
 import { useSyncExternalStore } from 'react'
 import { Howl, Howler } from 'howler'
 
-export type SoundName = 'steps'
+export type SoundName = 'steps' | 'paper'
 
 const files = import.meta.glob('../assets/sfx/*.{wav,ogg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
 /** How loud each sound is relative to the player's master volume. */
-const RELATIVE: Record<SoundName, number> = { steps: 0.7 }
+const RELATIVE: Record<SoundName, number> = { steps: 0.7, paper: 0.55 }
 
 function urlsFor(name: SoundName): string[] {
   return Object.entries(files)
