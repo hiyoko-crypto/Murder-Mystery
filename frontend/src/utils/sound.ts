@@ -9,7 +9,6 @@ import { Howl, Howler } from 'howler'
 export type SoundName = 'steps' | 'paper' | 'stamp'
 
 const files = import.meta.glob('../assets/sfx/*.{wav,ogg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-const music = import.meta.glob('../assets/bgm/*.ogg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
 /** How loud each sound is relative to the player's master volume. */
 const RELATIVE: Record<SoundName, number> = { steps: 0.7, paper: 0.55, stamp: 0.8 }
@@ -55,7 +54,6 @@ export function setSound(patch: Partial<Settings>): void {
   }
   Howler.volume(settings.volume)
   if (!settings.on) Howler.stop()
-  else if (musicWanted) startMusic(musicWanted) // sound switched back on while a track is wanted
   listeners.forEach(l => l())
 }
 
@@ -95,34 +93,4 @@ export function playSound(name: SoundName, opts: { rate?: number; lastsMs?: numb
     setTimeout(() => h.fade(level, 0, 200, id), Math.max(0, opts.lastsMs - 200))
     setTimeout(() => h.stop(id), opts.lastsMs)
   }
-}
-
-// ── background music (title screen only) ──
-
-const MUSIC_LEVEL = 0.4 // relative to the master volume: well under the effects
-let musicWanted: string | null = null
-let musicHowl: Howl | null = null
-
-/** Starts the looping track `name` (src/assets/bgm/<name>.ogg) with a slow fade-in. If the browser
- *  has not been clicked yet, Howler holds it back until the first click. */
-export function startMusic(name: string): void {
-  musicWanted = name
-  if (!settings.on) return
-  const url = Object.entries(music).find(([path]) => path.endsWith(`/${name}.ogg`))?.[1]
-  if (!url || musicHowl?.playing()) return
-  musicHowl?.unload()
-  const h = new Howl({ src: [url], loop: true, volume: 0 })
-  musicHowl = h
-  h.once('play', () => h.fade(0, MUSIC_LEVEL, 2500))
-  h.play()
-}
-
-/** Fades the music out and stops it. */
-export function stopMusic(fadeMs = 1200): void {
-  musicWanted = null
-  const h = musicHowl
-  if (!h) return
-  musicHowl = null
-  h.fade(h.volume(), 0, fadeMs)
-  setTimeout(() => h.unload(), fadeMs + 100)
 }
