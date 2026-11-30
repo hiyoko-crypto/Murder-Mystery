@@ -12,7 +12,7 @@ export type SoundName = 'steps' | 'paper'
 const files = import.meta.glob('../assets/sfx/*.{wav,ogg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
 /** How loud each sound is relative to the player's master volume. */
-const RELATIVE: Record<SoundName, number> = { steps: 0.7, paper: 0.55 }
+const RELATIVE: Record<SoundName, number> = { steps: 1, paper: 0.55 }
 
 function urlsFor(name: SoundName): string[] {
   return Object.entries(files)
@@ -80,12 +80,21 @@ function howl(url: string): Howl {
   return h
 }
 
+/** Loads every sample now. A sample that is only fetched when it is first played would not be ready
+ *  in time for a short sound like a 0.75 s walk, and the first move would be silent. */
+function preloadSounds(): void {
+  for (const name of ['steps', 'paper'] as SoundName[]) urlsFor(name).forEach(howl)
+}
+
+preloadSounds()
+
 /** Plays one of the samples for `name` (picked at random). `lastsMs` cuts it off with a short fade. */
 export function playSound(name: SoundName, opts: { rate?: number; lastsMs?: number } = {}): void {
   if (!settings.on) return
   const urls = urlsFor(name)
   if (urls.length === 0) return
   const h = howl(urls[Math.floor(Math.random() * urls.length)])
+  if (h.state() !== 'loaded') return
   const id = h.play()
   const level = RELATIVE[name]
   h.volume(level, id)
