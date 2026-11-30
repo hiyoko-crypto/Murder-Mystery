@@ -17,7 +17,7 @@ const DOWNLOAD_PING_KEY = 'holmes_bg_download_pings'
  * well inside free-tier rate limits.
  */
 export async function triggerUnsplashDownload(unsplashId: string): Promise<void> {
-  const key = (import.meta as any).env?.VITE_UNSPLASH_ACCESS_KEY
+  const key = import.meta.env.VITE_UNSPLASH_ACCESS_KEY
   if (!key) return
 
   const pinged = loadJson<Record<string, boolean>>(DOWNLOAD_PING_KEY, {})

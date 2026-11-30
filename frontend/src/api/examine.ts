@@ -1,7 +1,7 @@
 import { loadJson, saveJson } from '../utils/storage'
 import bakedBriefings from '../data/briefingCache.json'
 
-const BASE = (import.meta as any).env?.VITE_API_URL ?? ''
+const BASE = import.meta.env.VITE_API_URL ?? ''
 
 export interface ExaminedItem {
   id: string
