@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useSceneTransition } from '../contexts/sceneTransitionContext'
+import { playSound } from '../utils/sound'
 import { ArrowLeft, Loader2, Users } from 'lucide-react'
 import { fetchScenarioList, selectScenario, type ScenarioListEntry } from '../api/scenario'
 import { bakedBriefing } from '../api/examine'
@@ -23,6 +25,7 @@ const FOLDER_SLOTS = 6
 
 export default function ScenarioSelectPage() {
   const navigate = useNavigate()
+  const { go } = useSceneTransition()
   const { refetchScenario } = useScenario()
   const { refetchState } = useGame()
   const { lang, tt } = useLanguage()
@@ -30,6 +33,7 @@ export default function ScenarioSelectPage() {
   const [scenarios, setScenarios] = useState<ScenarioListEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [selecting, setSelecting] = useState<string | null>(null)
+  const [chosen, setChosen] = useState<string | null>(null) // the folder pulled to the front
   const [error, setError] = useState(false)
 
   useEffect(() => {
@@ -53,16 +57,20 @@ export default function ScenarioSelectPage() {
   const handleSelect = async (id: string) => {
     if (selecting) return
     setSelecting(id)
+    setChosen(id)
+    playSound('paper')
+    const lift = new Promise(resolve => setTimeout(resolve, 750)) // let the folder come forward before leaving
     try {
       await selectScenario(id)
       // ScenarioContext/GameContext both cache data fetched back at the
       // title screen, before this scenario was even picked — refresh both
       // so the rest of the game reflects the newly selected scenario.
-      await Promise.all([refetchScenario(), refetchState()])
-      navigate('/opening')
+      await Promise.all([refetchScenario(), refetchState(), lift])
+      go('/opening', 'fade')
     } catch {
       setError(true)
       setSelecting(null)
+      setChosen(null)
     }
   }
 
@@ -90,11 +98,11 @@ export default function ScenarioSelectPage() {
           )}
 
           {!loading && !error && (
-            <div className="scn__grid">
+            <div className={`scn__grid${chosen ? ' has-chosen' : ''}`}>
               {cards.map(({ info, thumb, tagline, ...s }, i) => (
                 <button
                   key={s.id}
-                  className="scn__card"
+                  className={`scn__card${chosen === s.id ? ' is-chosen' : ''}`}
                   onClick={() => handleSelect(s.id)}
                   disabled={selecting !== null}
                 >

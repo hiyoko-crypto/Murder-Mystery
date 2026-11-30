@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useGame } from '../contexts/GameContext'
 import { useSceneTransition } from '../contexts/sceneTransitionContext'
 import { BG_LIBRARY } from '../utils/backgroundMatch'
-import { playSound } from '../utils/sound'
+import { playSound, startMusic, stopMusic } from '../utils/sound'
 import SoundControl from '../components/SoundControl'
 import { DetectiveMark, GoldButton, OrnamentDivider } from '../components/ui/Noir'
 import type { Lang } from '../i18n'
@@ -26,10 +26,17 @@ export default function TitlePage() {
   const { resetGame } = useGame()
   const [opening, setOpening] = useState(false)
 
+  // The title has its own music; it fades out as the notebook opens (and if the player leaves)
+  useEffect(() => {
+    startMusic('title')
+    return () => stopMusic(900)
+  }, [])
+
   const handleStart = () => {
     if (opening) return
     setOpening(true)
     playSound('paper')
+    stopMusic(1200)
     const reset = resetGame() // runs while the cover opens
     setTimeout(async () => {
       await reset
