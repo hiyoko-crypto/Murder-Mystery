@@ -3,7 +3,6 @@ import AiStatusBanner from './components/AiStatusBanner'
 import SceneTransition from './components/SceneTransition'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import TitlePage from './pages/TitlePage'
-import ScenarioSelectPage from './pages/ScenarioSelectPage'
 import OpeningPage from './pages/OpeningPage'
 import LocationPage from './pages/LocationPage'
 import InterrogationPage from './pages/InterrogationPage'
@@ -18,7 +17,7 @@ export default function App() {
       <SceneTransition>
       <Routes>
         <Route path="/" element={<TitlePage />} />
-        <Route path="/scenario-select" element={<ScenarioSelectPage />} />
+        <Route path="/scenario-select" element={<TitlePage startOpen />} />
         <Route path="/opening" element={<OpeningPage />} />
         <Route path="/location/:id" element={<LocationPage />} />
         <Route path="/interrogate/:id" element={<InterrogationPage />} />

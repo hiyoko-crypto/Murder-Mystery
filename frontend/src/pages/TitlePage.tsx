@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useGame } from '../contexts/GameContext'
 import { playSound } from '../utils/sound'
 import SoundControl from '../components/SoundControl'
+import ScenarioBook from '../components/ScenarioBook'
 import { DetectiveMark, GoldButton, OrnamentDivider } from '../components/ui/Noir'
 import type { Lang } from '../i18n'
 import './TitlePage.css'
@@ -13,39 +15,52 @@ const LANGS: { value: Lang; label: string }[] = [
   { value: 'en', label: 'English' },
 ]
 
-/** The cover swings open (matches the CSS), the notebook fades away, and the scenario desk is already behind it. */
+/** The cover swings open (matches the CSS); the case list then fades in on the page. */
 const OPEN_MS = 1300
+/** After a case is picked the notebook fades away, leaving the same desk behind the case file. */
 const LEAVE_MS = 450
 
-export default function TitlePage() {
+/**
+ * The first screen: a closed case notebook on the desk. Starting the game opens its cover, and the
+ * cases are listed on the page inside. `startOpen` shows it already open (coming back from a case file).
+ */
+export default function TitlePage({ startOpen = false }: { startOpen?: boolean }) {
   const navigate = useNavigate()
-  const { lang, setLang } = useLanguage()
+  const { lang, setLang, tt } = useLanguage()
   const { resetGame } = useGame()
-  const [opening, setOpening] = useState(false)
+  const [opening, setOpening] = useState(startOpen)
+  const [showList, setShowList] = useState(startOpen)
   const [leaving, setLeaving] = useState(false)
-
+  const reset = useRef<Promise<void> | null>(null)
 
   const handleStart = () => {
     if (opening) return
     setOpening(true)
+    playSound('start')
     playSound('paper')
-    const reset = resetGame() // runs while the cover opens
-    setTimeout(() => setLeaving(true), OPEN_MS)
-    setTimeout(async () => {
-      await reset
-      navigate('/scenario-select') // same desk behind both screens: no cut
-    }, OPEN_MS + LEAVE_MS)
+    reset.current = resetGame() // runs while the cover opens
+    setTimeout(() => setShowList(true), OPEN_MS - 300)
+  }
+
+  const handlePicked = async () => {
+    await reset.current
+    setLeaving(true)
+    setTimeout(() => navigate('/opening'), LEAVE_MS) // same desk behind both screens: no cut
   }
 
   return (
     <div className="noir">
       <div className="nr-scene nr-desk title">
         <SoundControl className="title__sound" />
+        {showList && !leaving && (
+          <div className="title__back">
+            <GoldButton size="sm" label={tt('戻る', 'Back')} icon={<ArrowLeft size={16} />} onClick={() => navigate('/')} />
+          </div>
+        )}
 
-        {/* The case notebook, closed on the desk. Starting the game opens its cover. */}
         <div className={`tnb${opening ? ' is-open' : ''}${leaving ? ' is-leaving' : ''}`}>
           <div className="tnb__book">
-            <div className="tnb__page" aria-hidden="true" />
+            <div className="tnb__page">{showList && <ScenarioBook onPicked={handlePicked} />}</div>
 
             <div className="tnb__cover">
               <div className="tnb__face tnb__face--front">
