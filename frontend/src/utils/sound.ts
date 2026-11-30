@@ -99,7 +99,7 @@ export function playSound(name: SoundName, opts: { rate?: number; lastsMs?: numb
 
 // ── background music (title screen only) ──
 
-const MUSIC_LEVEL = 0.45 // relative to the master volume: well under the effects
+const MUSIC_LEVEL = 0.4 // relative to the master volume: well under the effects
 let musicWanted: string | null = null
 let musicHowl: Howl | null = null
 

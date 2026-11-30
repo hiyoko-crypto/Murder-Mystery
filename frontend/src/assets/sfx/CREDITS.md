@@ -8,4 +8,4 @@ CC0 needs no attribution; this list is kept for traceability. Licenses were chec
 
 ## Music
 
-- `../bgm/title.ogg` — "Investigation" by Umplix (https://opengameart.org/content/investigation-0), CC0; the file labeled "Investigation" loops seamlessly (OGG preview version, ~690 KB). Played on the title screen only.
+- `../bgm/title.ogg` — "Vampire's Piano" by TAD (https://opengameart.org/content/vampires-piano), CC0, described as loop-able (OGG preview version). Played quietly on the title screen only.
