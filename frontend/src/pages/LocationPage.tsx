@@ -274,7 +274,7 @@ function LocationView({ id }: { id: string }) {
                   <div className="loc__cards">
                     {suspectsHere.length === 0 && <p className="loc__stage-msg">{t('loc.nobody')}</p>}
                     {suspectsHere.map((suspect) => (
-                      <button key={suspect.id} className="loc-card" onClick={() => navigate(`/interrogate/${suspect.id}`)}>
+                      <button key={suspect.id} className="loc-card" onClick={() => go(`/interrogate/${suspect.id}`, 'step')}>
                         <span className="loc-card__img">
                           {portraitUrl(suspect.id, 'neutral')
                             ? <img src={portraitUrl(suspect.id, 'neutral')} alt="" />

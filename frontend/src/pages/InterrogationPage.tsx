@@ -146,7 +146,6 @@ export default function InterrogationPage() {
   const foundEvidenceItems = items.filter((item) => foundItems.includes(item.id))
 
   const deliverReply = (msg: Message, onComplete?: () => void) => {
-    playSound('receive')
     setMessages((prev) => [...prev, msg])
     startTyping(msg, onComplete)
     setLoading(false)
@@ -305,7 +304,6 @@ export default function InterrogationPage() {
       text: displayText,
       presentedItemId: evidenceItem?.id,
     }
-    playSound('send')
     setMessages((prev) => [...prev, playerMsg])
     setLoading(true)
     const requestId = ++requestIdRef.current

@@ -7,4 +7,4 @@
 CC0 needs no attribution; this list is kept for traceability. Licenses were checked on each page on 2026-11-30.
 
 
-- `found.ogg`, `unlock.ogg`, `send.ogg`, `receive.ogg` — from the "soft" set of UI SFX (https://github.com/romainsimon/uisfx), audio dedicated to the public domain under CC0 (`reward`, `unlock`, `send`, `receive`).
+- `found.ogg`, `unlock.ogg` — from the "soft" set of UI SFX (https://github.com/romainsimon/uisfx), audio dedicated to the public domain under CC0 (`reward`, `unlock`).
