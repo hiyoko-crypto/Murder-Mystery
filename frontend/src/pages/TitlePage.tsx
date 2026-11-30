@@ -15,8 +15,9 @@ const LANGS: { value: Lang; label: string }[] = [
   { value: 'en', label: 'English' },
 ]
 
-/** The cover swings open (matches the CSS); the case list then fades in on the page. */
-const OPEN_MS = 1300
+/** The cover swings open (1.3 s), a few blank pages turn over, and the case list is on the page behind them. */
+const FLIP_AT = 1000
+const LIST_AT = 2000
 /** After a case is picked the notebook fades away, leaving the same desk behind the case file. */
 const LEAVE_MS = 450
 
@@ -29,6 +30,7 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
   const { lang, setLang, tt } = useLanguage()
   const { resetGame } = useGame()
   const [opening, setOpening] = useState(startOpen)
+  const [flipped, setFlipped] = useState(startOpen) // the blank pages have turned
   const [showList, setShowList] = useState(startOpen)
   const [leaving, setLeaving] = useState(false)
   const reset = useRef<Promise<void> | null>(null)
@@ -39,7 +41,9 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
     playSound('start')
     playSound('paper')
     reset.current = resetGame() // runs while the cover opens
-    setTimeout(() => setShowList(true), OPEN_MS - 300)
+    setTimeout(() => { setFlipped(true); playSound('paper') }, FLIP_AT)
+    setTimeout(() => playSound('paper'), FLIP_AT + 260)
+    setTimeout(() => setShowList(true), LIST_AT)
   }
 
   const handlePicked = async () => {
@@ -58,9 +62,15 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
           </div>
         )}
 
-        <div className={`tnb${opening ? ' is-open' : ''}${leaving ? ' is-leaving' : ''}`}>
+        <div className={`tnb${opening ? ' is-open' : ''}${flipped ? ' is-flipped' : ''}${leaving ? ' is-leaving' : ''}`}>
           <div className="tnb__book">
+            <div className="tnb__backcover" aria-hidden="true" />
+            <div className="tnb__stack" aria-hidden="true" />
             <div className="tnb__page">{showList && <ScenarioBook onPicked={handlePicked} />}</div>
+            {[1, 2, 3].map(k => (
+              <i key={k} className={`tnb__leaf tnb__leaf--${k}`} aria-hidden="true"><b /><b /></i>
+            ))}
+            <div className="tnb__gutter" aria-hidden="true" />
 
             <div className="tnb__cover">
               <div className="tnb__face tnb__face--front">
