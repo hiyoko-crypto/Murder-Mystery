@@ -20,34 +20,122 @@
   z-index: 2;
 }
 
-.title__content {
+/* ── The notebook ── */
+
+.tnb {
+  perspective: 1800px;
+}
+
+.tnb__book {
+  position: relative;
+  width: min(450px, 82vw);
+  aspect-ratio: 0.72;
+  transform-style: preserve-3d;
+  transform: rotate(-1.2deg);
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.75));
+  transition: transform 1.3s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.tnb.is-open .tnb__book {
+  transform: translateX(26%) rotate(0deg) scale(1.08);
+}
+
+/* the first page, under the cover */
+.tnb__page {
+  position: absolute;
+  inset: 6px 0 6px 6px;
+  border-radius: 2px 6px 6px 2px;
+  background-color: #efe3c4;
+  background-image:
+    linear-gradient(90deg, transparent 44px, rgba(176, 60, 50, 0.45) 44px 46px, transparent 46px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(80, 110, 150, 0.22) 31px 32px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(92, 60, 24, 0.35) 100%),
+    var(--nr-noise);
+}
+
+.tnb__ribbon {
+  position: absolute;
+  bottom: -42px;
+  right: 64px;
+  width: 20px;
+  height: 90px;
+  background: linear-gradient(90deg, #7d1f19, #a8332a, #7d1f19);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+}
+
+.tnb__cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1.3s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.tnb.is-open .tnb__cover {
+  transform: rotateY(-168deg);
+  pointer-events: none;
+}
+
+.tnb__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 4px 10px 10px 4px;
+  /* leather with a stitched inner edge, like the case notebook inside the game */
+  background-color: #3a2517;
+  background-image:
+    radial-gradient(ellipse at 30% 18%, rgba(255, 220, 160, 0.14), transparent 60%),
+    var(--nr-noise);
+  border: 1px solid #14100b;
+  box-shadow: inset 0 0 0 1px rgba(255, 220, 160, 0.12);
+}
+
+.tnb__face::before {
+  content: '';
+  position: absolute;
+  inset: 12px 12px 12px 30px;
+  border: 1.5px dashed rgba(220, 180, 110, 0.4);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.tnb__face--front {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 26px 0 44px;
+  /* the spine: darker, with a crease */
+  box-shadow: inset 22px 0 18px -14px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 220, 160, 0.12);
+}
+
+.tnb__face--back {
+  transform: rotateY(180deg);
+  background-color: #2a1a10;
 }
 
 .title__mark {
   color: var(--nr-gold);
-  margin-bottom: -8px;
+  margin-bottom: -6px;
 }
 
 .title__logo {
   font-family: var(--nr-font-display);
   font-weight: 500;
-  font-size: clamp(3.5rem, 8vw, 6rem);
-  letter-spacing: 0.3em;
+  font-size: clamp(2.6rem, 6vw, 3.8rem);
+  letter-spacing: 0.26em;
   line-height: 1;
   /* letter-spacing adds trailing space after the last letter; balance it */
-  margin-right: -0.3em;
+  margin-right: -0.26em;
 }
 
 .title__subtitle {
-  font-size: 1rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.4em;
+  letter-spacing: 0.34em;
   color: var(--nr-gold-bright);
-  margin-right: -0.4em;
+  margin-right: -0.34em;
 }
 
 .title__langs {
@@ -57,7 +145,7 @@
 }
 
 .title__lang {
-  min-width: 110px;
+  min-width: 96px;
   padding: 8px 18px;
   background: transparent;
   border: none;
