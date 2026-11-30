@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useGame } from '../contexts/GameContext'
 import { BG_LIBRARY } from '../utils/backgroundMatch'
+import SoundControl from '../components/SoundControl'
 import { DetectiveMark, GoldButton, OrnamentDivider } from '../components/ui/Noir'
 import type { Lang } from '../i18n'
 import './TitlePage.css'
@@ -29,6 +30,7 @@ export default function TitlePage() {
   return (
     <div className="noir">
       <div className="nr-scene title" style={{ backgroundImage: `url(${titleBg})` }}>
+        <SoundControl className="title__sound" />
         <div className="title__content">
           <div className="title__mark">
             <DetectiveMark size={64} />

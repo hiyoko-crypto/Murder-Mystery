@@ -6,6 +6,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import { useScenario } from '../contexts/ScenarioContext'
 import { useCaseNotes } from '../contexts/CaseNotesContext'
 import { useSceneTransition } from '../contexts/sceneTransitionContext'
+import { playSound } from '../utils/sound'
 import { examineItem, fetchBriefing, type BriefingResult } from '../api/examine'
 import { suspectAvatarEmoji } from '../utils/avatar'
 import { portraitUrl } from '../utils/portraits'
@@ -204,6 +205,7 @@ function LocationView({ id }: { id: string }) {
   }
 
   const handleOpenCaseFile = async () => {
+    playSound('paper')
     setShowCaseFile(true)
     if (!briefing && !briefingLoading) {
       setBriefingLoading(true)
@@ -307,6 +309,7 @@ function LocationView({ id }: { id: string }) {
           />
           <GoldButton label={tt('移動', 'Move')} icon={<DoorOpen size={28} />} onClick={() => {
               if (panel !== 'move') {
+                playSound('paper')
                 setShown(null)
                 // Places that became reachable since the map was last opened get a NEW badge, once
                 setMapNew(unlockedLocations.filter(l => l !== id && !hasSeenOnMap(l)))

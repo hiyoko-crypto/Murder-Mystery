@@ -1,0 +1,19 @@
+.sound-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The slider stays folded away until the pointer or keyboard focus is on the control */
+.sound-ctl__range {
+  width: 0;
+  opacity: 0;
+  accent-color: var(--nr-gold-bright);
+  transition: width 0.2s, opacity 0.2s;
+}
+
+.sound-ctl:hover .sound-ctl__range,
+.sound-ctl:focus-within .sound-ctl__range {
+  width: 84px;
+  opacity: 1;
+}

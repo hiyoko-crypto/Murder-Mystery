@@ -1,3 +1,4 @@
+import { playSound } from '../../utils/sound'
 import { NotebookPen } from 'lucide-react'
 import { useCaseNotes } from '../../contexts/CaseNotesContext'
 import { useLanguage } from '../../contexts/LanguageContext'
@@ -11,7 +12,7 @@ export default function NotebookLauncher({ className }: { className?: string }) 
 
   return (
     <>
-      <GoldButton className={className} label={tt('捜査ノート', 'Case Notebook')} icon={<NotebookPen size={20} />} onClick={openNotebook} />
+      <GoldButton className={className} label={tt('捜査ノート', 'Case Notebook')} icon={<NotebookPen size={20} />} onClick={() => { playSound('paper'); openNotebook() }} />
       {isNotebookOpen && <CaseNotebookModal onClose={closeNotebook} />}
     </>
   )

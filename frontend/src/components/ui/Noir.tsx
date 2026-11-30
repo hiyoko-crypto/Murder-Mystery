@@ -1,3 +1,4 @@
+import SoundControl from '../SoundControl'
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 
@@ -128,6 +129,7 @@ export function AppHeader({ sectionJa, sectionEn, right }: { sectionJa?: string;
       )}
       <div className="nr-header__right">
         {right}
+        <SoundControl />
       </div>
     </header>
   )

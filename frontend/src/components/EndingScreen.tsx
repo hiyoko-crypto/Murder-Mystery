@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { playSound } from '../utils/sound'
 import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { GoldButton } from './ui/Noir'
@@ -17,6 +19,12 @@ interface Props {
 export default function EndingScreen({ suspectName, portrait, confession, message }: Props) {
   const navigate = useNavigate()
   const { lang, tt, t } = useLanguage()
+
+  // The "solved" stamp lands 2 s after the paper arrives (see the CSS animation delay)
+  useEffect(() => {
+    const id = setTimeout(() => playSound('stamp'), 2150)
+    return () => clearTimeout(id)
+  }, [])
 
   return (
     <div className="noir">
