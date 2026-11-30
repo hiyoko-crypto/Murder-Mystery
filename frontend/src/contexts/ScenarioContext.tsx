@@ -1,18 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { fetchScenario, type ApiScenario } from '../api/scenario'
+import { generatedBackground as generatedBgUrl } from '../utils/generatedBackgrounds'
 import { matchBackground, BG_LIBRARY, type BgCredit } from '../utils/backgroundMatch'
 import { triggerUnsplashDownload } from '../api/unsplashFallback'
 import type { Suspect, Location, Item } from '../types'
 import type { Lang } from '../i18n'
-
-const GENERATED_BG = import.meta.glob('../assets/backgrounds/*/*.jpg', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>
-
-const generatedBgUrl = (scenarioId: string, locationId: string): string | undefined =>
-  GENERATED_BG[`../assets/backgrounds/${scenarioId}/${locationId}.jpg`]
 
 const STATIC_BG: Record<string, string> = {
   garden:   BG_LIBRARY[0].url,

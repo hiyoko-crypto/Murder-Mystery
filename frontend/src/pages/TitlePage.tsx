@@ -6,6 +6,7 @@ import { useGame } from '../contexts/GameContext'
 import { playSound } from '../utils/sound'
 import SoundControl from '../components/SoundControl'
 import ScenarioBook from '../components/ScenarioBook'
+import NotebookLeaf from '../components/NotebookLeaf'
 import { DetectiveMark, GoldButton, OrnamentDivider } from '../components/ui/Noir'
 import type { Lang } from '../i18n'
 import './TitlePage.css'
@@ -19,7 +20,7 @@ const LANGS: { value: Lang; label: string }[] = [
 const FLIP_AT = 1000
 const LIST_AT = 2000
 /** After a case is picked the notebook fades away, leaving the same desk behind the case file. */
-const LEAVE_MS = 450
+const LEAVE_MS = 300
 
 /**
  * The first screen: a closed case notebook on the desk. Starting the game opens its cover, and the
@@ -30,7 +31,7 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
   const { lang, setLang, tt } = useLanguage()
   const { resetGame } = useGame()
   const [opening, setOpening] = useState(startOpen)
-  const [flipped, setFlipped] = useState(startOpen) // the blank pages have turned
+  const [flip, setFlip] = useState<'none' | 'going' | 'done'>(startOpen ? 'done' : 'none') // the blank pages
   const [showList, setShowList] = useState(startOpen)
   const [leaving, setLeaving] = useState(false)
   const reset = useRef<Promise<void> | null>(null)
@@ -38,10 +39,9 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
   const handleStart = () => {
     if (opening) return
     setOpening(true)
-    playSound('start')
     playSound('paper')
     reset.current = resetGame() // runs while the cover opens
-    setTimeout(() => { setFlipped(true); playSound('paper') }, FLIP_AT)
+    setTimeout(() => { setFlip('going'); playSound('paper') }, FLIP_AT)
     setTimeout(() => playSound('paper'), FLIP_AT + 260)
     setTimeout(() => setShowList(true), LIST_AT)
   }
@@ -62,14 +62,13 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
           </div>
         )}
 
-        <div className={`tnb${opening ? ' is-open' : ''}${flipped ? ' is-flipped' : ''}${leaving ? ' is-leaving' : ''}`}>
+        <div className={`tnb${opening ? ' is-open' : ''}${leaving ? ' is-leaving' : ''}`} data-flip={flip}>
           <div className="tnb__book">
             <div className="tnb__backcover" aria-hidden="true" />
             <div className="tnb__stack" aria-hidden="true" />
-            <div className="tnb__page">{showList && <ScenarioBook onPicked={handlePicked} />}</div>
-            {[1, 2, 3].map(k => (
-              <i key={k} className={`tnb__leaf tnb__leaf--${k}`} aria-hidden="true"><b /><b /></i>
-            ))}
+            <div className="tnb__page" />
+            {showList && <ScenarioBook onPicked={handlePicked} />}
+            {[1, 2, 3].map(k => <NotebookLeaf key={k} k={k} />)}
             <div className="tnb__gutter" aria-hidden="true" />
 
             <div className="tnb__cover">

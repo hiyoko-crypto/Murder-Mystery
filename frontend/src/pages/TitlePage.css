@@ -22,7 +22,7 @@
 
 .tnb.is-leaving {
   opacity: 0;
-  transition: opacity 0.45s ease-in;
+  transition: opacity 0.3s ease-in;
 }
 
 .tnb__book {
@@ -80,34 +80,90 @@
   background: url('../assets/notebook/page.webp') center / 100% 100% no-repeat;
 }
 
-/* blank pages that turn over, one after another, to reach it */
+/* blank pages that turn over, one after another, to reach the list. Each page is a chain of strips
+   (see NotebookLeaf): the first turns the full half circle, and every later strip turns a little
+   behind its neighbour, so the page bends like paper while it goes over. */
 .tnb__leaf {
   position: absolute;
   inset: 4% 4.5% 14% 4%;
-  transform-origin: 1.57% center; /* = the spine */
   transform-style: preserve-3d;
-  transform: rotateY(0deg) translateZ(calc(var(--d) * 1px));
-  transition: transform 0.7s cubic-bezier(0.4, 0, 0.25, 1);
-  transition-delay: calc(var(--k) * 260ms);
-}
-
-.tnb.is-flipped .tnb__leaf {
-  transform: rotateY(-180deg) translateZ(calc(var(--d) * 1px));
+  transform: translateZ(calc(var(--d) * 1px)); /* piled on the right: leaf 1 on top */
 }
 
 .tnb__leaf--1 { --d: 3; --k: 0; }
 .tnb__leaf--2 { --d: 2; --k: 1; }
 .tnb__leaf--3 { --d: 1; --k: 2; }
 
-.tnb__leaf > b {
+.tl-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(10% + 1.5px); /* 1 / STRIPS of the page, plus a little overlap so no seam shows */
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.tl-strip > .tl-strip {
+  left: calc(100% - 1.5px);
+  width: 100%; /* of its parent strip: the same width again */
+}
+
+.tl-face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  background: url('../assets/notebook/page.webp') center / 100% 100% no-repeat;
+  background: url('../assets/notebook/page.webp') no-repeat;
+  background-size: 1000% 100%; /* the whole page, spread over the strips */
+  background-position: calc(var(--i) * 100% / 9) 0;
 }
 
-.tnb__leaf > b:last-child {
+/* the back shows the page's mirror slice, so that once turned it reads the right way round */
+.tl-face--back {
+  background-position: calc((9 - var(--i)) * 100% / 9) 0;
   transform: rotateY(180deg);
+}
+
+@keyframes tl-turn {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
+}
+
+/* the strips lag behind their neighbour mid-turn and straighten out at the end */
+@keyframes tl-bend {
+  0% { transform: rotateY(0deg); }
+  45% { transform: rotateY(5.5deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+/* the leaf's depth flips as it turns over, so the last page turned lands on top of the left pile */
+@keyframes tl-depth {
+  from { transform: translateZ(calc(var(--d) * 1px)); }
+  to { transform: translateZ(calc(var(--d) * -1px)); }
+}
+
+.tnb[data-flip='going'] .tnb__leaf {
+  animation: tl-depth 0.85s linear forwards;
+  animation-delay: calc(var(--k) * 260ms);
+}
+
+.tnb[data-flip='going'] .tl-strip--root {
+  animation: tl-turn 0.85s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+  animation-delay: calc(var(--k) * 260ms);
+}
+
+.tnb[data-flip='going'] .tl-strip:not(.tl-strip--root) {
+  animation: tl-bend 0.85s ease-in-out forwards;
+  animation-delay: calc(var(--k) * 260ms);
+}
+
+/* already turned (coming back to the open notebook): no animation */
+.tnb[data-flip='done'] .tnb__leaf {
+  transform: translateZ(calc(var(--d) * -1px));
+}
+
+.tnb[data-flip='done'] .tl-strip--root {
+  transform: rotateY(-180deg);
 }
 
 /* the gutter: a soft shadow over the seam in the middle, once the book lies open */
@@ -239,9 +295,7 @@
 
 .tnb.is-open .tnb__stack,
 .tnb.is-open .tnb__page,
-.tnb.is-open .tnb__leaf {
-  left: -1.6%;
-}
+
 
 /* The buttons inside the 3D notebook do not shift on press: a moving element in a 3D-transformed
    layer made the mouse-up land on the cover instead of the button, so the click never fired. */

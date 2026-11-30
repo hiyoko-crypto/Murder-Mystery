@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Loader2, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Loader2, Users } from 'lucide-react'
 import { fetchScenarioList, selectScenario, type ScenarioListEntry } from '../api/scenario'
 import { bakedBriefing } from '../api/examine'
 import scenarioCards from '../data/scenarioCards.json'
@@ -8,6 +8,7 @@ import { useGame } from '../contexts/GameContext'
 import { useLanguage } from '../contexts/LanguageContext'
 import { matchBackground, thumbnailUrl } from '../utils/backgroundMatch'
 import { playSound } from '../utils/sound'
+import { generatedBackground } from '../utils/generatedBackgrounds'
 import './ScenarioBook.css'
 
 // Fallback label from the filename when a scenario has no baked briefing yet
@@ -17,11 +18,21 @@ function scenarioLabel(id: string): string {
   return cleaned.replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
-// The notebook lists this many cases; the ones without a scenario yet say COMING SOON.
-const SLOTS = 6
+/** A page holds at most this many cases; the open notebook has two pages. */
+const PER_PAGE = 3
+const PER_SPREAD = PER_PAGE * 2
 
-/** The case list written on the open notebook's page. Picking one loads that scenario, then
- *  calls `onPicked` so the caller can close the notebook and move on to the case file. */
+interface Row {
+  /** undefined = an empty slot ("COMING SOON") */
+  id?: string
+  info?: ReturnType<typeof bakedBriefing>
+  thumb?: string
+  tagline?: string
+}
+
+/** The case list written on the two open pages of the notebook (three cases on each). Picking one loads
+ *  that scenario, then calls `onPicked` so the caller can close the notebook and move on to the case file.
+ *  Rendered into the book's own coordinate space, so the left page sits over the pile of turned pages. */
 export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
   const { refetchScenario } = useScenario()
   const { refetchState } = useGame()
@@ -31,6 +42,7 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
   const [loading, setLoading] = useState(true)
   const [chosen, setChosen] = useState<string | null>(null)
   const [error, setError] = useState(false)
+  const [spread, setSpread] = useState(0)
 
   useEffect(() => {
     fetchScenarioList()
@@ -39,15 +51,29 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
       .finally(() => setLoading(false))
   }, [])
 
-  // Row text and thumbnail only depend on the list and the language
-  const cards = useMemo(() => scenarios.map((s) => {
-    const info = bakedBriefing(s.id, lang)
-    const card = (scenarioCards as Record<string, { bg?: string } & Record<string, { tagline?: string }>>)[s.id]
-    // Hand-written tagline and thumbnail hint win over the briefing's raw setting text
-    const tagline = card?.[lang]?.tagline ?? info?.setting
-    const thumb = thumbnailUrl(matchBackground(card?.bg ?? info?.scene ?? s.id, card?.bg ? '' : info?.setting ?? '').url)
-    return { ...s, info, thumb, tagline }
-  }), [scenarios, lang])
+  // Row text and thumbnail only depend on the list and the language; the rows are padded with
+  // empty slots up to whole spreads (at least one).
+  const rows: Row[] = useMemo(() => {
+    const real: Row[] = scenarios.map((s) => {
+      const info = bakedBriefing(s.id, lang)
+      const card = (scenarioCards as Record<string, { bg?: string; photo?: string } & Record<string, { tagline?: string }>>)[s.id]
+      // Hand-written tagline and thumbnail hint win over the briefing's raw setting text
+      const tagline = card?.[lang]?.tagline ?? info?.setting
+      // The case's picture is a generated picture of its setting (card.photo = "<scenarioId>/<locationId>");
+      // without one, the photo matched by keywords
+      const [photoScenario, photoLocation] = (card?.photo ?? '/').split('/')
+      const thumb = generatedBackground(photoScenario, photoLocation)
+        ?? thumbnailUrl(matchBackground(card?.bg ?? info?.scene ?? s.id, card?.bg ? '' : info?.setting ?? '').url)
+      return { id: s.id, info, thumb, tagline }
+    })
+    const total = Math.max(1, Math.ceil(real.length / PER_SPREAD)) * PER_SPREAD
+    return [...real, ...Array.from({ length: total - real.length }, (): Row => ({}))]
+  }, [scenarios, lang])
+
+  const spreadCount = rows.length / PER_SPREAD
+  const first = spread * PER_SPREAD
+  const leftRows = rows.slice(first, first + PER_PAGE)
+  const rightRows = rows.slice(first + PER_PAGE, first + PER_SPREAD)
 
   const handleSelect = async (id: string) => {
     if (chosen) return
@@ -66,46 +92,71 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
     }
   }
 
-  const number = (i: number) => String(i + 1).padStart(2, '0')
+  const turn = (to: number) => {
+    playSound('paper')
+    setSpread(to)
+  }
+
+  const renderRow = (row: Row, index: number) => {
+    const number = String(index + 1).padStart(2, '0')
+    if (!row.id) {
+      return (
+        <li key={`slot-${index}`} className="sbk__row sbk__row--soon" aria-hidden="true">
+          <span className="sbk__no">{number}</span>
+          <span className="sbk__soon">COMING SOON</span>
+        </li>
+      )
+    }
+    const id = row.id
+    return (
+      <li key={id}>
+        <button
+          className={`sbk__row${chosen === id ? ' is-chosen' : ''}`}
+          onClick={() => handleSelect(id)}
+          disabled={chosen !== null}
+        >
+          <span className="sbk__no">{number}</span>
+          <span className="sbk__photo"><span style={{ backgroundImage: `url(${row.thumb})` }} /></span>
+          <span className="sbk__text">
+            <b className="sbk__title">{row.info?.title ?? scenarioLabel(id)}</b>
+            {row.tagline && <span className="sbk__tag">{row.tagline}</span>}
+          </span>
+          {row.info && (
+            <span className="sbk__suspects" title={tt('容疑者', 'Suspects')}>
+              <Users size={15} /> {row.info.suspects.length}
+            </span>
+          )}
+        </button>
+      </li>
+    )
+  }
+
+  const page = (side: 'left' | 'right', list: Row[], offset: number) => (
+    <section className={`sbk sbk--${side}${chosen ? ' has-chosen' : ''}`}>
+      <h2 className="sbk__head">{side === 'left' ? tt('事件ファイル', 'CASE FILES') : ' '}</h2>
+      <ol className="sbk__list">{list.map((row, i) => renderRow(row, first + offset + i))}</ol>
+      {spreadCount > 1 && (
+        <div className="sbk__pager">
+          {side === 'left' && spread > 0 && (
+            <button onClick={() => turn(spread - 1)} aria-label={tt('前のページ', 'Previous page')}><ChevronLeft size={20} /></button>
+          )}
+          {side === 'right' && spread < spreadCount - 1 && (
+            <button onClick={() => turn(spread + 1)} aria-label={tt('次のページ', 'Next page')}><ChevronRight size={20} /></button>
+          )}
+        </div>
+      )}
+    </section>
+  )
+
+  if (loading) {
+    return <section className="sbk sbk--right"><p className="sbk__msg"><Loader2 size={18} className="nr-spin" /> {tt('読み込み中…', 'Loading…')}</p></section>
+  }
 
   return (
-    <div className={`sbk${chosen ? ' has-chosen' : ''}`}>
-      <h2 className="sbk__head">{tt('事件ファイル', 'CASE FILES')}</h2>
-
-      {loading && <p className="sbk__msg"><Loader2 size={18} className="nr-spin" /> {tt('読み込み中…', 'Loading…')}</p>}
-      {error && <p className="sbk__msg is-error">{tt('シナリオの取得に失敗しました', 'Could not load scenarios')}</p>}
-
-      {!loading && (
-        <ol className="sbk__list">
-          {cards.map(({ info, thumb, tagline, ...s }, i) => (
-            <li key={s.id}>
-              <button
-                className={`sbk__row${chosen === s.id ? ' is-chosen' : ''}`}
-                onClick={() => handleSelect(s.id)}
-                disabled={chosen !== null}
-              >
-                <span className="sbk__no">{number(i)}</span>
-                <span className="sbk__photo"><span style={{ backgroundImage: `url(${thumb})` }} /></span>
-                <span className="sbk__text">
-                  <b className="sbk__title">{info?.title ?? scenarioLabel(s.id)}</b>
-                  {tagline && <span className="sbk__tag">{tagline}</span>}
-                </span>
-                {info && (
-                  <span className="sbk__suspects" title={tt('容疑者', 'Suspects')}>
-                    <Users size={15} /> {info.suspects.length}
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-          {Array.from({ length: Math.max(0, SLOTS - cards.length) }, (_, k) => (
-            <li key={`soon-${k}`} className="sbk__row sbk__row--soon" aria-hidden="true">
-              <span className="sbk__no">{number(cards.length + k)}</span>
-              <span className="sbk__soon">COMING SOON</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
+    <>
+      {error && <p className="sbk__msg is-error sbk__error">{tt('シナリオの取得に失敗しました', 'Could not load scenarios')}</p>}
+      {page('left', leftRows, 0)}
+      {page('right', rightRows, PER_PAGE)}
+    </>
   )
 }

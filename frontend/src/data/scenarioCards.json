@@ -6,7 +6,8 @@
     },
     "en": {
       "tagline": "A murder on opening night. The victim is found in a locked dressing room during intermission, and three people wanted him gone."
-    }
+    },
+    "photo": "the_final_act/n_stage"
   },
   "z_The_Four_Pillars_of_Murder": {
     "bg": "server room",
@@ -15,6 +16,7 @@
     },
     "en": {
       "tagline": "The AI pioneer is crushed in a sealed server room. The only suspects are four AIs."
-    }
+    },
+    "photo": "sc_bletchley_001/n_loc_server_room"
   }
 }
