@@ -90,3 +90,16 @@
   .desk__envelope,
   .desk__note { display: none; }
 }
+
+/* On a short screen the narration box would cover the bottom of the file: shrink the file to fit */
+@media (max-height: 820px) {
+  .opening__file {
+    zoom: 0.86;
+  }
+}
+
+@media (max-height: 740px) {
+  .opening__file {
+    zoom: 0.74;
+  }
+}

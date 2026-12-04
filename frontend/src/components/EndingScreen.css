@@ -235,3 +235,16 @@
   color: #4a3b28;
   border-bottom: 1px solid rgba(29, 23, 16, 0.4);
 }
+
+/* On a short screen the newspaper (and the button under it) would run off the bottom: shrink it to fit */
+@media (max-height: 820px) {
+  .ending__main {
+    zoom: 0.88;
+  }
+}
+
+@media (max-height: 740px) {
+  .ending__main {
+    zoom: 0.76;
+  }
+}
