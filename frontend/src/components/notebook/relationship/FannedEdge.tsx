@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { BaseEdge, EdgeLabelRenderer, useStore, type EdgeProps } from '@xyflow/react'
+import { BaseEdge, EdgeLabelRenderer, useStore, type EdgeProps } from '@xyflow/react'
+import './FannedEdge.css'
 
 // Custom edge that bows perpendicular to the source→target line by a fixed
 // pixel amount, instead of relying on the built-in bezier `curvature` (which

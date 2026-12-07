@@ -1,4 +1,5 @@
-import { Handle, Position, type NodeProps } from '@xyflow/react'
+import { Handle, Position, type NodeProps } from '@xyflow/react'
+import './RelNode.css'
 
 // A small, steady tilt per card (from its id), so the photos look pinned by hand
 function tiltFor(id: string): number {

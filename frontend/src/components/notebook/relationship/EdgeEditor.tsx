@@ -1,5 +1,6 @@
 import { useLanguage } from '../../../contexts/languageCtx'
-import { EDGE_PRESETS, SWATCHES } from './editorState'
+import { EDGE_PRESETS, SWATCHES } from './editorState'
+import './Editors.css'
 
 /** The card for choosing (or changing) what a line between two people means: preset, own words, colour. */
 export default function EdgeEditor({

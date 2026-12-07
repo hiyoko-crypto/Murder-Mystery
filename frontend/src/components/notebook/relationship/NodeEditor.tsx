@@ -1,4 +1,5 @@
-import { useLanguage } from '../../../contexts/languageCtx'
+import { useLanguage } from '../../../contexts/languageCtx'
+import './Editors.css'
 
 /** The small card for adding a person/note, or renaming/removing one. */
 export default function NodeEditor({ mode, name, onNameChange, onConfirm, onDelete, onClose }: {

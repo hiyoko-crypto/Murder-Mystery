@@ -10,6 +10,7 @@ import NotebookLeaf from '../components/NotebookLeaf'
 import { DetectiveMark, GoldButton, OrnamentDivider } from '../components/ui/Noir'
 import type { Lang } from '../i18n'
 import './TitlePage.css'
+import './TitleNotebook.css'
 import Atmosphere from '../components/Atmosphere'
 
 const LANGS: { value: Lang; label: string }[] = [

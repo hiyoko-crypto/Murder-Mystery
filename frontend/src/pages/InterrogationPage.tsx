@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { ArrowLeft, Gavel, Lock, Search, Send } from 'lucide-react'
 import { useGame } from '../contexts/gameCtx'
@@ -17,6 +17,8 @@ import DialogueBox from '../components/interrogation/DialogueBox'
 import ConversationLog from '../components/interrogation/ConversationLog'
 import EvidencePicker from '../components/interrogation/EvidencePicker'
 import { useTypewriter } from '../components/interrogation/useTypewriter'
+import { useEndingSequence } from '../components/interrogation/useEndingSequence'
+import { useIndictFlash } from '../components/interrogation/useIndictFlash'
 import { voiceLinesFor } from '../components/interrogation/voiceLines'
 import { portraitUrl, type Expression } from '../utils/portraits'
 import type { Item, Message } from '../types'
@@ -51,15 +53,8 @@ export default function InterrogationPage() {
   const [lastPlayerText, setLastPlayerText] = useState('')
   const [unlockNotice, setUnlockNotice] = useState<{ id: string; name: string } | null>(null)
   const [interrogating, setInterrogating] = useState(false)
-  // True from the moment the verdict check succeeds (drives the resigned face)
-  const [confessing, setConfessing] = useState(false)
-  const [blackout, setBlackout] = useState(false)
-  const [showIndictFlash, setShowIndictFlash] = useState(false)
-  const [indictResult, setIndictResult] = useState<{ message: string; confession: string } | null>(null)
-
-  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  // confession → blackout → newspaper
-  const endingTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
+  const { confessing, blackout, result: indictResult, confess } = useEndingSequence()
+  const { showing: showIndictFlash, flash: flashIndict } = useIndictFlash()
   // Bumped on every send and on cancel — fetchReply checks this after its
   // await to tell whether the player bailed out while waiting, since the
   // backend call itself can't actually be aborted mid-flight (it's already
@@ -77,14 +72,6 @@ export default function InterrogationPage() {
   const accusationRef = useRef<string[]>([])
 
   const suspect = suspects.find((s) => s.id === id)
-
-  useEffect(() => {
-    const endingTimers = endingTimersRef.current
-    return () => {
-      if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
-      endingTimers.forEach(clearTimeout)
-    }
-  }, [])
 
   if (!suspect) return <div>{t('not.found')}</div>
 
@@ -171,15 +158,7 @@ export default function InterrogationPage() {
           summary: tt(`${suspect.name}を追及の末、自白させた`, `Pressed ${suspect.name} into a confession`),
         })
         const confessionLine: Message = { role: 'suspect', text: voice.confess }
-        setConfessing(true)
-        deliverReply(confessionLine, () => {
-          // Let the confession sink in, fade to black, and only then bring up the newspaper
-          const later = (fn: () => void, ms: number) => { endingTimersRef.current.push(setTimeout(fn, ms)) }
-          later(() => {
-            setBlackout(true)
-            later(() => setIndictResult({ message: win.message, confession: confessionLine.text }), 1200)
-          }, 1500)
-        })
+        deliverReply(confessionLine, confess({ message: win.message, confession: confessionLine.text }))
       } else {
         // A new place only matters if the case goes on: not announced over a confession
         await announceUnlock()
@@ -200,8 +179,7 @@ export default function InterrogationPage() {
     setInterrogating(true)
     accusationRef.current = []
     setShowEvidencePanel(false)
-    setShowIndictFlash(true)
-    flashTimerRef.current = setTimeout(() => setShowIndictFlash(false), 1100)
+    flashIndict()
 
     const openingLine = tt('犯人はあなただ！', `You're the culprit!`)
     const openingReply: Message = { role: 'suspect', text: voice.accused }
