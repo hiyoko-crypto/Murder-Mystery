@@ -58,6 +58,8 @@ export default function InterrogationPage() {
   const [indictResult, setIndictResult] = useState<{ message: string; confession: string } | null>(null)
 
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // confession → blackout → newspaper
+  const endingTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
   // Bumped on every send and on cancel — fetchReply checks this after its
   // await to tell whether the player bailed out while waiting, since the
   // backend call itself can't actually be aborted mid-flight (it's already
@@ -77,7 +79,11 @@ export default function InterrogationPage() {
   const suspect = suspects.find((s) => s.id === id)
 
   useEffect(() => {
-    return () => { if (flashTimerRef.current) clearTimeout(flashTimerRef.current) }
+    const endingTimers = endingTimersRef.current
+    return () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+      endingTimers.forEach(clearTimeout)
+    }
   }, [])
 
   if (!suspect) return <div>{t('not.found')}</div>
@@ -168,9 +174,10 @@ export default function InterrogationPage() {
         setConfessing(true)
         deliverReply(confessionLine, () => {
           // Let the confession sink in, fade to black, and only then bring up the newspaper
-          setTimeout(() => {
+          const later = (fn: () => void, ms: number) => { endingTimersRef.current.push(setTimeout(fn, ms)) }
+          later(() => {
             setBlackout(true)
-            setTimeout(() => setIndictResult({ message: win.message, confession: confessionLine.text }), 1200)
+            later(() => setIndictResult({ message: win.message, confession: confessionLine.text }), 1200)
           }, 1500)
         })
       } else {

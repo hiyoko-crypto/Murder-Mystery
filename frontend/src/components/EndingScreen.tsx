@@ -20,12 +20,9 @@ interface Props {
 export default function EndingScreen({ suspectName, portrait, confession, message }: Props) {
   const navigate = useNavigate()
   const { lang, tt, t } = useLanguage()
-  const { scenario } = useScenario()
-  const victim = scenario?.victim
-  const victimName = victim
-    ? (lang === 'ja' ? scenario?.displayNamesJa?.[victim.name] : undefined) ?? victim.name
-    : ''
-  const victimPhoto = victim ? suspectIconUrl(victim.id) : undefined
+  const { scenario, victimName: getVictimName } = useScenario()
+  const victimName = getVictimName(lang)
+  const victimPhoto = scenario?.victim ? suspectIconUrl(scenario.victim.id) : undefined
 
   return (
     <div className="noir">

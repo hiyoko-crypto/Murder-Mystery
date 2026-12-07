@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useLanguage } from '../contexts/languageCtx'
@@ -38,14 +38,20 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
   const [showList, setShowList] = useState(startOpen)
   const [leaving, setLeaving] = useState(false)
   const reset = useRef<Promise<void> | null>(null)
+  // The opening/closing steps are timed; a new step (or leaving the page) cancels the ones still pending
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)) }
+  const cancelPending = () => { timers.current.forEach(clearTimeout); timers.current = [] }
+  useEffect(() => cancelPending, [])
 
   const handleStart = () => {
     if (opening) return
+    cancelPending()
     setOpening(true)
     reset.current = resetGame() // runs while the cover opens
     // one paper sound, as the page turns
-    setTimeout(() => { setFlip('going'); playCue('bookPaper') }, FLIP_AT)
-    setTimeout(() => setShowList(true), LIST_AT)
+    later(() => { setFlip('going'); playCue('bookPaper') }, FLIP_AT)
+    later(() => setShowList(true), LIST_AT)
   }
 
   // Back closes the notebook again. Navigating alone isn't enough: "/" and
@@ -53,17 +59,18 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
   // The turned pages go back over with the cover, and the pages stay in place
   // until the cover has shut on them (see .tnb[data-flip='closing'] in the CSS).
   const handleBack = () => {
+    cancelPending()
     setShowList(false)
     setFlip('closing')
     setOpening(false)
-    setTimeout(() => setFlip('none'), CLOSE_MS)
+    later(() => setFlip('none'), CLOSE_MS)
     if (startOpen) navigate('/')
   }
 
   const handlePicked = async () => {
     await reset.current
     setLeaving(true)
-    setTimeout(() => navigate('/opening'), LEAVE_MS) // same desk behind both screens: no cut
+    later(() => navigate('/opening'), LEAVE_MS) // same desk behind both screens: no cut
   }
 
   return (

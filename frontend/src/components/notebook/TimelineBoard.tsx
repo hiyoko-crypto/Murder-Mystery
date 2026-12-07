@@ -20,7 +20,7 @@ const UNTIMED = -1
  */
 export default function TimelineBoard() {
   const { lang, tt } = useLanguage()
-  const { suspects: getSuspects, scenario } = useScenario()
+  const { suspects: getSuspects, victimName, scenario } = useScenario()
   const { timeline, addTimelineEntry, updateTimelineEntry, removeTimelineEntry } = useCaseNotes()
   const suspects = getSuspects(lang)
   const murderAt = scenario?.murderTime ? parseClock(scenario.murderTime) : null
@@ -48,12 +48,9 @@ export default function TimelineBoard() {
   }, [timeline, murderAt])
 
   // The victim's own movements matter too (when were they last seen alive?)
-  const victim = scenario?.victim
-  const victimName = victim
-    ? (lang === 'ja' ? scenario?.displayNamesJa?.[victim.name] : undefined) ?? victim.name
-    : ''
+  const victimId = scenario?.victim?.id
   const lanes = [
-    ...(victim ? [{ id: victim.id, name: victimName, victim: true }] : []),
+    ...(victimId ? [{ id: victimId, name: victimName(lang) }] : []),
     ...suspects.map(s => ({ id: s.id, name: s.name })),
     ...(hasUnassigned || suspects.length === 0 ? [{ id: UNASSIGNED, name: tt('人物なし', 'No one') }] : []),
   ]
@@ -77,10 +74,10 @@ export default function TimelineBoard() {
           {lanes.map(lane => {
             const face = suspectIconUrl(lane.id)
             return [
-              <div key={`${lane.id}-head`} className={`tl-lane-head${'victim' in lane ? ' is-victim' : ''}`}>
+              <div key={`${lane.id}-head`} className={`tl-lane-head${lane.id === victimId ? ' is-victim' : ''}`}>
                 {face && <img src={face} alt="" />}
                 <span>{lane.name}</span>
-                {'victim' in lane && <small className="tl-lane-head__tag">{tt('被害者', 'Victim')}</small>}
+                {lane.id === victimId && <small className="tl-lane-head__tag">{tt('被害者', 'Victim')}</small>}
                 <button
                   className="tl-add"
                   onClick={() => addTimelineEntry(lane.id === UNASSIGNED ? undefined : lane.id)}

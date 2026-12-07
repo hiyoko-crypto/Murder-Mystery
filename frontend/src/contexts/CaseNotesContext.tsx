@@ -53,7 +53,7 @@ function circlePositions(count: number, cx = 320, cy = 240, r = 200): { x: numbe
 
 export function CaseNotesProvider({ children }: { children: ReactNode }) {
   const { lang } = useLanguage()
-  const { scenario, suspects: getSuspects } = useScenario()
+  const { scenario, suspects: getSuspects, victimName: getVictimName } = useScenario()
 
   const [history, setHistory] = usePersistedState<HistoryEntry[]>(STORAGE_KEYS.history, [])
   const [relationshipNodes, setRelationshipNodes] = usePersistedState<RelationshipNode[]>(STORAGE_KEYS.nodes, [])
@@ -91,11 +91,7 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
     setSeededFor(caseId)
     setRelationshipEdges([])
 
-    // Suspects come back already translated from getSuspects(); the victim has to go
-    // through the scenario's Japanese display-name table the same way.
-    const victimName = scenario.victim
-      ? (lang === 'ja' ? scenario.displayNamesJa?.[scenario.victim.name] : undefined) ?? scenario.victim.name
-      : ''
+    const victimName = getVictimName(lang)
     const victimNode: RelationshipNode[] = scenario.victim
       ? [{ id: scenario.victim.id, label: victimName, x: 320, y: 240 }]
       : []
@@ -111,7 +107,7 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
       suspectId: s.id,
       text: lang === 'ja' ? `${s.name} のアリバイ` : `${s.name}'s alibi`,
     })))
-  }, [seededFor, scenario, lang, getSuspects, relationshipNodes, setSeededFor, setRelationshipNodes, setRelationshipEdges, setTimeline])
+  }, [seededFor, scenario, lang, getSuspects, getVictimName, relationshipNodes, setSeededFor, setRelationshipNodes, setRelationshipEdges, setTimeline])
 
   const appendHistory = useCallback((entry: Omit<HistoryEntry, 'id'>) => {
     setHistory(prev => [...prev, { ...entry, id: nextId('hist') }])

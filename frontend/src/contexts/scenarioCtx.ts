@@ -13,6 +13,8 @@ export interface ScenarioCtx {
   suspects: (lang: Lang) => Suspect[]
   locations: (lang: Lang) => Location[]
   items: (lang: Lang) => Item[]
+  /** The victim's name as shown in `lang` ('' with no victim) */
+  victimName: (lang: Lang) => string
 }
 
 export const ScenarioContext = createContext<ScenarioCtx | null>(null)

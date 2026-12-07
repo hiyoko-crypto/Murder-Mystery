@@ -105,6 +105,8 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
     }))
   }
 
+  const victimName = (lang: Lang): string => (scenario?.victim ? ja(scenario.victim.name, lang) : '')
+
   const items = (lang: Lang): Item[] => {
     if (!scenario) return []
     return scenario.items.map(item => ({
@@ -126,6 +128,7 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
       suspects,
       locations,
       items,
+      victimName,
     }}>
       {children}
     </ScenarioContext.Provider>

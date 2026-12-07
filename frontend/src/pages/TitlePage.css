@@ -89,14 +89,12 @@
   opacity: 0;
 }
 
-/* .is-open in the selector: it has to outweigh the visibility transition set on open pages below */
-.tnb.is-open[data-flip='going'] .tnb__stack--left {
+.tnb:is([data-flip='going'], [data-flip='done']) .tnb__stack--left {
   opacity: 1;
-  transition: opacity 0.2s 1.2s, visibility 0s;
 }
 
-.tnb[data-flip='done'] .tnb__stack--left {
-  opacity: 1;
+.tnb[data-flip='going'] .tnb__stack--left {
+  transition: opacity 0.2s 1.2s;
 }
 
 /* the page the case list is written on (right side, at the bottom of the stack) */
@@ -192,18 +190,15 @@
 
 /* closing: the turned pages swing back with the cover. They lie on top of it on the left, so they
    go a little ahead of it (same easing, shorter) and the cover comes down over them on the right. */
+/* tl-turn played backwards would also mirror its easing, hence a forward keyframe of its own */
 @keyframes tl-unturn {
   from { transform: rotateY(-180deg); }
   to { transform: rotateY(0deg); }
 }
 
-@keyframes tl-undepth {
-  from { transform: translateZ(calc(var(--d) * -1px)); }
-  to { transform: translateZ(calc(var(--d) * 1px)); }
-}
-
+/* linear, so running tl-depth backwards is the same motion */
 .tnb[data-flip='closing'] .tnb__leaf {
-  animation: tl-undepth 1.1s linear both;
+  animation: tl-depth 1.1s linear reverse both;
 }
 
 .tnb[data-flip='closing'] .tl-strip--root {
@@ -274,10 +269,11 @@
    (away from the viewer, toward the pages), so the cover reads as a board, not a sheet. */
 .tnb__edge {
   position: absolute;
-  background: linear-gradient(90deg, #2a170b, #4a2c17 45%, #2a170b);
+  background: linear-gradient(180deg, #2a170b, #4a2c17 45%, #2a170b);
 }
 
 .tnb__edge--side {
+  background: linear-gradient(90deg, #2a170b, #4a2c17 45%, #2a170b);
   top: 0.6%;
   bottom: 10.6%;
   right: 0.4%;
@@ -291,7 +287,6 @@
   left: 2%;
   right: 0.6%;
   height: 7px;
-  background: linear-gradient(180deg, #2a170b, #4a2c17 45%, #2a170b);
 }
 
 .tnb__edge--top {
@@ -382,12 +377,6 @@
 .tnb:not(.is-open) .tnb__gutter {
   visibility: hidden; /* nothing but the cover is on show while the notebook is closed */
   transition: visibility 0s 1.25s; /* ...once the cover has come down over them when closing */
-}
-
-.tnb.is-open .tnb__stack,
-.tnb.is-open .tnb__page,
-.tnb.is-open .tnb__leaf {
-  transition: visibility 0s;
 }
 
 .tnb:not(.is-open) .tnb__gutter {

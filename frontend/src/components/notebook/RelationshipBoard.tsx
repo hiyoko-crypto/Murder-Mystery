@@ -223,7 +223,7 @@ function toFlowNodes(nodes: RelationshipNode[], victimId: string | undefined): N
 
 export default function RelationshipBoard() {
   const { lang, tt } = useLanguage()
-  const { scenario } = useScenario()
+  const { scenario, victimName } = useScenario()
   const victimId = scenario?.victim?.id
   const {
     relationshipNodes,
@@ -241,11 +241,11 @@ export default function RelationshipBoard() {
   const instanceRef = useRef<ReactFlowInstance | null>(null)
   // A saved victim label may still be the scenario's raw English name; show the Japanese one.
   const victimRawName = scenario?.victim?.name
-  const victimJaName = victimRawName ? scenario?.displayNamesJa?.[victimRawName] : undefined
+  const victimShownName = victimName(lang)
   const shownNodes = useMemo(
     () => relationshipNodes.map(n =>
-      lang === 'ja' && n.id === victimId && n.label === victimRawName && victimJaName ? { ...n, label: victimJaName } : n),
-    [relationshipNodes, lang, victimId, victimRawName, victimJaName],
+      n.id === victimId && n.label === victimRawName && victimShownName !== victimRawName ? { ...n, label: victimShownName } : n),
+    [relationshipNodes, victimId, victimRawName, victimShownName],
   )
   const [nodes, setNodes] = useState<Node[]>(() => toFlowNodes(shownNodes, victimId))
   const [editor, setEditor] = useState<EdgeEditorState | null>(null)
@@ -291,15 +291,14 @@ export default function RelationshipBoard() {
       const total = pairCounts.get(key) ?? 1
       const idx = pairIndex.get(key) ?? 0
       pairIndex.set(key, idx + 1)
-      // Once the user has manually dragged this edge's bow, that wins over
-      // the automatic multi-edge fan-out — they've already told us exactly
-      // where they want it.
       // The bow is measured from the edge's own source→target direction, so an
       // edge drawn the other way (B→A next to A→B) bends to the opposite side
       // for the same number. Flip those so every edge of a pair fans out from
       // one shared frame instead of two of them landing on the same curve.
       const flip = e.source < e.target ? 1 : -1
       const autoOffset = total > 1 ? (idx - (total - 1) / 2) * 65 * flip : 0
+      // Once the user has dragged this edge's bow by hand, that wins over the
+      // automatic fan-out: they've already said where they want it.
       const offset = e.manualOffset ?? autoOffset
 
       const arrow = { type: MarkerType.ArrowClosed, color, width: 22, height: 22, markerUnits: 'userSpaceOnUse' as const }
