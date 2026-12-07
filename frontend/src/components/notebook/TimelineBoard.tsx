@@ -121,7 +121,7 @@ function TimelineNote({
 
   return (
     <div className="tl-note">
-      <span className="tl-note__tape" aria-hidden />
+      <span className="nr-tape" aria-hidden />
       <div className="tl-note__row">
         <input
           className="tl-note__time"

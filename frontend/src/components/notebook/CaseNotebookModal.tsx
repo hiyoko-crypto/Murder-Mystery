@@ -55,9 +55,15 @@ function TurnStrip({ i }: { i: number }) {
 
 /** A blank page turning over the spine: forward (right to left) or back. Its
  *  faces show exactly the paper of the page it leaves and the one it lands on. */
-function TurningPage({ dir }: { dir: 'next' | 'prev' }) {
+function TurningPage({ dir, onLanded }: { dir: 'next' | 'prev'; onLanded: () => void }) {
   return (
-    <div className={`nbt nbt--${dir}`} style={{ '--strips': STRIPS } as CSSProperties} aria-hidden>
+    <div
+      className={`nbt nbt--${dir}`}
+      // the first strip carries the whole turn; once it has landed the page is taken away
+      style={{ '--strips': STRIPS } as CSSProperties}
+      onAnimationEnd={(e) => { if ((e.target as HTMLElement).classList.contains('nbt-strip--root')) onLanded() }}
+      aria-hidden
+    >
       <TurnStrip i={0} />
     </div>
   )
@@ -68,6 +74,8 @@ export default function CaseNotebookModal({ onClose }: { onClose: () => void }) 
   const [tab, setTab] = useState<Tab>('history')
   // Each tab change turns a page: forward (right to left) to a later tab, back to an earlier one
   const [turn, setTurn] = useState<'next' | 'prev' | null>(null)
+  // The new tab's writing waits for a turning page only when the tab was changed (not on opening)
+  const [turned, setTurned] = useState(false)
 
   // The back of the opening cover carries the left page: put that page exactly
   // where the real left page is, so the cover lands as leather + page.
@@ -120,6 +128,7 @@ export default function CaseNotebookModal({ onClose }: { onClose: () => void }) 
                 if (key === tab) return
                 const from = tabs.findIndex(t => t.key === tab)
                 setTurn(i > from ? 'next' : 'prev')
+                setTurned(true)
                 playCue('notebookPage')
                 setTab(key)
               }}
@@ -129,8 +138,8 @@ export default function CaseNotebookModal({ onClose }: { onClose: () => void }) 
           ))}
         </div>
         {/* Remounted per tab so each tab's writing fades in under the turning page */}
-        <div className={`nb-spread${turn ? ' is-turned' : ''}`} key={tab} ref={spreadRef}>
-          {turn && <TurningPage dir={turn} />}
+        <div className={`nb-spread${turned ? ' is-turned' : ''}`} key={tab} ref={spreadRef}>
+          {turn && <TurningPage dir={turn} onLanded={() => setTurn(null)} />}
           {tab === 'history' && <HistoryList />}
           {tab === 'evidence' && <EvidenceTab />}
           {tab === 'relationships' && <div className="nb-leaf nb-leaf--span"><RelationshipBoard /></div>}

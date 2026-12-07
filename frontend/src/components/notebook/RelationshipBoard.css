@@ -78,25 +78,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: #f4ecd9;
-  box-shadow: 0 3px 8px rgba(40, 24, 8, 0.4), 0 0 0 1px rgba(90, 70, 48, 0.2);
+  background: var(--nr-photo-paper);
+  box-shadow: var(--nr-photo-shadow);
   color: var(--nr-ink);
+  --tape-w: 44px;
+  --tape-h: 16px;
+  --tape-tilt: -4deg;
 }
 
 .rel-card {
   min-width: 112px;
   padding: 7px 7px 8px;
-}
-
-.rel-card__tape {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  width: 44px;
-  height: 16px;
-  transform: translateX(-50%) rotate(-4deg);
-  background: rgba(226, 208, 150, 0.75);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .rel-card__photo {
@@ -113,7 +105,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  filter: sepia(0.25) contrast(0.95);
+  filter: var(--nr-photo-filter);
 }
 
 /* mourning ribbon across the victim's photo corner */

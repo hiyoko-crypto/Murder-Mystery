@@ -150,16 +150,8 @@
   padding: 8px 8px 6px;
   background: #fbf3dc;
   box-shadow: 0 2px 6px rgba(40, 24, 8, 0.3), 0 0 0 1px rgba(90, 70, 48, 0.15);
-}
-
-.tl-note__tape {
-  position: absolute;
-  top: -7px;
-  left: 50%;
-  width: 40px;
-  height: 14px;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgba(226, 208, 150, 0.75);
+  --tape-w: 40px;
+  --tape-h: 14px;
 }
 
 .tl-note__row {

@@ -380,6 +380,27 @@
 
 /* ── Polaroid photo ─────────────────────────────────────────────────────── */
 
+/* ── Photos pinned in the notebook (evidence, people, timeline notes) ──
+   The same paper, shadow and sepia everywhere; each place sets its own size. */
+
+:root {
+  --nr-photo-paper: #f4ecd9;
+  --nr-photo-shadow: 0 3px 10px rgba(40, 24, 8, 0.4), 0 0 0 1px rgba(90, 70, 48, 0.2);
+  --nr-photo-filter: sepia(0.25) contrast(0.95);
+}
+
+/* A strip of tape across the top edge. Size and angle: --tape-w, --tape-h, --tape-tilt */
+.nr-tape {
+  position: absolute;
+  top: calc(var(--tape-h, 18px) / -2);
+  left: 50%;
+  width: var(--tape-w, 52px);
+  height: var(--tape-h, 18px);
+  transform: translateX(-50%) rotate(var(--tape-tilt, -3deg));
+  background: rgba(226, 208, 150, 0.72);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
 .nr-polaroid {
   display: inline-block;
   background: #efe7d4;

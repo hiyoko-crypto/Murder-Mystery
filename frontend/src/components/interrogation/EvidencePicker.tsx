@@ -1,0 +1,55 @@
+import { ChevronUp, Plus, X } from 'lucide-react'
+import { useLanguage } from '../../contexts/languageCtx'
+import type { Item } from '../../types'
+import ItemIcon from '../ItemIcon'
+
+/** 証拠を提示する: the found clues to pick from, and the chosen one as a chip above the input. */
+export default function EvidencePicker({ items, open, onToggle, selected, onSelect, onClear, disabled }: {
+  items: Item[]
+  open: boolean
+  onToggle: () => void
+  selected: Item | null
+  onSelect: (item: Item) => void
+  onClear: () => void
+  disabled: boolean
+}) {
+  const { t, tt } = useLanguage()
+  return (
+    <>
+      <div className="iv__evidence">
+        <button className="iv__side-head" onClick={onToggle} disabled={disabled}>
+          <span className="nr-section-title__ja">{t('interro.panel')}</span>
+          {open ? <ChevronUp size={18} /> : <Plus size={18} />}
+        </button>
+        {open && (
+          items.length === 0 ? (
+            <p className="iv__muted">{t('interro.noevidence')}</p>
+          ) : (
+            <div className="iv__evidence-grid">
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  className={`iv__evidence-item${selected?.id === item.id ? ' is-selected' : ''}`}
+                  onClick={() => onSelect(item)}
+                  title={item.name}
+                >
+                  <span className="iv__evidence-thumb"><ItemIcon itemId={item.id} emoji={item.emoji} /></span>
+                  <span className="iv__evidence-name">{item.name}</span>
+                </button>
+              ))}
+            </div>
+          )
+        )}
+      </div>
+
+      {selected && (
+        <div className="iv__chip">
+          <span><ItemIcon itemId={selected.id} emoji={selected.emoji} className="item-icon--inline" /> {selected.name}</span>
+          <button onClick={onClear} title={tt('証拠を外す', 'Remove evidence')}>
+            <X size={14} />
+          </button>
+        </div>
+      )}
+    </>
+  )
+}

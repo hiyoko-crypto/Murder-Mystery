@@ -15,7 +15,7 @@ export default function Polaroid({
 }) {
   return (
     <figure className={`polaroid polaroid--${size}`} style={{ transform: `rotate(${tilt}deg)` }}>
-      <span className="polaroid__tape" aria-hidden />
+      <span className="nr-tape" aria-hidden />
       <div className="polaroid__photo">{children}</div>
       {caption && <figcaption className="polaroid__caption">{caption}</figcaption>}
     </figure>

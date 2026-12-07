@@ -1,5 +1,6 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
+import { ArrowLeft, Gavel, Lock, Search, Send } from 'lucide-react'
 import { useGame } from '../contexts/gameCtx'
 import { useLanguage } from '../contexts/languageCtx'
 import { useScenario } from '../contexts/scenarioCtx'
@@ -7,16 +8,19 @@ import { useCaseNotes } from '../contexts/caseNotesCtx'
 import { useSceneTransition } from '../contexts/sceneTransitionContext'
 import { sendChat } from '../api/chat'
 import { callIndict } from '../api/examine'
-import { ArrowLeft, ChevronDown, ChevronUp, Gavel, Lock, Plus, Search, Send, X } from 'lucide-react'
 import NotebookLauncher from '../components/notebook/NotebookLauncher'
-import { AppHeader, DetectiveMark, GoldButton, Panel, PortraitSilhouette } from '../components/ui/Noir'
-import ItemIcon from '../components/ItemIcon'
-import { EXPRESSIONS, portraitUrl, suspectIconUrl, type Expression } from '../utils/portraits'
-import type { Message } from '../types'
-import './InterrogationPage.css'
-import suspectVoices from '../data/suspectVoices.json'
+import { AppHeader, GoldButton, Panel } from '../components/ui/Noir'
 import EndingScreen from '../components/EndingScreen'
 import Atmosphere from '../components/Atmosphere'
+import SuspectPortrait from '../components/interrogation/SuspectPortrait'
+import DialogueBox from '../components/interrogation/DialogueBox'
+import ConversationLog from '../components/interrogation/ConversationLog'
+import EvidencePicker from '../components/interrogation/EvidencePicker'
+import { useTypewriter } from '../components/interrogation/useTypewriter'
+import { voiceLinesFor } from '../components/interrogation/voiceLines'
+import { portraitUrl, type Expression } from '../utils/portraits'
+import type { Item, Message } from '../types'
+import './InterrogationPage.css'
 
 export default function InterrogationPage() {
   const { id } = useParams<{ id: string }>()
@@ -42,13 +46,8 @@ export default function InterrogationPage() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [showEvidencePanel, setShowEvidencePanel] = useState(false)
-  // The log is a small strip by default (the input needs the room); "詳細を確認" opens it up
-  const [logExpanded, setLogExpanded] = useState(false)
-  const [selectedEvidence, setSelectedEvidence] = useState<typeof items[0] | null>(null)
-
-  const [displayedText, setDisplayedText] = useState('')
-  const [currentSuspectMsg, setCurrentSuspectMsg] = useState<Message | null>(null)
-  const [isTyping, setIsTyping] = useState(false)
+  const [selectedEvidence, setSelectedEvidence] = useState<Item | null>(null)
+  const { currentMsg: currentSuspectMsg, displayedText, isTyping, startTyping, skipTyping } = useTypewriter()
   const [lastPlayerText, setLastPlayerText] = useState('')
   const [unlockNotice, setUnlockNotice] = useState<{ id: string; name: string } | null>(null)
   const [interrogating, setInterrogating] = useState(false)
@@ -58,10 +57,6 @@ export default function InterrogationPage() {
   const [showIndictFlash, setShowIndictFlash] = useState(false)
   const [indictResult, setIndictResult] = useState<{ message: string; confession: string } | null>(null)
 
-  const logEndRef = useRef<HTMLDivElement>(null)
-  const dialogueScrollRef = useRef<HTMLDivElement>(null)
-  const typingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const typingCompleteRef = useRef<(() => void) | null>(null)
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Bumped on every send and on cancel — fetchReply checks this after its
   // await to tell whether the player bailed out while waiting, since the
@@ -71,7 +66,7 @@ export default function InterrogationPage() {
   // What to restore into the input/evidence chip if the player cancels
   // before the reply comes back, so a mistaken send doesn't lose their text.
   const pendingInputRef = useRef('')
-  const pendingEvidenceRef = useRef<typeof items[0] | null>(null)
+  const pendingEvidenceRef = useRef<Item | null>(null)
   const prevLastPlayerTextRef = useRef('')
   // Player statements made since entering interrogation mode — accumulated
   // as the "reason" handed to /indict when the player explicitly files the
@@ -82,49 +77,8 @@ export default function InterrogationPage() {
   const suspect = suspects.find((s) => s.id === id)
 
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, logExpanded])
-
-  // Keeps the newest line in view as the suspect's reply streams in — long
-  // replies no longer get clipped by the dialogue box's fixed height, they
-  // scroll instead.
-  useEffect(() => {
-    const el = dialogueScrollRef.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [displayedText, lastPlayerText, loading, currentSuspectMsg])
-
-  useEffect(() => {
     return () => { if (flashTimerRef.current) clearTimeout(flashTimerRef.current) }
   }, [])
-
-  const startTyping = useCallback((msg: Message, onComplete?: () => void) => {
-    setCurrentSuspectMsg(msg)
-    setDisplayedText('')
-    setIsTyping(true)
-    typingCompleteRef.current = onComplete ?? null
-    let i = 0
-    typingTimerRef.current = setInterval(() => {
-      i++
-      setDisplayedText(msg.text.slice(0, i))
-      if (i >= msg.text.length) {
-        if (typingTimerRef.current) clearInterval(typingTimerRef.current)
-        setIsTyping(false)
-        const cb = typingCompleteRef.current
-        typingCompleteRef.current = null
-        cb?.()
-      }
-    }, 45)
-  }, [])
-
-  const skipTyping = () => {
-    if (!isTyping || !currentSuspectMsg) return
-    if (typingTimerRef.current) clearInterval(typingTimerRef.current)
-    setDisplayedText(currentSuspectMsg.text)
-    setIsTyping(false)
-    const cb = typingCompleteRef.current
-    typingCompleteRef.current = null
-    cb?.()
-  }
 
   if (!suspect) return <div>{t('not.found')}</div>
 
@@ -135,8 +89,6 @@ export default function InterrogationPage() {
   // Face shown in the portrait slot: calm while questioned, shaken while
   // accused, resigned once the confession starts.
   const expression: Expression = confessing ? 'resigned' : interrogating ? 'nervous' : 'neutral'
-  const hasPortrait = portraitUrl(suspect.id, 'neutral') !== undefined
-  const suspectIcon = suspectIconUrl(suspect.id)
   const resignedPortrait = portraitUrl(suspect.id, 'resigned')
 
   if (indictResult) {
@@ -151,14 +103,10 @@ export default function InterrogationPage() {
     setLoading(false)
   }
 
-  const suspectLine = (ja: string, en: string): Message => ({ role: 'suspect', text: tt(ja, en) })
-
-  // Each suspect has their own way of speaking in these fixed lines (gender, manner); the
-  // generic line is only the fallback for a suspect without an entry.
-  const voice = (suspectVoices as Record<string, Record<string, { accused: string; exasperated: string[]; confess: string }>>)[id ?? '']?.[lang]
+  const voice = voiceLinesFor(suspect.id, lang)
 
   const getErrorReply = (): Message =>
-    suspectLine('…（通信エラー。バックエンドを確認してください）', '…(Connection error. Please check the backend.)')
+    ({ role: 'suspect', text: tt('…（通信エラー。バックエンドを確認してください）', '…(Connection error. Please check the backend.)') })
 
   const fetchReply = async (messageText: string, requestId: number) => {
     try {
@@ -216,12 +164,7 @@ export default function InterrogationPage() {
           suspectId: suspect.id,
           summary: tt(`${suspect.name}を追及の末、自白させた`, `Pressed ${suspect.name} into a confession`),
         })
-        const confessionLine: Message = voice
-          ? { role: 'suspect', text: voice.confess }
-          : suspectLine(
-              '……もう、ごまかせないみたいですね。……私が、やりました。',
-              "……There's no point pretending anymore. …I did it.",
-            )
+        const confessionLine: Message = { role: 'suspect', text: voice.confess }
         setConfessing(true)
         deliverReply(confessionLine, () => {
           // Let the confession sink in, fade to black, and only then bring up the newspaper
@@ -254,31 +197,18 @@ export default function InterrogationPage() {
     flashTimerRef.current = setTimeout(() => setShowIndictFlash(false), 1100)
 
     const openingLine = tt('犯人はあなただ！', `You're the culprit!`)
-    const openingReply: Message = voice
-      ? { role: 'suspect', text: voice.accused }
-      : suspectLine('……なぜそう思うんですか？', '…Why would you think that?')
+    const openingReply: Message = { role: 'suspect', text: voice.accused }
     setLastPlayerText(openingLine)
     setMessages(prev => [...prev, { role: 'player', text: openingLine }, openingReply])
     startTyping(openingReply)
   }
 
   // Backing off an accusation that didn't land: the suspect has something to say about it.
-  const EXASPERATED_JA = [
-    '……気は済みましたか、探偵さん。',
-    '証拠もなく人を疑うものではありませんよ。',
-    'まったく……時間の無駄というものです。',
-  ]
-  const EXASPERATED_EN = [
-    '…Are you quite satisfied, Detective?',
-    'One should not accuse people without evidence.',
-    'Honestly… what a waste of time.',
-  ]
-
   const stopInterrogating = () => {
     setInterrogating(false)
     accusationRef.current = []
     if (confessing) return
-    const pool = voice?.exasperated ?? (lang === 'ja' ? EXASPERATED_JA : EXASPERATED_EN)
+    const pool = voice.exasperated
     deliverReply({ role: 'suspect', text: pool[Math.floor(Math.random() * pool.length)] })
   }
 
@@ -328,14 +258,6 @@ export default function InterrogationPage() {
     setSelectedEvidence(pendingEvidenceRef.current)
   }
 
-  const handleSelectEvidence = (itemId: string) => {
-    const item = items.find((i) => i.id === itemId)
-    if (!item) return
-    setSelectedEvidence(item)
-    setShowEvidencePanel(false)
-  }
-
-  const isEmpty = !currentSuspectMsg && !loading
   const inputDisabled = loading || isTyping
 
   return (
@@ -367,49 +289,19 @@ export default function InterrogationPage() {
           {/* ── Left: character + dialogue ── */}
           <section className="iv__stage">
 
-            {/* Portrait slot: silhouette until the 2D portraits exist. */}
-            <div className="iv__portrait" aria-hidden="true">
-              {hasPortrait ? (
-                // All expressions stay mounted so switching is an instant cross-fade
-                EXPRESSIONS.map(expr => (
-                  <img
-                    key={expr}
-                    src={portraitUrl(suspect.id, expr)}
-                    alt=""
-                    className={`iv__portrait-img${expr === expression ? '' : ' is-hidden'}`}
-                  />
-                ))
-              ) : (
-                <PortraitSilhouette height={420} />
-              )}
-            </div>
+            <SuspectPortrait suspectId={suspect.id} expression={expression} />
 
             <div className="iv__nameplate">{suspect.name}</div>
 
-            <Panel className={`iv__dialogue${isTyping ? ' is-typing' : ''}`}>
-              <div className="iv__dialogue-scroll" ref={dialogueScrollRef} onClick={skipTyping}>
-                {lastPlayerText && (
-                  <p className="iv__player-line">{t('interro.detective')}：「{lastPlayerText}」</p>
-                )}
-                {isEmpty && <p className="iv__hint">{t('interro.hint')}</p>}
-                {loading && !isTyping && (
-                  <div className="iv__loading">
-                    <span className="iv__typing-dots">{t('interro.typing')}</span>
-                    <button className="iv__cancel" onClick={(e) => { e.stopPropagation(); cancelSend() }}>
-                      <X size={14} /> {tt('取り消す', 'Cancel')}
-                    </button>
-                  </div>
-                )}
-                {currentSuspectMsg && (
-                  <p className="iv__line">
-                    「{displayedText}
-                    {isTyping && <span className="iv__cursor">|</span>}
-                    」
-                  </p>
-                )}
-              </div>
-              {isTyping && <span className="iv__skip">{t('interro.skip')}</span>}
-            </Panel>
+            <DialogueBox
+              playerLine={lastPlayerText}
+              suspectMsg={currentSuspectMsg}
+              displayedText={displayedText}
+              isTyping={isTyping}
+              loading={loading}
+              onSkip={skipTyping}
+              onCancel={cancelSend}
+            />
 
             {unlockNotice && !isTyping && (
               <Panel className="iv__unlock">
@@ -422,74 +314,20 @@ export default function InterrogationPage() {
 
           {/* ── Right: log, evidence, input ── */}
           <Panel className="iv__side">
-            <button className="iv__side-head" onClick={() => setLogExpanded(v => !v)}>
-              <span className="nr-section-title__ja">{t('interro.log')}</span>
-              <span className="iv__side-more">
-                {logExpanded ? tt('小さくする', 'Collapse') : tt('詳細を確認', 'View all')}
-                {logExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-              </span>
-            </button>
+            <ConversationLog messages={messages} suspectId={suspect.id} suspectName={suspect.name} />
 
-            <div className={`iv__log${logExpanded ? '' : ' is-compact'}`}>
-                {messages.length === 0 && <p className="iv__muted">{tt('まだ会話がない', 'No messages yet')}</p>}
-                {messages.map((msg, i) => (
-                  msg.role === 'system' ? (
-                    <p key={i} className="iv__log-system">{msg.text}</p>
-                  ) : (
-                    <div key={i} className={`iv__log-entry is-${msg.role}`}>
-                      <span className="iv__log-avatar">
-                        {msg.role === 'player'
-                          ? <DetectiveMark size={18} />
-                          : suspectIcon ? <img src={suspectIcon} alt="" /> : suspect.name.charAt(0)}
-                      </span>
-                      <div>
-                        <span className="iv__log-role">{msg.role === 'player' ? t('interro.detective') : suspect.name}</span>
-                        <p>{msg.presentedItemId ? `${t('interro.present.fmt')}${msg.text}` : msg.text}</p>
-                      </div>
-                    </div>
-                  )
-                ))}
-                <div ref={logEndRef} />
-            </div>
-
-            <div className="iv__evidence">
-              <button
-                className="iv__side-head"
-                onClick={() => setShowEvidencePanel(v => !v)}
-                disabled={inputDisabled}
-              >
-                <span className="nr-section-title__ja">{t('interro.panel')}</span>
-                {showEvidencePanel ? <ChevronUp size={18} /> : <Plus size={18} />}
-              </button>
-              {showEvidencePanel && (
-                foundEvidenceItems.length === 0 ? (
-                  <p className="iv__muted">{t('interro.noevidence')}</p>
-                ) : (
-                  <div className="iv__evidence-grid">
-                    {foundEvidenceItems.map((item) => (
-                      <button
-                        key={item.id}
-                        className={`iv__evidence-item${selectedEvidence?.id === item.id ? ' is-selected' : ''}`}
-                        onClick={() => handleSelectEvidence(item.id)}
-                        title={item.name}
-                      >
-                        <span className="iv__evidence-thumb"><ItemIcon itemId={item.id} emoji={item.emoji} /></span>
-                        <span className="iv__evidence-name">{item.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                )
-              )}
-            </div>
-
-            {selectedEvidence && (
-              <div className="iv__chip">
-                <span><ItemIcon itemId={selectedEvidence.id} emoji={selectedEvidence.emoji} className="item-icon--inline" /> {selectedEvidence.name}</span>
-                <button onClick={() => setSelectedEvidence(null)} title={tt('証拠を外す', 'Remove evidence')}>
-                  <X size={14} />
-                </button>
-              </div>
-            )}
+            <EvidencePicker
+              items={foundEvidenceItems}
+              open={showEvidencePanel}
+              onToggle={() => setShowEvidencePanel(v => !v)}
+              selected={selectedEvidence}
+              onSelect={(item) => {
+                setSelectedEvidence(item)
+                setShowEvidencePanel(false)
+              }}
+              onClear={() => setSelectedEvidence(null)}
+              disabled={inputDisabled}
+            />
 
             <div className="iv__input-row">
               <textarea

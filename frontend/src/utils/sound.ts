@@ -1,7 +1,7 @@
 /**
  * Sound effects: recorded samples (src/assets/sfx, credits in CREDITS.md) played with Howler.
  * The game plays them only through the cues in CUES (paper, footsteps, the "found" chime); everything
- * else is silent on purpose. To add a sound, drop `<name>.wav` (or `<name>-1.wav`, ...) into
+ * else is silent on purpose. To add a sound, drop `<name>.mp3` (or `<name>-1.mp3`, ...) into
  * src/assets/sfx, add the name to SoundName and RELATIVE, and add a cue. A missing file is skipped.
  */
 import { useSyncExternalStore } from 'react'
@@ -10,7 +10,7 @@ import { loadJson, saveJson } from './storage'
 
 export type SoundName = 'steps' | 'walk' | 'paper' | 'found'
 
-const files = import.meta.glob('../assets/sfx/*.{wav,ogg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const files = import.meta.glob('../assets/sfx/*.{mp3,wav,ogg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
 /** How loud each sound is relative to the player's master volume. */
 const RELATIVE: Record<SoundName, number> = { steps: 1, walk: 0.9, paper: 0.55, found: 0.18 }

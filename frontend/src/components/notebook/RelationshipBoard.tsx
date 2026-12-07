@@ -196,7 +196,7 @@ function RelNode({ id, data }: NodeProps) {
       <Handle type="source" position={Position.Bottom} id="bottom" className="rel-handle rel-handle-bottom" />
       <Handle type="source" position={Position.Left} id="left" className="rel-handle rel-handle-left" />
       <div className={icon ? 'rel-card' : 'rel-scrap'} style={{ transform: `rotate(${tiltFor(id)}deg)` }}>
-        <span className="rel-card__tape" aria-hidden />
+        <span className="nr-tape" aria-hidden />
         {icon && (
           <div className="rel-card__photo">
             <img src={icon} alt="" />
