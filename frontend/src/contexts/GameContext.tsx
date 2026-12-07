@@ -1,27 +1,15 @@
-import { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { resetSession } from '../api/session'
-import { useLanguage } from './LanguageContext'
-import { useCaseNotes } from './CaseNotesContext'
+import { useLanguage } from './languageCtx'
+import { GameCtx } from './gameCtx'
+import { useCaseNotes } from './caseNotesCtx'
 import { isRevealed, markRevealed, resetProgress } from '../utils/gameProgress'
 import type { Message } from '../types'
 
-interface GameContextValue {
-  unlockedLocations: string[]
-  /** Clues the player has been shown (clues fetched ahead of time stay hidden until revealed). */
-  foundItems: string[]
-  holdItems: (ids: string[]) => void
-  /** Marks a clue as shown; returns true if it was being held back. */
-  releaseItem: (id: string) => boolean
-  locationItemCatalog: Record<string, string[]>
-  /** Descriptions of found clues in the current language (translated by the backend). */
-  itemDescriptions: Record<string, string>
-  refetchState: () => Promise<void>
-  resetGame: () => Promise<void>
-  getConversation: (suspectId: string) => Message[]
-  setConversation: (suspectId: string, msgs: Message[]) => void
+interface StateResponse {
+  available_locations?: { id: string; item_ids?: string[] }[]
+  found_items?: { id: string; description?: string }[]
 }
-
-const GameCtx = createContext<GameContextValue | null>(null)
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const { lang } = useLanguage()
@@ -34,30 +22,44 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [locationItemCatalog, setLocationItemCatalog] = useState<Record<string, string[]>>({})
   const [conversations, setConversations] = useState<Record<string, Message[]>>({})
 
+  const applyState = useCallback((data: StateResponse) => {
+    const locations = data.available_locations ?? []
+    setUnlockedLocations(locations.map((l) => l.id))
+    setLocationItemCatalog(
+      Object.fromEntries(locations.map((l) => [l.id, l.item_ids ?? []]))
+    )
+    setFoundItems(
+      (data.found_items ?? []).map((i) => i.id)
+    )
+    setItemDescriptions(
+      Object.fromEntries((data.found_items ?? []).map((i) => [i.id, i.description ?? '']))
+    )
+  }, [])
+
   const refetchState = useCallback(async () => {
     try {
       const res = await fetch(`/state?lang=${lang}`)
       if (!res.ok) return
-      const data = await res.json()
-      const locations: { id: string; item_ids?: string[] }[] = data.available_locations ?? []
-      setUnlockedLocations(locations.map((l) => l.id))
-      setLocationItemCatalog(
-        Object.fromEntries(locations.map((l) => [l.id, l.item_ids ?? []]))
-      )
-      setFoundItems(
-        (data.found_items ?? []).map((i: { id: string }) => i.id)
-      )
-      setItemDescriptions(
-        Object.fromEntries((data.found_items ?? []).map((i: { id: string; description?: string }) => [i.id, i.description ?? '']))
-      )
+      applyState(await res.json())
     } catch {
       // network error — keep existing state
     }
-  }, [lang])
+  }, [lang, applyState])
 
+  // Initial load (and reload on language change). State is only set from the
+  // promise callbacks, never synchronously inside the effect body.
   useEffect(() => {
-    refetchState()
-  }, [refetchState])
+    let cancelled = false
+    fetch(`/state?lang=${lang}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: StateResponse | null) => {
+        if (data && !cancelled) applyState(data)
+      })
+      .catch(() => {
+        // network error — keep existing state
+      })
+    return () => { cancelled = true }
+  }, [lang, applyState])
 
   const setHeldBoth = useCallback((next: string[]) => {
     heldRef.current = next
@@ -119,10 +121,4 @@ export function GameProvider({ children }: { children: ReactNode }) {
       {children}
     </GameCtx.Provider>
   )
-}
-
-export function useGame(): GameContextValue {
-  const ctx = useContext(GameCtx)
-  if (!ctx) throw new Error('useGame must be used within GameProvider')
-  return ctx
 }

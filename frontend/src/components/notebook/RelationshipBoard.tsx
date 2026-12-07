@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import {
   ReactFlow,
-  Background,
   Controls,
   BaseEdge,
   EdgeLabelRenderer,
@@ -21,9 +20,9 @@ import {
   type ReactFlowInstance,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useCaseNotes, type RelationshipNode } from '../../contexts/CaseNotesContext'
-import { useScenario } from '../../contexts/ScenarioContext'
-import { useLanguage } from '../../contexts/LanguageContext'
+import { useCaseNotes, type RelationshipNode } from '../../contexts/caseNotesCtx'
+import { useScenario } from '../../contexts/scenarioCtx'
+import { useLanguage } from '../../contexts/languageCtx'
 import { suspectIconUrl } from '../../utils/portraits'
 import './RelationshipBoard.css'
 
@@ -173,17 +172,34 @@ const edgeTypes = { fanned: FannedEdge }
 // silently ate the other's pointer events). connectionMode="loose" on
 // <ReactFlow> additionally lets source-typed and target-typed handles
 // connect to each other freely.
-function RelNode({ data }: NodeProps) {
-  const label = String((data as { label?: string } | undefined)?.label ?? '')
-  const icon = (data as { icon?: string } | undefined)?.icon
+// A small, steady tilt per card (from its id), so the photos look pinned by hand
+function tiltFor(id: string): number {
+  let h = 0
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0
+  return ((Math.abs(h) % 7) - 3) * 1.2
+}
+
+// People with a picture are polaroids taped to the page; anything else the
+// player adds is a scrap of paper. The victim's photo has a black ribbon.
+function RelNode({ id, data }: NodeProps) {
+  const { label: rawLabel, icon, victim } = (data ?? {}) as { label?: string; icon?: string; victim?: boolean }
+  const label = String(rawLabel ?? '')
   return (
     <>
       <Handle type="source" position={Position.Top} id="top" className="rel-handle rel-handle-top" />
       <Handle type="source" position={Position.Right} id="right" className="rel-handle rel-handle-right" />
       <Handle type="source" position={Position.Bottom} id="bottom" className="rel-handle rel-handle-bottom" />
       <Handle type="source" position={Position.Left} id="left" className="rel-handle rel-handle-left" />
-      {icon && <img className="rel-node__face" src={icon} alt="" />}
-      <span>{label}</span>
+      <div className={icon ? 'rel-card' : 'rel-scrap'} style={{ transform: `rotate(${tiltFor(id)}deg)` }}>
+        <span className="rel-card__tape" aria-hidden />
+        {icon && (
+          <div className="rel-card__photo">
+            <img src={icon} alt="" />
+            {victim && <span className="rel-card__ribbon" aria-hidden />}
+          </div>
+        )}
+        <span className="rel-card__name">{label}</span>
+      </div>
     </>
   )
 }
@@ -195,7 +211,7 @@ function toFlowNodes(nodes: RelationshipNode[], victimId: string | undefined): N
     id: n.id,
     type: 'relNode',
     position: { x: n.x, y: n.y },
-    data: { label: n.label, icon: suspectIconUrl(n.id) },
+    data: { label: n.label, icon: suspectIconUrl(n.id), victim: n.id === victimId },
     className: n.id === victimId ? 'rel-node rel-node-victim' : 'rel-node',
   }))
 }
@@ -231,9 +247,13 @@ export default function RelationshipBoard() {
   const [customLabel, setCustomLabel] = useState('')
   const [customColor, setCustomColor] = useState(SWATCHES[0])
 
-  useEffect(() => {
+  // Re-derive the flow nodes whenever the stored nodes change. Done while
+  // rendering (not in an effect) so React re-renders once with the new state.
+  const [syncedFrom, setSyncedFrom] = useState({ shownNodes, victimId })
+  if (syncedFrom.shownNodes !== shownNodes || syncedFrom.victimId !== victimId) {
+    setSyncedFrom({ shownNodes, victimId })
     setNodes(toFlowNodes(shownNodes, victimId))
-  }, [shownNodes, victimId])
+  }
 
   // The edge's label doubles as its drag handle (see FannedEdge) — a plain
   // click with no real movement lands here to open the same editor a click
@@ -416,7 +436,6 @@ export default function RelationshipBoard() {
           colorMode="light"
           fitView
         >
-          <Background />
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>

@@ -1,5 +1,5 @@
 import { TriangleAlert } from 'lucide-react'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/languageCtx'
 import { useOllamaStatus } from '../hooks/useOllamaStatus'
 import './AiStatusBanner.css'
 

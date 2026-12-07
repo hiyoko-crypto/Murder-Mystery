@@ -1,6 +1,6 @@
 import { MapPin } from 'lucide-react'
 import mapsData from '../data/maps.json'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/languageCtx'
 import { thumbnailUrl } from '../utils/backgroundMatch'
 import type { Location } from '../types'
 import './MapView.css'

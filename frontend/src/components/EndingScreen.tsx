@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/languageCtx'
 import { GoldButton } from './ui/Noir'
 import './EndingScreen.css'
 import Atmosphere from './Atmosphere'

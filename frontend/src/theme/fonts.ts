@@ -8,3 +8,6 @@ import '@fontsource/zen-kaku-gothic-new/700.css'
 // Newspaper masthead and headline
 import '@fontsource/unifrakturmaguntia/400.css'
 import '@fontsource/playfair-display/800.css'
+// Handwriting in the case notebook (timeline notes, memo)
+import '@fontsource/klee-one/400.css'
+import '@fontsource/klee-one/600.css'

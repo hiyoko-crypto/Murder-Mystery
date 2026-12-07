@@ -1,6 +1,6 @@
 import { Volume2, VolumeX } from 'lucide-react'
 import { setSound, useSoundSettings } from '../utils/sound'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/languageCtx'
 import './SoundControl.css'
 
 /** Speaker button (on/off) with a volume slider that opens on hover or keyboard focus. */

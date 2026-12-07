@@ -32,6 +32,8 @@ export interface ApiScenario {
   /** clue id -> place it opens (REVEALS edges); the screen announces these itself */
   reveals: Record<string, string>
   displayNamesJa?: Record<string, string>
+  /** Time of the murder as the scenario states it (public: it is in the case summary), e.g. "approximately 9:05 PM" */
+  murderTime?: string
 }
 
 // Keyword → emoji table: first match wins, checked against lowercased (name + description)
@@ -107,6 +109,7 @@ interface RawScenario {
   knowledge_graph?: { nodes: RawNode[]; edges: RawEdge[] }
   display_names_ja?: Record<string, string>
   examine_rules?: { locations?: Record<string, { unlock_from_item?: string | null }> }
+  murder_details?: { time_of_murder?: string }
 }
 
 function parseKgFormat(raw: RawScenario & { knowledge_graph: NonNullable<RawScenario['knowledge_graph']> }): ApiScenario {
@@ -202,6 +205,7 @@ function parseKgFormat(raw: RawScenario & { knowledge_graph: NonNullable<RawScen
         }
       : null,
     displayNamesJa,
+    murderTime: raw.murder_details?.time_of_murder,
   }
 }
 

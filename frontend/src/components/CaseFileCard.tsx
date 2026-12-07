@@ -1,6 +1,6 @@
 import { FolderOpen } from 'lucide-react'
 import type { BriefingResult } from '../api/examine'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/languageCtx'
 import { PaperCard, Polaroid } from './ui/Noir'
 import './CaseFileCard.css'
 

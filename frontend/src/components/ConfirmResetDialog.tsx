@@ -1,4 +1,4 @@
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/languageCtx'
 import { GoldButton, Panel } from './ui/Noir'
 
 interface Props {

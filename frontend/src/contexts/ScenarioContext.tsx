@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { fetchScenario, type ApiScenario } from '../api/scenario'
+import { ScenarioContext } from './scenarioCtx'
 import { generatedBackground as generatedBgUrl } from '../utils/generatedBackgrounds'
 import { matchBackground, BG_LIBRARY, type BgCredit } from '../utils/backgroundMatch'
 import { triggerUnsplashDownload } from '../api/unsplashFallback'
@@ -11,19 +12,6 @@ const STATIC_BG: Record<string, string> = {
   ballroom: BG_LIBRARY[1].url,
   study:    BG_LIBRARY[2].url,
 }
-
-interface ScenarioCtx {
-  scenario: ApiScenario | null
-  loading: boolean
-  refetchScenario: () => Promise<void>
-  locationBg: (locationId: string) => string
-  locationBgCredit: (locationId: string) => BgCredit | null
-  suspects: (lang: Lang) => Suspect[]
-  locations: (lang: Lang) => Location[]
-  items: (lang: Lang) => Item[]
-}
-
-const Ctx = createContext<ScenarioCtx | null>(null)
 
 export function ScenarioProvider({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState<ApiScenario | null>(null)
@@ -41,11 +29,22 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Initial load on mount — later reloads (e.g. after picking a different
+  // scenario) call refetchScenario() explicitly instead. State is only set
+  // from the promise callbacks, never synchronously inside the effect body.
   useEffect(() => {
-    refetchScenario()
-    // Only ever needed once on mount — later reloads (e.g. after picking a
-    // different scenario) call refetchScenario() explicitly instead.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false
+    fetchScenario()
+      .then((data) => {
+        if (!cancelled) setScenario(data)
+      })
+      .catch((err) => {
+        console.error('[ScenarioContext] fetch failed:', err)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => { cancelled = true }
   }, [])
 
   // Keyword-matching every location against BG_LIBRARY only depends on the
@@ -118,7 +117,7 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Ctx.Provider value={{
+    <ScenarioContext.Provider value={{
       scenario,
       loading,
       refetchScenario,
@@ -129,12 +128,6 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
       items,
     }}>
       {children}
-    </Ctx.Provider>
+    </ScenarioContext.Provider>
   )
-}
-
-export function useScenario(): ScenarioCtx {
-  const ctx = useContext(Ctx)
-  if (!ctx) throw new Error('useScenario must be inside ScenarioProvider')
-  return ctx
 }

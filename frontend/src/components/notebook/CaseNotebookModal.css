@@ -1,44 +1,53 @@
-/* Notebook shell: dark gold-framed panel, tabs, and an aged-paper page.
-   The tab contents (history, relationships, timeline, memo) keep their own
-   cream "paper" styling, which sits naturally on the page. */
+/* Notebook shell: the book lies open in its leather covers, two ruled pages
+   (the title notebook's pictures) and paper bookmark tabs along the top edge.
+   Tab contents either fill the two pages (.nb-leaf--left/right: 記録, 証拠)
+   or one sheet across both (.nb-leaf--span: the others). */
 
 /* .nr-scrim provides the backdrop; the notebook only needs to sit above dialogs */
 .nb-overlay {
   z-index: 2000;
 }
 
-.nb-sheet {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
 .nb-panel {
   position: relative;
   width: 100%;
-  max-width: 1040px;
-  height: min(760px, 90vh);
+  max-width: 1080px;
+  height: min(760px, 92vh);
   display: flex;
   flex-direction: column;
-  /* leather cover with a stitched inner edge */
-  background-color: #3a2517;
-  background-image:
-    radial-gradient(ellipse at 30% 20%, rgba(255, 220, 160, 0.1), transparent 60%),
-    var(--nr-noise);
-  border: 1px solid #14100b;
-  border-radius: 6px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 220, 160, 0.12);
-  padding: 20px 26px 26px 34px;
+  padding: 18px 30px 30px;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.7));
+}
+
+/* The leather: the same inside-cover picture as the title notebook, left as is
+   and mirrored on the right, so the book lies open in its covers */
+.nb-panel::before,
+.nb-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  /* a little wider than the half and pinned to the outer edge, so the picture's
+     rounded spine-side edge is trimmed off: both halves meet exactly in the
+     middle, in line with the gap between the pages */
+  background: url('../../assets/notebook/inside.webp') left center / calc(100% + 10px) 100% no-repeat;
+  pointer-events: none;
 }
 
 .nb-panel::before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border: 1.5px dashed rgba(220, 180, 110, 0.4);
-  border-radius: 4px;
-  pointer-events: none;
+  left: 0;
+}
+
+.nb-panel::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* everything in the panel sits on the leather */
+.nb-panel > * {
+  position: relative;
+  z-index: 1;
 }
 
 .nb-header {
@@ -46,315 +55,158 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 12px;
+  padding-bottom: 6px;
 }
 
+/* ── Bookmark tabs: paper strips standing up from the top edge of the pages ── */
 .nb-tabs {
-  /* no stacking context of its own: each flag is layered against the page individually */
   display: flex;
   align-items: flex-end;
-  gap: 10px;
-  padding-left: 44px;
-  margin-bottom: -18px; /* the flags overlap the top edge of the page */
+  gap: 6px;
+  padding-left: 28px;
+  margin-bottom: -1px;
   flex-shrink: 0;
-  pointer-events: none; /* only the flags themselves take clicks */
+  position: relative;
+  z-index: 1;
 }
 
-/* Page flags (付箋): stuck on and straight, they never move. The upper part sticks out
-   above the page and is opaque; the lower part is the see-through film lying on the page. */
 .nb-tab {
-  --note: #f6e27a;
-  pointer-events: auto;
-  position: relative;
-  z-index: 1; /* behind the page: only the part above the page edge shows */
-  min-width: 96px;
-  height: 52px;
-  display: flex;
-  align-items: flex-start; /* label on the opaque part, above the page edge */
-  justify-content: center;
-  padding: 6px 16px 0;
-  line-height: 1.5;
-  background:
-    linear-gradient(180deg, var(--note) 0 60%, color-mix(in srgb, var(--note) 55%, transparent) 60% 100%);
-  border: 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
-  border-radius: 2px 2px 0 0;
-  color: var(--nr-ink);
+  min-width: 104px;
+  padding: 7px 18px 6px;
+  background: linear-gradient(180deg, #cdb88f, #bfa97c);
+  border: 1px solid rgba(40, 24, 8, 0.55);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  color: #4a3920;
   font-family: var(--nr-font-ja);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  text-align: center;
   white-space: nowrap;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(4px);
+  transition: transform 0.15s, background 0.15s;
 }
 
-/* the cut line between the opaque flag and the film */
-.nb-tab::after {
+.nb-tab:hover {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #dcc9a2, #cdb88f);
+}
+
+/* the open tab is the same paper as the page: it grows out of it */
+.nb-tab.is-active {
+  transform: translateY(0);
+  padding-top: 9px;
+  background: #ece0c3;
+  color: #2a1f14;
+  border-top: 2px solid #b08d57;
+}
+
+/* ── The open book ──
+   The two pages are the title notebook's paper picture, side by side. The
+   spine's shadow is painted on the paper only: the contents (.nb-leaf) sit
+   above it, so photos and text are never darkened by the fold. */
+.nb-spread {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+
+/* The two pages. Each picture is drawn a little wider than its half and
+   pinned to the outer edge, so its rounded, ragged spine-side edge is cut
+   off and the pages meet in the middle with no leather showing between.
+   Each also carries its half of the fold's shadow along the spine edge. */
+.nb-spread::before,
+.nb-spread::after {
   content: '';
   position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nb-spread::before {
   left: 0;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 30px), rgba(60, 36, 12, 0.28) calc(100% - 4px), rgba(30, 16, 4, 0.45)),
+    url('../../assets/notebook/page.webp') left top / calc(100% + 22px) 100% no-repeat;
+}
+
+.nb-spread::after {
   right: 0;
-  top: 60%;
-  height: 1px;
-  background: rgba(0, 0, 0, 0.14);
+  background:
+    linear-gradient(270deg, transparent calc(100% - 30px), rgba(60, 36, 12, 0.28) calc(100% - 4px), rgba(30, 16, 4, 0.45)),
+    url('../../assets/notebook/page.webp') right top / calc(100% + 22px) 100% no-repeat;
 }
 
-.nb-tab:nth-child(1) { --note: #f6e27a; }
-.nb-tab:nth-child(2) { --note: #f4a6b8; }
-.nb-tab:nth-child(3) { --note: #9fd3f0; }
-.nb-tab:nth-child(4) { --note: #b7e0a0; }
-.nb-tab:nth-child(5) { --note: #f7b987; }
-
-/* The open flag is one solid piece, so no cut line */
-.nb-tab.is-active::after {
-  display: none;
-}
-
-/* The open tab's flag lies in front of the page, so it shows down to its end; the
-   others are tucked behind the page. Marked with a bar along the bottom, never moved. */
-.nb-tab.is-active {
-  z-index: 3;
-  background: var(--note); /* solid all the way down: nothing of the page shows through */
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 -4px 0 var(--nr-ink);
-  color: #000;
-}
-
-.nb-page {
+.nb-leaf {
   position: relative;
-  z-index: 2; /* in front of the idle flags, behind the open one */
-  flex: 1;
+  z-index: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 34px 20px 18px 44px;
   overflow: hidden;
-  background-color: #efe3c4;
-  background-image:
-    linear-gradient(90deg, transparent 34px, rgba(176, 60, 50, 0.45) 34px 36px, transparent 36px),
-    repeating-linear-gradient(180deg, transparent 0 31px, rgba(80, 110, 150, 0.22) 31px 32px),
-    radial-gradient(ellipse at center, transparent 60%, rgba(92, 60, 24, 0.3) 100%),
-    var(--nr-noise);
   color: var(--nr-ink);
-  border-radius: 2px;
-  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.15), 0 6px 14px rgba(0, 0, 0, 0.5);
 }
 
-/* Binding rings down the left edge */
-.nb-page::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 0;
-  bottom: 0;
-  width: 18px;
-  background:
-    radial-gradient(circle at 50% 50%, #1a120b 0 5px, transparent 6px) 0 0 / 18px 52px repeat-y,
-    radial-gradient(circle at 50% 50%, #c9ccd2 5.5px, #7d8189 8px, transparent 8.5px) 0 0 / 18px 52px repeat-y;
-  pointer-events: none;
-  z-index: 3;
+/* each page's own margin line sits at ~15% from its left edge: write to the right of it */
+.nb-leaf--left {
+  padding: 5% 7% 4% 18%;
+}
+
+.nb-leaf--right {
+  padding: 5% 6% 4% 18%;
+}
+
+/* one sheet of work across both pages (人物相関図, タイムライン, メモ) */
+.nb-leaf--span {
+  grid-column: 1 / -1;
+  padding: 2.5% 3% 2% 9%;
+}
+
+/* thin paper-coloured scrollbars inside the pages */
+.nb-leaf * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 90, 50, 0.5) transparent;
+}
+
+.nb-leaf__title {
+  flex-shrink: 0;
+  margin: 0 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid rgba(176, 141, 87, 0.7);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
 .nb-empty {
   color: var(--nr-ink-soft);
 }
 
-/* ── Evidence tab ── */
-
-.nb-evidence {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(220px, 320px) 1fr;
-  gap: 24px;
-}
-
-.nb-evidence__list {
-  list-style: none;
-  overflow-y: auto;
-  border-right: 1px solid rgba(90, 70, 48, 0.3);
-  padding-right: 12px;
-}
-
-.nb-evidence__row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px;
-  background: transparent;
-  border: 1px solid transparent;
-  border-bottom-color: rgba(90, 70, 48, 0.2);
-  color: var(--nr-ink);
-  font-family: var(--nr-font-ja);
-  font-size: 0.98rem;
-  text-align: left;
-}
-
-.nb-evidence__row:hover {
-  background: rgba(176, 141, 87, 0.15);
-}
-
-.nb-evidence__row.is-active {
-  background: rgba(176, 141, 87, 0.28);
-  border-color: rgba(138, 106, 58, 0.6);
-}
-
-.nb-evidence__thumb {
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--nr-item-bg);
-  font-size: 1.3rem;
-}
-
-.nb-evidence__detail {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.nb-evidence__detail h3 {
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-.nb-evidence__photo {
-  overflow: hidden;
-  aspect-ratio: 1 / 1;
-  width: min(100%, 300px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 5rem;
-  background: var(--nr-item-bg);
-  border: 8px solid #f1e8d4;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-
-/* 記録タブ: HistoryList自体のスタイルは HistoryList.css で定義。
-   ここではモーダル本文いっぱいに広げてスクロールさせるための上書きのみ。 */
-.nb-page .history-list {
-  flex: 1;
-  overflow-y: auto;
-}
-
-/* ── メモタブ ── */
-.memo-tab {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.memo-mode-toggle {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.memo-mode-btn {
-  background: var(--paper-white);
-  border: 1px solid var(--border-strong);
-  color: var(--ink-soft);
-  padding: 5px 14px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: bold;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.memo-mode-btn.active {
-  border-color: var(--gold);
-  color: var(--gold-dark);
-  background: var(--gold-soft);
-}
-
-.memo-mode-hint {
-  font-size: 0.7rem;
-  color: var(--ink-faint);
-}
-
+/* ── メモタブ: handwriting straight onto the paper ── */
 .memo-textarea {
   flex: 1;
+  min-height: 0;
   width: 100%;
   resize: none;
-  background: var(--paper-white);
-  border: 1px solid var(--border-strong);
-  color: var(--ink);
-  border-radius: 6px;
-  padding: 1rem;
-  font-size: 1rem;
-  font-family: inherit;
-  line-height: 1.8;
+  padding: 2px 0;
+  background: transparent;
+  border: 0;
+  color: #22303f; /* dark blue-black ink */
+  font-family: var(--nr-font-hand);
+  font-size: 1.08rem;
+  line-height: 1.9;
   outline: none;
 }
 
-.memo-textarea:focus {
-  border-color: var(--gold);
-}
-
-.memo-preview {
-  flex: 1;
-  overflow-y: auto;
-  background: var(--paper-white);
-  border: 1px solid var(--border-strong);
-  color: var(--ink);
-  border-radius: 6px;
-  padding: 1rem 1.2rem;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.memo-preview-empty {
-  color: var(--ink-faint);
-  font-style: italic;
-}
-
-.memo-preview h1, .memo-preview h2, .memo-preview h3 {
-  color: var(--ink);
-  margin: 0.6rem 0 0.3rem;
-  line-height: 1.4;
-}
-.memo-preview h1 { font-size: 1.3rem; }
-.memo-preview h2 { font-size: 1.15rem; }
-.memo-preview h3 { font-size: 1.02rem; }
-
-.memo-preview p {
-  margin: 0 0 0.7rem;
-  text-align: left;
-}
-
-.memo-preview ul, .memo-preview ol {
-  margin: 0 0 0.7rem;
-  padding-left: 1.4rem;
-}
-
-.memo-preview blockquote {
-  border-left: 3px solid var(--gold);
-  padding-left: 0.8rem;
-  color: var(--ink-soft);
-  margin: 0 0 0.7rem;
-  font-style: italic;
-}
-
-.memo-preview code {
-  background: var(--paper-panel);
-  border-radius: 3px;
-  padding: 1px 5px;
-  font-size: 0.88em;
-}
-
-.memo-preview a {
-  color: var(--gold-dark);
-  text-decoration: underline;
+.memo-textarea::placeholder {
+  color: rgba(90, 70, 48, 0.55);
 }

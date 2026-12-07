@@ -1,21 +1,6 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ui, type Lang } from '../i18n'
-
-interface LanguageContextValue {
-  lang: Lang
-  setLang: (l: Lang) => void
-  /** Look up a key in the shared `ui` table. */
-  t: (key: string) => string
-  /** Pick between an inline Japanese / English pair. */
-  tt: (ja: string, en: string) => string
-}
-
-const LanguageContext = createContext<LanguageContextValue>({
-  lang: 'ja',
-  setLang: () => {},
-  t: (k) => k,
-  tt: (ja) => ja,
-})
+import { LanguageContext } from './languageCtx'
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
@@ -35,8 +20,4 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       {children}
     </LanguageContext.Provider>
   )
-}
-
-export function useLanguage() {
-  return useContext(LanguageContext)
 }

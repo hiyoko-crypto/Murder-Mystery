@@ -1,6 +1,6 @@
 import { NotebookPen } from 'lucide-react'
-import { useCaseNotes } from '../../contexts/CaseNotesContext'
-import { useLanguage } from '../../contexts/LanguageContext'
+import { useCaseNotes } from '../../contexts/caseNotesCtx'
+import { useLanguage } from '../../contexts/languageCtx'
 import { GoldButton } from '../ui/Noir'
 import CaseNotebookModal from './CaseNotebookModal'
 
