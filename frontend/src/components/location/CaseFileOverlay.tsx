@@ -3,7 +3,8 @@ import { X } from 'lucide-react'
 import { useLanguage } from '../../contexts/languageCtx'
 import { useScenario } from '../../contexts/scenarioCtx'
 import { fetchBriefing, type BriefingResult } from '../../api/examine'
-import CaseFileOnDesk from '../CaseFileOnDesk'
+import CaseFileOnDesk from '../CaseFileOnDesk'
+import './CaseFileOverlay.css'
 
 /** 「事件概要」 from the location screen: the same case file as after picking the case. */
 export default function CaseFileOverlay({ onClose }: { onClose: () => void }) {

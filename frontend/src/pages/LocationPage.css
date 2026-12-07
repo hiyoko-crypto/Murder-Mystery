@@ -1,3 +1,5 @@
+/* The case file, talk panel, map and clue showcase have their own CSS in components/location/. */
+
 /* Investigation hub: full-bleed scene, location title top-left, side panel on
    the right (clues / talk / move), action bar along the bottom. */
 
@@ -47,23 +49,6 @@
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* ── Action bar ── */
 
 .loc__actions {
@@ -92,92 +77,6 @@
   bottom: 9.5rem;
 }
 
-/* ── Item detail overlay ── */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* ── Case file overlay ── */
-
-.loc-casefile__close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 3;
-  width: 40px;
-  height: 40px;
-  background: rgba(239, 231, 212, 0.85);
-}
-
-.loc-casefile {
-  position: relative;
-  width: 100%;
-  max-width: 900px;
-  animation: loc-casefile-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* The file is laid down on the desk: it drops in slightly tilted and settles */
-@keyframes loc-casefile-in {
-  from {
-    opacity: 0;
-    transform: translateY(70px) rotate(-5deg) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) rotate(0) scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .loc-casefile {
-    animation: none;
-  }
-}
-
-
-
-/* ── Center stage: clue / suspect / map cards ── */
-
-.loc__stage {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 0 12px;
-  animation: nr-fade-up 0.35s ease-out both;
-}
-
-.loc__stage-panel {
-  width: 100%;
-  max-width: 1100px;
-  max-height: 100%;
-  overflow-y: auto;
-  scrollbar-width: none; /* still scrolls with the wheel; the bar itself is hidden */
-  background: rgba(14, 11, 8, 0.88);
-}
-
-.loc__stage-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.loc__stage-head .nr-section-title {
-  flex: 1;
-}
-
 .loc__stage-msg {
   padding: 28px 0;
   text-align: center;
@@ -188,190 +87,8 @@
   justify-content: center;
 }
 
-.loc__cards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-}
-
-.loc-card {
-  width: 190px;
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  background: var(--nr-panel-solid);
-  border: 1px solid var(--nr-gold-line);
-  box-shadow: var(--nr-frame);
-  color: var(--nr-text);
-  text-align: center;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-}
-
-.loc-card:hover:not(:disabled) {
-  transform: translateY(-5px);
-  border-color: var(--nr-gold-bright);
-  box-shadow: var(--nr-frame), 0 0 20px var(--nr-gold-glow);
-}
-
-.loc-card:disabled {
-  cursor: default;
-}
-
-.loc-card__img {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 210px;
-  margin: 4px 4px 0;
-  overflow: hidden;
-  background: var(--nr-item-bg);
-  background-size: cover;
-  background-position: center;
-  font-size: 4.2rem;
-}
-
-.loc-card__img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-.loc-card--map .loc-card__img {
-  height: 130px;
-  filter: sepia(0.15);
-}
-
-.loc-card__name {
-  padding: 12px 10px 14px;
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.06em;
-}
-
-.loc-card.is-current {
-  border-color: var(--nr-gold-bright);
-  box-shadow: var(--nr-frame), 0 0 16px var(--nr-gold-glow);
-}
-
-.loc-card__here {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 1px 8px;
-  background: var(--nr-gold);
-  color: var(--nr-bg);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-/* ── Map overlay ── */
-
-.loc-map-scrim {
-  z-index: 45;
-  padding: 16px 24px;
-}
-
-.loc-map {
-  width: min(100%, calc((100vh - 170px) * 16 / 9));
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  animation: loc-map-unfold 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* The map unfolds from the middle, like a sheet opened on a table */
-@keyframes loc-map-unfold {
-  from {
-    opacity: 0;
-    transform: scale(0.82) rotate(-2deg);
-    clip-path: inset(0 50% 0 50%);
-  }
-  60% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0);
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .loc-map {
-    animation: none;
-  }
-}
-
-.loc-map__head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.loc-map__head .nr-section-title {
-  flex: 1;
-}
-
-.loc__stage-panel::-webkit-scrollbar {
-  display: none;
-}
-
-/* ── The clue being looked at ── */
-
-.clue-showcase {
-  position: absolute;
-  top: 150px;
-  left: 0;
-  right: 0;
-  margin: 0 auto; /* centered without a transform, so the fade-up animation can't push it sideways */
-  z-index: 6;
-  width: min(560px, 86vw);
-  cursor: pointer;
-  animation: nr-fade-up 0.4s ease-out both;
-}
-
-.clue-showcase__panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  background: rgba(14, 11, 8, 0.9);
-  text-align: center;
-}
-
-.clue-showcase__img {
-  width: 190px;
-  height: 190px;
-  overflow: hidden;
-  border: 6px solid #efe7d4;
-  border-bottom-width: 18px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-  background: var(--nr-item-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 4rem;
-  transform: rotate(-2deg);
-}
-
-.clue-showcase__name {
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--nr-gold-bright);
-}
-
-.clue-showcase__text {
-  font-size: 1.02rem;
-  line-height: 1.8;
-  color: var(--nr-text);
-  text-align: left;
-}
-
 /* A place that is not in the selected case: say so, with a way back, instead of a black page */
+
 .loc-lost {
   display: flex;
   align-items: center;
@@ -393,17 +110,4 @@
   align-items: center;
   gap: 10px;
   line-height: 1.8;
-}
-
-/* Same sizing as the case file after picking a case (OpeningPage.css) */
-@media (max-height: 820px) {
-  .loc-casefile {
-    zoom: 0.86;
-  }
-}
-
-@media (max-height: 740px) {
-  .loc-casefile {
-    zoom: 0.74;
-  }
 }

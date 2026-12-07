@@ -1,0 +1,81 @@
+/* The notebook opening: a closed book slides in and the cover swings open. */
+
+/* Opening, the way the title notebook opens: a closed book in the middle
+   of the screen; as the cover swings open over the spine the book slides
+   left-to-centre, and the left page appears only as the cover lands on it. */
+
+.nb-book {
+  position: relative;
+  width: 100%;
+  max-width: 1080px;
+  height: min(760px, 92vh);
+  animation: nb-book-in var(--nb-open) cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+@keyframes nb-book-in {
+  0% { opacity: 0; transform: translateX(-25%) translateY(14px); }
+  15% { opacity: 1; transform: translateX(-25%) translateY(0); }
+  100% { opacity: 1; transform: none; }
+}
+
+.nb-book > .nb-panel {
+  max-width: none;
+  height: 100%;
+  /* the left half stays hidden under the closed cover, then is uncovered
+     from the spine outwards as the cover comes down on it */
+  animation: nb-uncover-left var(--nb-open) linear both;
+}
+
+@keyframes nb-uncover-left {
+  0%, 99% { clip-path: inset(0 0 0 50%); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+/* the title and the tabs come out once the book lies open */
+
+.nb-book .nb-header,
+.nb-book .nb-tabs {
+  animation: nb-ink 0.3s ease-out var(--nb-open) both;
+}
+
+.nb-cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  z-index: 10;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  animation: nb-cover-open calc(var(--nb-open) - var(--nb-cover-delay)) cubic-bezier(0.45, 0.05, 0.35, 1) var(--nb-cover-delay) both;
+}
+
+@keyframes nb-cover-open {
+  from { transform: perspective(2400px) rotateY(0deg); }
+  to { transform: perspective(2400px) rotateY(-180deg); visibility: hidden; }
+}
+
+.nb-cover__face {
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/notebook/cover.webp') center / 100% 100% no-repeat;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6));
+}
+
+/* the inside of the cover: the same leather as the open book's left half,
+   with the left page on it (placed from the real page's position in JS) */
+
+.nb-cover__face--back {
+  background: var(--nb-leather);
+  transform: rotateY(180deg);
+  filter: none;
+}
+
+.nb-cover__page {
+  position: absolute;
+  left: 30px; /* the panel's side padding: the spread starts here */
+  right: 0;
+  background: var(--nb-fold-left), var(--nb-paper-left);
+}

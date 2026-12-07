@@ -1,5 +1,6 @@
 /* Shared by the open book, the opening cover and the turning page: the same
    leather and paper, and the timings each step waits for. */
+
 .nb-overlay {
   --nb-leather: url('../../assets/notebook/inside.webp') left center / calc(100% + 10px) 100% no-repeat;
   --nb-paper-left: url('../../assets/notebook/page.webp') left top / calc(100% + 22px) 100% no-repeat;
@@ -18,6 +19,7 @@
    or one sheet across both (.nb-leaf--span: the others). */
 
 /* .nr-scrim provides the backdrop; the notebook only needs to sit above dialogs */
+
 .nb-overlay {
   z-index: 2000;
 }
@@ -34,6 +36,7 @@
 
 /* The leather: the same inside-cover picture as the title notebook, left as is
    and mirrored on the right, so the book lies open in its covers */
+
 .nb-panel::before,
 .nb-panel::after {
   content: '';
@@ -61,6 +64,7 @@
 }
 
 /* everything in the panel sits on the leather */
+
 .nb-panel > * {
   position: relative;
   z-index: 1;
@@ -75,6 +79,7 @@
 }
 
 /* ── Bookmark tabs: paper strips standing up from the top edge of the pages ── */
+
 .nb-tabs {
   display: flex;
   align-items: flex-end;
@@ -111,6 +116,7 @@
 }
 
 /* the open tab is the same paper as the page: it grows out of it */
+
 .nb-tab.is-active {
   transform: translateY(0);
   padding-top: 9px;
@@ -123,6 +129,7 @@
    The two pages are the title notebook's paper picture, side by side. The
    spine's shadow is painted on the paper only: the contents (.nb-leaf) sit
    above it, so photos and text are never darkened by the fold. */
+
 .nb-spread {
   position: relative;
   z-index: 2;
@@ -136,6 +143,7 @@
    pinned to the outer edge, so its rounded, ragged spine-side edge is cut
    off and the pages meet in the middle with no leather showing between.
    Each also carries its half of the fold's shadow along the spine edge. */
+
 .nb-spread::before,
 .nb-spread::after {
   content: '';
@@ -169,6 +177,7 @@
 }
 
 /* each page's own margin line sits at ~15% from its left edge: write to the right of it */
+
 .nb-leaf--left {
   padding: 5% 7% 4% 18%;
 }
@@ -178,12 +187,14 @@
 }
 
 /* one sheet of work across both pages (人物相関図, タイムライン, メモ) */
+
 .nb-leaf--span {
   grid-column: 1 / -1;
   padding: 2.5% 3% 2% 9%;
 }
 
 /* thin paper-coloured scrollbars inside the pages */
+
 .nb-leaf * {
   scrollbar-width: thin;
   scrollbar-color: rgba(120, 90, 50, 0.5) transparent;
@@ -204,6 +215,7 @@
 }
 
 /* ── メモタブ: handwriting straight onto the paper ── */
+
 .memo-textarea {
   flex: 1;
   min-height: 0;
@@ -245,6 +257,7 @@
   font-weight: 600;
   line-height: 1.4;
 }
+
 .memo-preview h1 { font-size: 1.3rem; text-decoration: underline 2px rgba(156, 42, 34, 0.6); text-underline-offset: 4px; }
 .memo-preview h2 { font-size: 1.15rem; }
 .memo-preview h3 { font-size: 1.05rem; }
@@ -280,216 +293,4 @@
 .memo-preview a {
   color: #35608c;
   text-decoration: underline;
-}
-
-/* ── Animations ── */
-
-/* Opening, the way the title notebook opens: a closed book in the middle
-   of the screen; as the cover swings open over the spine the book slides
-   left-to-centre, and the left page appears only as the cover lands on it. */
-.nb-book {
-  position: relative;
-  width: 100%;
-  max-width: 1080px;
-  height: min(760px, 92vh);
-  animation: nb-book-in var(--nb-open) cubic-bezier(0.5, 0, 0.3, 1) both;
-}
-
-@keyframes nb-book-in {
-  0% { opacity: 0; transform: translateX(-25%) translateY(14px); }
-  15% { opacity: 1; transform: translateX(-25%) translateY(0); }
-  100% { opacity: 1; transform: none; }
-}
-
-.nb-book > .nb-panel {
-  max-width: none;
-  height: 100%;
-  /* the left half stays hidden under the closed cover, then is uncovered
-     from the spine outwards as the cover comes down on it */
-  animation: nb-uncover-left var(--nb-open) linear both;
-}
-
-@keyframes nb-uncover-left {
-  0%, 99% { clip-path: inset(0 0 0 50%); }
-  100% { clip-path: inset(0 0 0 0); }
-}
-
-/* the title and the tabs come out once the book lies open */
-.nb-book .nb-header,
-.nb-book .nb-tabs {
-  animation: nb-ink 0.3s ease-out var(--nb-open) both;
-}
-
-.nb-cover {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 50%;
-  z-index: 10;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  pointer-events: none;
-  animation: nb-cover-open calc(var(--nb-open) - var(--nb-cover-delay)) cubic-bezier(0.45, 0.05, 0.35, 1) var(--nb-cover-delay) both;
-}
-
-@keyframes nb-cover-open {
-  from { transform: perspective(2400px) rotateY(0deg); }
-  to { transform: perspective(2400px) rotateY(-180deg); visibility: hidden; }
-}
-
-.nb-cover__face {
-  position: absolute;
-  inset: 0;
-  background: url('../../assets/notebook/cover.webp') center / 100% 100% no-repeat;
-  backface-visibility: hidden;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6));
-}
-
-/* the inside of the cover: the same leather as the open book's left half,
-   with the left page on it (placed from the real page's position in JS) */
-.nb-cover__face--back {
-  background: var(--nb-leather);
-  transform: rotateY(180deg);
-  filter: none;
-}
-
-.nb-cover__page {
-  position: absolute;
-  left: 30px; /* the panel's side padding: the spread starts here */
-  right: 0;
-  background: var(--nb-fold-left), var(--nb-paper-left);
-}
-
-/* Changing tabs: a blank page turns over the spine, bending as it goes
-   (the same strips as the title notebook), and the new tab's writing
-   appears only once it has landed. */
-.nbt {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 50%;
-  z-index: 5;
-  pointer-events: none;
-  perspective: 2400px;
-  perspective-origin: left center;
-}
-
-/* turning back: the same page mirrored onto the left half, the spine on its right */
-.nbt--prev {
-  left: 0;
-  transform: scaleX(-1);
-}
-
-.nbt-strip {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(100% / var(--strips) + var(--nbt-overlap)); /* 1 / STRIPS of the page, overlapping a little so no seam shows */
-  height: 100%;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-}
-
-.nbt-strip > .nbt-strip {
-  left: calc(100% - var(--nbt-overlap));
-  width: 100%;
-}
-
-.nbt-strip--root {
-  animation: nbt-turn var(--nb-turn) cubic-bezier(0.45, 0, 0.2, 1) both;
-}
-
-.nbt-strip:not(.nbt-strip--root) {
-  animation: nbt-bend var(--nb-turn) ease-in-out both;
-}
-
-@keyframes nbt-turn {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(-180deg); visibility: hidden; }
-}
-
-@keyframes nbt-bend {
-  0% { transform: rotateY(0deg); }
-  45% { transform: rotateY(5.5deg); }
-  100% { transform: rotateY(0deg); }
-}
-
-/* Each face is a window onto a whole page of paper, drawn exactly like the
-   page in the spread (same crop at the spine) and slid so the strip shows its
-   own slice of it. */
-.nbt-face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  backface-visibility: hidden;
-}
-
-.nbt-face--back {
-  transform: rotateY(180deg);
-}
-
-.nbt-face > i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: calc(var(--strips) * (100% - var(--nbt-overlap))); /* the whole half-spread */
-  box-shadow: inset 0 0 50px rgba(60, 36, 12, 0.18);
-}
-
-/* forward: leaves the right page, lands as the left page */
-.nbt--next .nbt-face--front > i {
-  left: calc(var(--i) * (var(--nbt-overlap) - 100%));
-  background: var(--nb-paper-right);
-}
-
-.nbt--next .nbt-face--back > i {
-  left: calc((var(--strips) - 1 - var(--i)) * (var(--nbt-overlap) - 100%));
-  background: var(--nb-paper-left);
-}
-
-/* back: leaves the left page, lands as the right page. The whole turn is
-   mirrored, so the paper is mirrored once more to read the right way round. */
-.nbt--prev .nbt-face > i {
-  transform: scaleX(-1);
-}
-
-.nbt--prev .nbt-face--front > i {
-  left: calc(var(--i) * (var(--nbt-overlap) - 100%));
-  background: var(--nb-paper-left);
-}
-
-.nbt--prev .nbt-face--back > i {
-  left: calc((var(--strips) - 1 - var(--i)) * (var(--nbt-overlap) - 100%));
-  background: var(--nb-paper-right);
-}
-
-/* The writing on the pages: on opening, once the cover has come down; after a
-   tab change, once the turning page has landed. */
-.nb-spread > .nb-leaf {
-  animation: nb-ink 0.3s ease-out var(--nb-open) both;
-}
-
-.nb-spread.is-turned > .nb-leaf {
-  animation-delay: calc(var(--nb-turn) - 0.05s); /* just before the page has fully settled */
-}
-
-@keyframes nb-ink {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nb-book,
-  .nb-book > .nb-panel,
-  .nb-book .nb-header,
-  .nb-book .nb-tabs,
-  .nb-spread > .nb-leaf {
-    animation: none;
-  }
-  .nb-cover,
-  .nbt {
-    display: none;
-  }
 }

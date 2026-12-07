@@ -11,6 +11,8 @@ import { playCue } from '../../utils/sound'
 import HistoryList from './HistoryList'
 import EvidenceTab from './EvidenceTab'
 import './CaseNotebookModal.css'
+import './NotebookOpening.css'
+import './NotebookPageTurn.css'
 
 type Tab = 'history' | 'evidence' | 'relationships' | 'timeline' | 'memo'
 

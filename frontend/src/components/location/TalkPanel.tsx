@@ -4,7 +4,8 @@ import { useSceneTransition } from '../../contexts/sceneTransitionContext'
 import type { Suspect } from '../../types'
 import { suspectAvatarEmoji } from '../../utils/avatar'
 import { portraitUrl } from '../../utils/portraits'
-import { Panel, SectionTitle } from '../ui/Noir'
+import { Panel, SectionTitle } from '../ui/Noir'
+import './TalkPanel.css'
 
 /** 「容疑者と話す」: the people in this place, as cards; picking one walks up to them. */
 export default function TalkPanel({ suspects, onClose }: { suspects: Suspect[]; onClose: () => void }) {

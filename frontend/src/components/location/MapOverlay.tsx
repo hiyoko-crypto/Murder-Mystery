@@ -3,7 +3,8 @@ import { useLanguage } from '../../contexts/languageCtx'
 import { useScenario } from '../../contexts/scenarioCtx'
 import { useSceneTransition } from '../../contexts/sceneTransitionContext'
 import MapView from '../MapView'
-import { SectionTitle } from '../ui/Noir'
+import { SectionTitle } from '../ui/Noir'
+import './MapOverlay.css'
 
 /** 「移動」: the map over the scene; picking a place walks there. */
 export default function MapOverlay({ currentId, unlocked, newIds, onClose }: {

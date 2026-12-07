@@ -1,6 +1,7 @@
 import ItemIcon from '../ItemIcon'
 import { Panel } from '../ui/Noir'
-import type { Discovery } from './useExamine'
+import type { Discovery } from './useExamine'
+import './ClueShowcase.css'
 
 /** The clue Poirot is looking at: picture on top, details below. Tap to put it away. */
 export default function ClueShowcase({ clue, onClose }: { clue: Discovery; onClose: () => void }) {
