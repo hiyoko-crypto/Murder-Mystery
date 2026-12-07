@@ -122,7 +122,7 @@ export default function CaseNotebookModal({ onClose }: { onClose: () => void }) 
                 if (key === tab) return
                 const from = tabs.findIndex(t => t.key === tab)
                 setTurn(prev => ({ n: (prev?.n ?? 0) + 1, dir: i > from ? 'next' : 'prev' }))
-                playSound('paper')
+                playSound('paper', { variant: 0 })
                 setTab(key)
               }}
             >

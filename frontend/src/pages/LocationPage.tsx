@@ -18,6 +18,7 @@ import MapView from '../components/MapView'
 import PoirotBox from '../components/PoirotBox'
 import ThoughtBubble from '../components/ThoughtBubble'
 import { AppHeader, GoldButton, Panel, SectionTitle } from '../components/ui/Noir'
+import { playSound } from '../utils/sound'
 import ItemIcon from '../components/ItemIcon'
 import './LocationPage.css'
 import Atmosphere from '../components/Atmosphere'
@@ -195,6 +196,7 @@ function LocationView({ id }: { id: string }) {
     const fresh = !isRevealed(d.itemId)
     releaseItem(d.itemId)
     setShown(d)
+    playSound('found')
     say(tt(`${d.name}を発見した。`, `Found it: ${d.name}.`))
     // The backend reports an unlock only on its first call (not after a reload), so the
     // announcement comes from the scenario's own clue -> place link, the moment the clue shows.

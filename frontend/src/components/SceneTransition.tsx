@@ -26,7 +26,7 @@ export default function SceneTransition({ children }: { children: ReactNode }) {
     const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms))
 
     setPhase('out')
-    if (kind === 'walk') playSound('steps', { lastsMs: 750 })
+    if (kind === 'walk') playSound('walk') // ~4 steps, as long as the whole fade
     else if (kind === 'step') playSound('steps', { rate: 1.25, lastsMs: 400 })
     const hold = kind === 'walk' ? 750 : kind === 'step' ? 400 : 150
     later(() => {

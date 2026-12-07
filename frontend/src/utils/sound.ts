@@ -7,16 +7,17 @@
 import { useSyncExternalStore } from 'react'
 import { Howl, Howler } from 'howler'
 
-export type SoundName = 'steps' | 'paper'
+export type SoundName = 'steps' | 'walk' | 'paper' | 'found'
 
 const files = import.meta.glob('../assets/sfx/*.{wav,ogg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
 /** How loud each sound is relative to the player's master volume. */
-const RELATIVE: Record<SoundName, number> = { steps: 1, paper: 0.55 }
+const RELATIVE: Record<SoundName, number> = { steps: 1, walk: 0.9, paper: 0.55, found: 0.3 }
 
 function urlsFor(name: SoundName): string[] {
   return Object.entries(files)
     .filter(([path]) => (path.split('/').pop() ?? '').startsWith(name))
+    .sort(([a], [b]) => a.localeCompare(b))
     .map(([, url]) => url)
 }
 
@@ -83,17 +84,22 @@ function howl(url: string): Howl {
 /** Loads every sample now. A sample that is only fetched when it is first played would not be ready
  *  in time for a short sound like a 0.75 s walk, and the first move would be silent. */
 function preloadSounds(): void {
-  for (const name of ['steps', 'paper'] as SoundName[]) urlsFor(name).forEach(howl)
+  for (const name of ['steps', 'walk', 'paper', 'found'] as SoundName[]) urlsFor(name).forEach(howl)
 }
 
 preloadSounds()
 
-/** Plays one of the samples for `name` (picked at random). `lastsMs` cuts it off with a short fade. */
-export function playSound(name: SoundName, opts: { rate?: number; lastsMs?: number } = {}): void {
+/**
+ * Plays one of the samples for `name`: picked at random, or sample number `variant`
+ * (0 = first), or the given file. `lastsMs` cuts it off with a short fade.
+ */
+export function playSound(name: SoundName, opts: { rate?: number; lastsMs?: number; variant?: number; url?: string } = {}): void {
   if (!settings.on) return
   const urls = urlsFor(name)
   if (urls.length === 0) return
-  const h = howl(urls[Math.floor(Math.random() * urls.length)])
+  const variant = opts.variant
+  const pick = variant !== undefined ? urls[Math.min(variant, urls.length - 1)] : urls[Math.floor(Math.random() * urls.length)]
+  const h = howl(opts.url ?? pick)
   if (h.state() !== 'loaded') return
   const id = h.play()
   const level = RELATIVE[name]
@@ -103,4 +109,12 @@ export function playSound(name: SoundName, opts: { rate?: number; lastsMs?: numb
     setTimeout(() => h.fade(level, 0, 200, id), Math.max(0, opts.lastsMs - 200))
     setTimeout(() => h.stop(id), opts.lastsMs)
   }
+}
+
+/** Every sample file of a sound, for the sound check page (/style-guide?sounds). */
+export function soundFiles(name: SoundName): { file: string; url: string }[] {
+  return Object.entries(files)
+    .filter(([path]) => (path.split('/').pop() ?? '').startsWith(name))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([path, url]) => ({ file: path.split('/').pop() ?? path, url }))
 }

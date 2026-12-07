@@ -14,7 +14,7 @@ export default function NotebookLauncher({ className }: { className?: string }) 
     <>
       <GoldButton className={className} label={tt('捜査ノート', 'Case Notebook')} icon={<NotebookPen size={20} />} onClick={() => {
         // the cover being opened: a slower, heavier paper sound
-        playSound('paper', { rate: 0.8 })
+        playSound('paper', { variant: 0, rate: 0.8 })
         openNotebook()
       }} />
       {isNotebookOpen && <CaseNotebookModal onClose={closeNotebook} />}
