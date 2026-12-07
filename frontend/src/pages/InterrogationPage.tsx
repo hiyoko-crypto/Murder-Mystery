@@ -170,8 +170,8 @@ export default function InterrogationPage() {
           // Let the confession sink in, fade to black, and only then bring up the newspaper
           setTimeout(() => {
             setBlackout(true)
-            setTimeout(() => setIndictResult({ message: win.message, confession: confessionLine.text }), 1600)
-          }, 3200)
+            setTimeout(() => setIndictResult({ message: win.message, confession: confessionLine.text }), 1200)
+          }, 1500)
         })
       } else {
         // A new place only matters if the case goes on: not announced over a confession

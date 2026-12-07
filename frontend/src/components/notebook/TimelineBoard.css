@@ -104,6 +104,19 @@
   filter: sepia(0.25);
 }
 
+/* The victim's lane: a black frame on the photo and a small red tag */
+.tl-lane-head.is-victim img {
+  border-color: #2a1f14;
+  filter: sepia(0.25) grayscale(0.5);
+}
+
+.tl-lane-head__tag {
+  color: #8a2a1e;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
 .tl-add {
   margin-top: 2px;
   padding: 2px 8px;

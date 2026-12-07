@@ -294,7 +294,12 @@ export default function RelationshipBoard() {
       // Once the user has manually dragged this edge's bow, that wins over
       // the automatic multi-edge fan-out — they've already told us exactly
       // where they want it.
-      const autoOffset = total > 1 ? (idx - (total - 1) / 2) * 65 : 0
+      // The bow is measured from the edge's own source→target direction, so an
+      // edge drawn the other way (B→A next to A→B) bends to the opposite side
+      // for the same number. Flip those so every edge of a pair fans out from
+      // one shared frame instead of two of them landing on the same curve.
+      const flip = e.source < e.target ? 1 : -1
+      const autoOffset = total > 1 ? (idx - (total - 1) / 2) * 65 * flip : 0
       const offset = e.manualOffset ?? autoOffset
 
       const arrow = { type: MarkerType.ArrowClosed, color, width: 22, height: 22, markerUnits: 'userSpaceOnUse' as const }

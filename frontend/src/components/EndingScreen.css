@@ -108,9 +108,23 @@
   text-align: left;
 }
 
-.paper__photo {
+/* The victim and the culprit side by side, small, at the top of the first column */
+.paper__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 10px;
   margin: 0 0 12px;
   break-inside: avoid;
+}
+
+.paper__photo {
+  margin: 0;
+  max-width: 190px;
+}
+
+/* the victim's photo framed in black, like an obituary */
+.paper__photo--victim img {
+  border: 3px solid #1d1710;
 }
 
 .paper__photo img {
@@ -127,7 +141,8 @@
 
 .paper__photo figcaption {
   margin-top: 4px;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
   font-style: italic;
   color: #4a3b28;
 }

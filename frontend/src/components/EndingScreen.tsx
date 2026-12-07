@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../contexts/languageCtx'
+import { useScenario } from '../contexts/scenarioCtx'
+import { suspectIconUrl } from '../utils/portraits'
 import { GoldButton } from './ui/Noir'
 import './EndingScreen.css'
 import Atmosphere from './Atmosphere'
@@ -18,7 +20,12 @@ interface Props {
 export default function EndingScreen({ suspectName, portrait, confession, message }: Props) {
   const navigate = useNavigate()
   const { lang, tt, t } = useLanguage()
-
+  const { scenario } = useScenario()
+  const victim = scenario?.victim
+  const victimName = victim
+    ? (lang === 'ja' ? scenario?.displayNamesJa?.[victim.name] : undefined) ?? victim.name
+    : ''
+  const victimPhoto = victim ? suspectIconUrl(victim.id) : undefined
 
   return (
     <div className="noir">
@@ -45,11 +52,21 @@ export default function EndingScreen({ suspectName, portrait, confession, messag
             <div className="paper__rule paper__rule--thin" />
 
             <div className="paper__columns">
-              {portrait && (
-                <figure className="paper__photo">
-                  <img src={portrait} alt={suspectName} />
-                  <figcaption>{lang === 'ja' ? `${suspectName}（自白）` : `${suspectName} (confessed)`}</figcaption>
-                </figure>
+              {(victimPhoto || portrait) && (
+                <div className="paper__photos">
+                  {victimPhoto && (
+                    <figure className="paper__photo paper__photo--victim">
+                      <img src={victimPhoto} alt={victimName} />
+                      <figcaption>{tt(`故 ${victimName}`, `The late ${victimName}`)}</figcaption>
+                    </figure>
+                  )}
+                  {portrait && (
+                    <figure className="paper__photo">
+                      <img src={portrait} alt={suspectName} />
+                      <figcaption>{lang === 'ja' ? `${suspectName}（自白）` : `${suspectName} (confessed)`}</figcaption>
+                    </figure>
+                  )}
+                </div>
               )}
               {confession && (
                 <blockquote className="paper__confession">

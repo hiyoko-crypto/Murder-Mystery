@@ -27,8 +27,9 @@ export default function DialogueBox({ playerLine, suspectMsg, displayedText, isT
   }, [displayedText, playerLine, loading, suspectMsg])
 
   return (
-    <Panel className={`iv__dialogue${isTyping ? ' is-typing' : ''}`}>
-      <div className="iv__dialogue-scroll" ref={scrollRef} onClick={onSkip}>
+    // The whole box is the skip target while the reply types out, not just the text
+    <Panel className={`iv__dialogue${isTyping ? ' is-typing' : ''}`} onClick={isTyping ? onSkip : undefined}>
+      <div className="iv__dialogue-scroll" ref={scrollRef}>
         {playerLine && <p className="iv__player-line">{t('interro.detective')}：「{playerLine}」</p>}
         {!suspectMsg && !loading && <p className="iv__hint">{t('interro.hint')}</p>}
         {loading && !isTyping && (
@@ -47,7 +48,11 @@ export default function DialogueBox({ playerLine, suspectMsg, displayedText, isT
           </p>
         )}
       </div>
-      {isTyping && <span className="iv__skip">{t('interro.skip')}</span>}
+      {isTyping && (
+        <button className="iv__skip" onClick={(e) => { e.stopPropagation(); onSkip() }}>
+          {t('interro.skip')} ▸
+        </button>
+      )}
     </Panel>
   )
 }

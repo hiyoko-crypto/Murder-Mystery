@@ -15,7 +15,7 @@ export const ui: Record<string, Record<Lang, string>> = {
   'interro.log':        { ja: '会話ログ',                en: 'Chat Log' },
   'interro.hint':       { ja: '何か聞いてみよう',        en: 'Ask something…' },
   'interro.typing':     { ja: '……',                      en: '……' },
-  'interro.skip':       { ja: 'タップでスキップ',        en: 'Tap to skip' },
+  'interro.skip':       { ja: 'スキップ',                en: 'Skip' },
   'interro.panel':      { ja: '証拠を提示する',          en: 'Present Evidence' },
   'interro.noevidence': { ja: 'まだ証拠がない',          en: 'No evidence yet' },
   'interro.comment':    { ja: 'コメントを追加（省略可）...', en: 'Add a comment (optional)…' },

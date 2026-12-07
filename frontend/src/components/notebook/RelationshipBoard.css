@@ -188,6 +188,12 @@
 
 /* エッジのラベル＝曲げハンドル。ドラッグで弧を調整、クリックで編集を開く */
 /* a small paper tag tied on the string */
+/* Labels above the photo cards: when two people sit close together the
+ * bow of their lines passes under the cards, and the label went with it. */
+.relationship-canvas .react-flow__edgelabel-renderer {
+  z-index: 5;
+}
+
 .rel-edge-label {
   background: #fbf3dc;
   border: 1px solid rgba(43, 32, 19, 0.2);

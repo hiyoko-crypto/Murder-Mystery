@@ -22,6 +22,8 @@ const FLIP_AT = 1000
 const LIST_AT = 2000
 /** After a case is picked the notebook fades away, leaving the same desk behind the case file. */
 const LEAVE_MS = 300
+/** Closing takes as long as the cover's swing (TitlePage.css) */
+const CLOSE_MS = 1300
 
 /**
  * The first screen: a closed case notebook on the desk. Starting the game opens its cover, and the
@@ -32,7 +34,7 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
   const { lang, setLang, tt } = useLanguage()
   const { resetGame } = useGame()
   const [opening, setOpening] = useState(startOpen)
-  const [flip, setFlip] = useState<'none' | 'going' | 'done'>(startOpen ? 'done' : 'none') // the blank pages
+  const [flip, setFlip] = useState<'none' | 'going' | 'done' | 'closing'>(startOpen ? 'done' : 'none') // the blank pages
   const [showList, setShowList] = useState(startOpen)
   const [leaving, setLeaving] = useState(false)
   const reset = useRef<Promise<void> | null>(null)
@@ -40,11 +42,22 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
   const handleStart = () => {
     if (opening) return
     setOpening(true)
-    playCue('bookPaper')
     reset.current = resetGame() // runs while the cover opens
+    // one paper sound, as the page turns
     setTimeout(() => { setFlip('going'); playCue('bookPaper') }, FLIP_AT)
-    setTimeout(() => playCue('bookPaper'), FLIP_AT + 260)
     setTimeout(() => setShowList(true), LIST_AT)
+  }
+
+  // Back closes the notebook again. Navigating alone isn't enough: "/" and
+  // "/scenario-select" are the same component, so its open state would survive.
+  // The turned pages go back over with the cover, and the pages stay in place
+  // until the cover has shut on them (see .tnb[data-flip='closing'] in the CSS).
+  const handleBack = () => {
+    setShowList(false)
+    setFlip('closing')
+    setOpening(false)
+    setTimeout(() => setFlip('none'), CLOSE_MS)
+    if (startOpen) navigate('/')
   }
 
   const handlePicked = async () => {
@@ -60,7 +73,7 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
         <SoundControl className="title__sound" />
         {showList && !leaving && (
           <div className="title__back">
-            <GoldButton size="sm" label={tt('戻る', 'Back')} icon={<ArrowLeft size={16} />} onClick={() => navigate('/')} />
+            <GoldButton size="sm" label={tt('戻る', 'Back')} icon={<ArrowLeft size={16} />} onClick={handleBack} />
           </div>
         )}
 
@@ -68,6 +81,7 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
           <div className="tnb__book">
             <div className="tnb__backcover" aria-hidden="true" />
             <div className="tnb__stack" aria-hidden="true" />
+            <div className="tnb__stack tnb__stack--left" aria-hidden="true" />
             <div className="tnb__page" />
             {showList && <ScenarioBook onPicked={handlePicked} />}
             {[1, 2, 3].map(k => <NotebookLeaf key={k} k={k} />)}
@@ -105,6 +119,10 @@ export default function TitlePage({ startOpen = false }: { startOpen?: boolean }
                 />
               </div>
               <div className="tnb__face tnb__face--back" aria-hidden="true" />
+              {/* the board's thickness: its edges stand out of the cover's plane while it swings */}
+              <div className="tnb__edge tnb__edge--side" aria-hidden="true" />
+              <div className="tnb__edge tnb__edge--top" aria-hidden="true" />
+              <div className="tnb__edge tnb__edge--bottom" aria-hidden="true" />
             </div>
           </div>
         </div>

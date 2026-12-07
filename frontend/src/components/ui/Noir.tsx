@@ -56,9 +56,14 @@ export function OrnamentDivider({ style }: { style?: CSSProperties }) {
 }
 
 /** Translucent dark panel with a double gold rule and L-shaped corners. */
-export function Panel({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+export function Panel({ children, className = '', style, onClick }: {
+  children: ReactNode
+  className?: string
+  style?: CSSProperties
+  onClick?: () => void
+}) {
   return (
-    <div className={`nr-panel ${className}`} style={style}>
+    <div className={`nr-panel ${className}`} style={style} onClick={onClick}>
       <span className="nr-corner nr-corner--tl" />
       <span className="nr-corner nr-corner--tr" />
       <span className="nr-corner nr-corner--bl" />

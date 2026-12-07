@@ -72,3 +72,22 @@ button {
   background: var(--danger);
   color: var(--paper-white);
 }
+
+/* A game, not a document: dragging across the screen shouldn't paint text blue.
+ * Typing fields keep normal selection. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* nor drag a ghost copy of a photo around */
+img {
+  -webkit-user-drag: none;
+}

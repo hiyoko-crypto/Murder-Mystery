@@ -13,6 +13,7 @@ import './StyleGuidePage.css'
 import Atmosphere from '../components/Atmosphere'
 import type { AtmosphereMood } from '../utils/atmosphereMood'
 import SoundBoard from '../components/SoundBoard'
+import ImageBoard from '../components/ImageBoard'
 
 // Dev-only preview of the noir theme's building blocks (/style-guide).
 const theatre = BG_LIBRARY.find(b => b.keywords.includes('theatre'))?.url ?? BG_LIBRARY[0].url
@@ -82,6 +83,21 @@ export default function StyleGuidePage() {
         confession="……もう、ごまかせないみたいね。……私が、やりました。"
         message={'エレナは、休憩中に換気ダクトを通ってマーカスの楽屋に入り、真鍮の燭台で彼を殴った。内側から鍵がかかった部屋の謎は、ダクトが唯一の侵入経路だったことで解ける。ダクトの中から見つかった、E.R. と刻まれた銀のコンパクトが、動かぬ証拠だった。'}
       />
+    )
+  }
+  // /style-guide?images: every picture, by the scene that uses it
+  if (new URLSearchParams(window.location.search).has('images')) {
+    return (
+      <div className="noir">
+        <div className="nr-scene sg-scene">
+          <AppHeader
+            sectionJa="使っている画像"
+            sectionEn="Images"
+            right={<GoldButton size="sm" label="メニュー" icon={<Menu size={16} />} onClick={() => navigate('/')} />}
+          />
+          <ImageBoard />
+        </div>
+      </div>
     )
   }
   // /style-guide?sounds: every sound effect, to listen to and check

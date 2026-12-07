@@ -1,4 +1,4 @@
-import { ChevronUp, Plus, X } from 'lucide-react'
+import { ChevronUp, ChevronDown, FileSearch, X } from 'lucide-react'
 import { useLanguage } from '../../contexts/languageCtx'
 import type { Item } from '../../types'
 import ItemIcon from '../ItemIcon'
@@ -17,10 +17,15 @@ export default function EvidencePicker({ items, open, onToggle, selected, onSele
   return (
     <>
       <div className="iv__evidence">
-        <button className="iv__side-head" onClick={onToggle} disabled={disabled}>
-          <span className="nr-section-title__ja">{t('interro.panel')}</span>
-          {open ? <ChevronUp size={18} /> : <Plus size={18} />}
+        <button className={`iv__evidence-btn${open ? ' is-open' : ''}`} onClick={onToggle} disabled={disabled} aria-expanded={open}>
+          <FileSearch size={20} />
+          <span className="iv__evidence-btn-label">{t('interro.panel')}</span>
+          {items.length > 0 && <span className="iv__evidence-btn-count">{items.length}</span>}
+          {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
+        {!open && !selected && items.length > 0 && (
+          <p className="iv__evidence-tip">{tt('選んだ証拠は、次の質問と一緒に見せます', 'The clue you pick is shown with your next question')}</p>
+        )}
         {open && (
           items.length === 0 ? (
             <p className="iv__muted">{t('interro.noevidence')}</p>

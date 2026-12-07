@@ -47,7 +47,13 @@ export default function TimelineBoard() {
     return { columns, cells, hasUnassigned }
   }, [timeline, murderAt])
 
+  // The victim's own movements matter too (when were they last seen alive?)
+  const victim = scenario?.victim
+  const victimName = victim
+    ? (lang === 'ja' ? scenario?.displayNamesJa?.[victim.name] : undefined) ?? victim.name
+    : ''
   const lanes = [
+    ...(victim ? [{ id: victim.id, name: victimName, victim: true }] : []),
     ...suspects.map(s => ({ id: s.id, name: s.name })),
     ...(hasUnassigned || suspects.length === 0 ? [{ id: UNASSIGNED, name: tt('人物なし', 'No one') }] : []),
   ]
@@ -71,9 +77,10 @@ export default function TimelineBoard() {
           {lanes.map(lane => {
             const face = suspectIconUrl(lane.id)
             return [
-              <div key={`${lane.id}-head`} className="tl-lane-head">
+              <div key={`${lane.id}-head`} className={`tl-lane-head${'victim' in lane ? ' is-victim' : ''}`}>
                 {face && <img src={face} alt="" />}
                 <span>{lane.name}</span>
+                {'victim' in lane && <small className="tl-lane-head__tag">{tt('被害者', 'Victim')}</small>}
                 <button
                   className="tl-add"
                   onClick={() => addTimelineEntry(lane.id === UNASSIGNED ? undefined : lane.id)}
