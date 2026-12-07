@@ -18,51 +18,54 @@
   align-items: stretch;
 }
 
-/* ── the time axis: a gold rule with the hours along it ── */
+/* ── the time axis: written into the notebook in ink, no band behind it ── */
 .tl-corner,
 .tl-tick {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: rgba(236, 224, 195, 0.92);
-  border-bottom: 2px solid #b08d57;
-}
-
-.tl-corner {
-  left: 0;
-  z-index: 4; /* above both the axis and the names when scrolled either way */
+  border-bottom: 1.5px solid rgba(42, 31, 20, 0.75); /* the ruled ink line */
 }
 
 .tl-tick {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: center;
   gap: 6px;
-  padding: 4px 0 6px;
-  font-size: 1rem;
-  font-weight: 700;
+  padding: 2px 0 4px;
+  font-family: var(--nr-font-hand);
+  font-size: 1.15rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--nr-ink);
+  color: #22303f; /* the same ink as the notes */
 }
 
-/* a small tick mark down from the rule */
+/* a small tick down from the line */
 .tl-tick::after {
   content: '';
   position: absolute;
-  bottom: -8px;
+  bottom: -7px;
   left: 50%;
-  width: 2px;
-  height: 7px;
-  background: #b08d57;
+  width: 1.5px;
+  height: 6px;
+  background: rgba(42, 31, 20, 0.75);
 }
 
 .tl-tick small {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.78rem;
 }
 
+/* the time of the murder, in red ink, circled by hand */
 .tl-tick.is-murder {
   color: #9c2a22;
+}
+
+.tl-tick.is-murder::before {
+  content: '';
+  position: absolute;
+  inset: -1px 14px 1px;
+  border: 1.5px solid rgba(156, 42, 34, 0.55);
+  border-radius: 50% 46% 52% 48%;
+  transform: rotate(-2deg);
+  pointer-events: none;
 }
 
 .tl-tick.is-murder::after {
@@ -72,20 +75,16 @@
 .tl-tick.is-untimed {
   color: var(--nr-ink-soft);
   font-weight: 400;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
 }
 
 /* ── one lane per person ── */
 .tl-lane-head {
-  position: sticky;
-  left: 0;
-  z-index: 3; /* notes scrolled sideways pass underneath the names */
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
   padding: 12px 6px;
-  background: rgba(236, 224, 195, 0.92);
   border-bottom: 1px dashed rgba(90, 70, 48, 0.35);
   font-size: 0.82rem;
   font-weight: 700;

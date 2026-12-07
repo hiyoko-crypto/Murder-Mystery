@@ -62,7 +62,9 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
   const [timeline, setTimeline] = usePersistedState<TimelineEntry[]>(STORAGE_KEYS.timeline, [], 400)
   const [memo, setMemo] = usePersistedState<string>(STORAGE_KEYS.memo, '', 400)
 
-  const [hasSeeded, setHasSeeded] = usePersistedState<boolean>(STORAGE_KEYS.seeded, false)
+  // Which case the default nodes/alibi cards were made for (its scenarioId).
+  // false = not yet; true = made by an older version that didn't record the case.
+  const [seededFor, setSeededFor] = usePersistedState<string | boolean>(STORAGE_KEYS.seeded, false)
 
   // Ephemeral UI state (not persisted) — one notebook, shared across every page.
   const [isNotebookOpen, setIsNotebookOpen] = useState(false)
@@ -70,16 +72,24 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
   const closeNotebook = useCallback(() => setIsNotebookOpen(false), [])
 
   // Seed default relationship-graph nodes (victim + suspects) and one blank
-  // alibi card per suspect, the first time scenario data is available, and
-  // again after resetNotebook() flips hasSeeded back to false (e.g. "Start"
-  // on the title screen triggers a reset before scenario/lang have changed,
-  // so hasSeeded must be a reactive dependency, not a ref, or this effect
-  // would never re-fire).
+  // alibi card per suspect for the current case — the first time its data is
+  // available, after resetNotebook(), and again whenever the case changes.
+  // The last one matters: "Start" on the title screen resets the notebook
+  // while the previous case is still loaded, so the notes get seeded from that
+  // case first and must be redone once the newly picked case arrives.
   useEffect(() => {
-    if (hasSeeded || !scenario) return
+    if (!scenario) return
+    const caseId = scenario.scenarioId
+    if (seededFor === caseId) return
     const susp = getSuspects(lang)
     if (susp.length === 0) return
-    setHasSeeded(true)
+    // Seeded by an older version: keep the notes if they belong to this case
+    if (seededFor === true && relationshipNodes.some(n => susp.some(s => s.id === n.id))) {
+      setSeededFor(caseId)
+      return
+    }
+    setSeededFor(caseId)
+    setRelationshipEdges([])
 
     // Suspects come back already translated from getSuspects(); the victim has to go
     // through the scenario's Japanese display-name table the same way.
@@ -101,7 +111,7 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
       suspectId: s.id,
       text: lang === 'ja' ? `${s.name} のアリバイ` : `${s.name}'s alibi`,
     })))
-  }, [hasSeeded, scenario, lang, getSuspects, setHasSeeded, setRelationshipNodes, setTimeline])
+  }, [seededFor, scenario, lang, getSuspects, relationshipNodes, setSeededFor, setRelationshipNodes, setRelationshipEdges, setTimeline])
 
   const appendHistory = useCallback((entry: Omit<HistoryEntry, 'id'>) => {
     setHistory(prev => [...prev, { ...entry, id: nextId('hist') }])
@@ -165,13 +175,13 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
   }, [setTimeline])
 
   const resetNotebook = useCallback(() => {
-    setHasSeeded(false)
+    setSeededFor(false)
     setHistory([])
     setRelationshipNodes([])
     setRelationshipEdges([])
     setTimeline([])
     setMemo('')
-  }, [setHasSeeded, setHistory, setRelationshipNodes, setRelationshipEdges, setTimeline, setMemo])
+  }, [setSeededFor, setHistory, setRelationshipNodes, setRelationshipEdges, setTimeline, setMemo])
 
   // All the CRUD callbacks are useCallback-stable, so the only things that
   // actually vary here are the raw state slices — memoizing on just those
