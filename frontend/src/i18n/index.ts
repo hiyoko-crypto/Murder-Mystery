@@ -6,7 +6,7 @@ export const ui: Record<string, Record<Lang, string>> = {
   'loc.examine':        { ja: '調べる',                  en: 'Examine' },
   'loc.examine.hint':   { ja: '何かあるかも',            en: 'Something might be here' },
   'loc.found.hint':     { ja: '件 発見済み',             en: 'found' },
-  'loc.talk':           { ja: '話す',                    en: 'Talk' },
+  'loc.talk':           { ja: '容疑者と話す',            en: 'Talk to a suspect' },
   'loc.nobody':         { ja: '誰もいない',              en: 'Nobody here' },
   'loc.people':         { ja: '人いる',                  en: 'person(s) here' },
   'loc.examine.done0':  { ja: 'ここには何もないようだ。', en: 'Nothing to find here.' },

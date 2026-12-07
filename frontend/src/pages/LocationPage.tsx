@@ -13,7 +13,7 @@ import { getExamine, hasSeenOnMap, hasVisited, hasVisitedAny, isRevealed, markSe
 import ConfirmResetDialog from '../components/ConfirmResetDialog'
 import NotebookLauncher from '../components/notebook/NotebookLauncher'
 import BgCredit from '../components/BgCredit'
-import CaseFileCard from '../components/CaseFileCard'
+import CaseFileOnDesk from '../components/CaseFileOnDesk'
 import MapView from '../components/MapView'
 import PoirotBox from '../components/PoirotBox'
 import ThoughtBubble from '../components/ThoughtBubble'
@@ -246,7 +246,7 @@ function LocationView({ id }: { id: string }) {
         <Atmosphere mood={moodForLocation(location.id)} />
         <AppHeader
           right={
-            <GoldButton size="sm" label={tt('メインメニュー', 'Main Menu')} icon={<Menu size={16} />} onClick={() => setShowMenuConfirm(true)} />
+            <GoldButton size="sm" label={tt('メインメニューに戻る', 'Back to Main Menu')} icon={<Menu size={16} />} onClick={() => setShowMenuConfirm(true)} />
           }
         />
 
@@ -367,7 +367,7 @@ function LocationView({ id }: { id: string }) {
             <div className="loc-casefile" onClick={e => e.stopPropagation()}>
               {briefingLoading && <p className="loc__stage-msg">{tt('読み込み中…', 'Loading…')}</p>}
               {!briefingLoading && !briefing && <p className="loc__stage-msg">{tt('事件概要を読み込めませんでした。', 'Could not load the case file.')}</p>}
-              {briefing && <CaseFileCard briefing={briefing} />}
+              {briefing && <CaseFileOnDesk briefing={briefing} />}
               <button className="nr-close nr-close--paper loc-casefile__close" onClick={() => setShowCaseFile(false)} aria-label={tt('閉じる', 'Close')}>
                 <X size={18} />
               </button>

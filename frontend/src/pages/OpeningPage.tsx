@@ -6,8 +6,7 @@ import { useGame } from '../contexts/gameCtx'
 import { useScenario } from '../contexts/scenarioCtx'
 import { useSceneTransition } from '../contexts/sceneTransitionContext'
 import { fetchBriefing, type BriefingResult } from '../api/examine'
-import { suspectIconUrl } from '../utils/portraits'
-import CaseFileCard from '../components/CaseFileCard'
+import CaseFileOnDesk from '../components/CaseFileOnDesk'
 import PoirotIntro from '../components/PoirotIntro'
 import { AppHeader, GoldButton } from '../components/ui/Noir'
 import './OpeningPage.css'
@@ -37,7 +36,7 @@ export default function OpeningPage() {
   const { go } = useSceneTransition()
   const { lang, tt } = useLanguage()
   const { unlockedLocations } = useGame()
-  const { scenario, loading: scenarioLoading, locations, locationBg } = useScenario()
+  const { scenario, loading: scenarioLoading } = useScenario()
 
   // Each fetch is tagged with the (scenario, lang, attempt) it was made for,
   // so "loading" is derived instead of set synchronously inside the effect.
@@ -70,9 +69,6 @@ export default function OpeningPage() {
     return () => clearTimeout(id)
   }, [briefing, firstLocationId])
 
-  const firstLocation = locations(lang).find(l => l.id === firstLocationId)
-  // The victim's portrait (face icon in src/assets/portraits/<victimId>/) when it exists; otherwise the place photo
-  const victimPhoto = scenario?.victim ? suspectIconUrl(scenario.victim.id) : undefined
 
   return (
     <div className="noir">
@@ -101,18 +97,7 @@ export default function OpeningPage() {
           )}
           {briefing && (
             <div className="opening__file">
-              {/* Papers on the desk, peeking out from under the case file */}
-              <div className="desk" aria-hidden="true">
-                <span className="desk__sheet desk__sheet--a" />
-                <span className="desk__sheet desk__sheet--b" />
-                <span className="desk__envelope" />
-                <span className="desk__note" />
-              </div>
-              <CaseFileCard
-                briefing={briefing}
-                photoUrl={victimPhoto ?? (firstLocationId ? locationBg(firstLocationId) : undefined)}
-                photoCaption={victimPhoto ? undefined : firstLocation?.name}
-              />
+              <CaseFileOnDesk briefing={briefing} />
             </div>
           )}
 

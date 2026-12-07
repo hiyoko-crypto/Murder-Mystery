@@ -41,6 +41,11 @@ const EDGE_PRESETS = [
 
 const SWATCHES = ['#a8342f', '#35608c', '#9c6b1f', '#2f7a3d', '#7a2420', '#b0568a', '#4a7a6e', '#3a3020']
 
+/** The small card for adding a person/note, or renaming/removing one. */
+type NodeEditorState =
+  | { mode: 'add'; x: number; y: number }
+  | { mode: 'edit'; id: string }
+
 interface EdgeEditorState {
   mode: 'create' | 'edit'
   edgeId?: string
@@ -244,6 +249,8 @@ export default function RelationshipBoard() {
   )
   const [nodes, setNodes] = useState<Node[]>(() => toFlowNodes(shownNodes, victimId))
   const [editor, setEditor] = useState<EdgeEditorState | null>(null)
+  const [nodeEditor, setNodeEditor] = useState<NodeEditorState | null>(null)
+  const [nodeName, setNodeName] = useState('')
   const [customLabel, setCustomLabel] = useState('')
   const [customColor, setCustomColor] = useState(SWATCHES[0])
 
@@ -362,33 +369,44 @@ export default function RelationshipBoard() {
     setEditor({ mode: 'edit', edgeId: edge.id, bidirectional: !!e?.bidirectional })
   }, [relationshipEdges])
 
+  const openAddNode = useCallback((x: number, y: number) => {
+    setNodeName('')
+    setNodeEditor({ mode: 'add', x, y })
+  }, [])
+
   const handlePaneDoubleClick = useCallback((e: React.MouseEvent) => {
     if (!instanceRef.current) return
-    const label = window.prompt(lang === 'ja' ? '追加する人物・要素の名前' : 'Name for the new note')
-    if (!label || !label.trim()) return
     const pos = instanceRef.current.screenToFlowPosition({ x: e.clientX, y: e.clientY })
-    addRelationshipNode(label.trim(), pos.x, pos.y)
-  }, [addRelationshipNode, lang])
+    openAddNode(pos.x, pos.y)
+  }, [openAddNode])
 
+  // Center-ish of the seeded layout, with jitter so repeated adds don't stack exactly.
   const handleAddNodeButton = useCallback(() => {
-    const label = window.prompt(lang === 'ja' ? '追加する人物・要素の名前' : 'Name for the new note')
-    if (!label || !label.trim()) return
-    // Center-ish of the seeded layout, with jitter so repeated adds don't stack exactly.
-    const x = 260 + Math.random() * 120 - 60
-    const y = 220 + Math.random() * 120 - 60
-    addRelationshipNode(label.trim(), x, y)
-  }, [addRelationshipNode, lang])
+    openAddNode(260 + Math.random() * 120 - 60, 220 + Math.random() * 120 - 60)
+  }, [openAddNode])
 
   const handleNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
-    const currentLabel = String((node.data as { label?: string } | undefined)?.label ?? '')
-    const next = window.prompt(
-      lang === 'ja' ? '名前を編集（空にすると削除）' : 'Edit name (leave empty to delete)',
-      currentLabel,
-    )
-    if (next === null) return
-    if (next.trim() === '') removeRelationshipNode(node.id)
-    else updateRelationshipNodeLabel(node.id, next.trim())
-  }, [lang, removeRelationshipNode, updateRelationshipNodeLabel])
+    setNodeName(String((node.data as { label?: string } | undefined)?.label ?? ''))
+    setNodeEditor({ mode: 'edit', id: node.id })
+  }, [])
+
+  const closeNodeEditor = useCallback(() => {
+    setNodeEditor(null)
+    setNodeName('')
+  }, [])
+
+  const confirmNode = useCallback(() => {
+    const name = nodeName.trim()
+    if (!nodeEditor || !name) return
+    if (nodeEditor.mode === 'add') addRelationshipNode(name, nodeEditor.x, nodeEditor.y)
+    else updateRelationshipNodeLabel(nodeEditor.id, name)
+    closeNodeEditor()
+  }, [nodeEditor, nodeName, addRelationshipNode, updateRelationshipNodeLabel, closeNodeEditor])
+
+  const deleteNode = useCallback(() => {
+    if (nodeEditor?.mode === 'edit') removeRelationshipNode(nodeEditor.id)
+    closeNodeEditor()
+  }, [nodeEditor, removeRelationshipNode, closeNodeEditor])
 
   const confirmEdge = useCallback((label: string, color: string) => {
     if (!editor || !label.trim()) return
@@ -439,6 +457,42 @@ export default function RelationshipBoard() {
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>
+
+      {nodeEditor && (
+        <div className="rel-editor-overlay" onClick={closeNodeEditor}>
+          <div className="rel-editor-card" onClick={(e) => e.stopPropagation()}>
+            <p className="rel-editor-title">
+              {nodeEditor.mode === 'add'
+                ? (lang === 'ja' ? '人物・要素を書き足す' : 'Add a person or note')
+                : (lang === 'ja' ? '名前を書き直す' : 'Rename')}
+            </p>
+            <input
+              className="rel-editor-input"
+              autoFocus
+              value={nodeName}
+              onChange={(e) => setNodeName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) confirmNode()
+                if (e.key === 'Escape') closeNodeEditor()
+              }}
+              placeholder={lang === 'ja' ? '例：謎の訪問者、消えた鍵' : 'e.g. mystery visitor, missing key'}
+            />
+            <div className="rel-editor-actions">
+              {nodeEditor.mode === 'edit' && (
+                <button className="rel-editor-delete" onClick={deleteNode}>
+                  {lang === 'ja' ? 'ボードから外す' : 'Remove'}
+                </button>
+              )}
+              <button className="rel-editor-cancel" onClick={closeNodeEditor}>
+                {lang === 'ja' ? 'キャンセル' : 'Cancel'}
+              </button>
+              <button className="rel-editor-ok" disabled={!nodeName.trim()} onClick={confirmNode}>
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {editor && (
         <div className="rel-editor-overlay" onClick={closeEditor}>
