@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { useLanguage } from '../../contexts/languageCtx'
 import type { Message } from '../../types'
 import { Panel } from '../ui/Noir'
+import './DialogueBox.css'
 
 /** The box under the portrait: what the detective just said, then the suspect's answer as it types out. */
 export default function DialogueBox({ playerLine, suspectMsg, displayedText, isTyping, loading, onSkip, onCancel }: {

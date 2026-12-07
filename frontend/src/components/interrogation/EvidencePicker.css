@@ -1,0 +1,119 @@
+/* 証拠を提示する: the toggle button, the grid of found clues, and the chosen one as a chip. */
+
+.iv__evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+.iv__evidence-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  background: transparent;
+  border: 1px solid var(--nr-gold-faint);
+  color: var(--nr-text);
+}
+
+.iv__evidence-item:hover {
+  border-color: var(--nr-gold-line);
+}
+
+.iv__evidence-item.is-selected {
+  border-color: var(--nr-gold-bright);
+  box-shadow: 0 0 12px var(--nr-gold-glow);
+}
+
+.iv__evidence-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  background: var(--nr-item-bg);
+}
+
+.iv__evidence-name {
+  width: 100%;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.iv__chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--nr-gold);
+  color: var(--nr-gold-bright);
+  font-size: 0.9rem;
+}
+
+.iv__chip button {
+  display: inline-flex;
+  background: transparent;
+  border: none;
+  color: var(--nr-text-dim);
+}
+
+/* 証拠を提示する: a real button, not a heading */
+
+.iv__evidence-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--nr-gold-line);
+  border-radius: 2px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nr-gold) 18%, transparent), color-mix(in srgb, var(--nr-gold) 6%, transparent));
+  color: var(--nr-gold-bright);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.iv__evidence-btn:hover:not(:disabled),
+.iv__evidence-btn.is-open {
+  border-color: var(--nr-gold-bright);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nr-gold) 32%, transparent), color-mix(in srgb, var(--nr-gold) 12%, transparent));
+}
+
+.iv__evidence-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.iv__evidence-btn-label {
+  flex: 1;
+  text-align: left;
+}
+
+.iv__evidence-btn-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 11px;
+  background: var(--nr-gold);
+  color: var(--nr-bg-raised);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.iv__evidence-tip {
+  margin: 6px 2px 0;
+  color: var(--nr-text-dim);
+  font-size: 0.78rem;
+}

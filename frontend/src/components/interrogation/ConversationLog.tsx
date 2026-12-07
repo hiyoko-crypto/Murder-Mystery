@@ -4,6 +4,7 @@ import { useLanguage } from '../../contexts/languageCtx'
 import type { Message } from '../../types'
 import { suspectIconUrl } from '../../utils/portraits'
 import { DetectiveMark } from '../ui/Noir'
+import './ConversationLog.css'
 
 /** 会話ログ: a small strip by default (the input needs the room); 「詳細を確認」 opens it up. */
 export default function ConversationLog({ messages, suspectId, suspectName }: {

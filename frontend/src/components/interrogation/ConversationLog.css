@@ -1,0 +1,93 @@
+/* 会話ログ: the strip in the side panel. */
+
+.iv__side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 0 6px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--nr-gold-line);
+  color: var(--nr-gold-bright);
+}
+
+.iv__side-head .nr-section-title__ja {
+  font-size: 1.05rem;
+}
+
+.iv__side-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--nr-text-dim);
+}
+
+.iv__side-head:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.iv__log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+.iv__log.is-compact {
+  flex: none;
+  height: 150px;
+}
+
+.iv__log-entry {
+  display: flex;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+
+.iv__log-entry p {
+  white-space: pre-wrap;
+}
+
+.iv__log-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nr-bg-raised);
+  border: 1px solid var(--nr-gold-line);
+  color: var(--nr-gold-bright);
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.iv__log-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.iv__log-role {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--nr-gold);
+}
+
+.iv__log-entry.is-player .iv__log-role {
+  color: var(--nr-text-dim);
+}
+
+.iv__log-system {
+  padding: 4px 10px;
+  border-left: 2px solid var(--nr-gold);
+  color: var(--nr-gold-bright);
+  font-size: 0.85rem;
+}

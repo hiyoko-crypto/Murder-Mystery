@@ -1,5 +1,6 @@
 import { PortraitSilhouette } from '../ui/Noir'
 import { EXPRESSIONS, portraitUrl, type Expression } from '../../utils/portraits'
+import './SuspectPortrait.css'
 
 /** The suspect's portrait; a silhouette for a suspect without one. */
 export default function SuspectPortrait({ suspectId, expression }: { suspectId: string; expression: Expression }) {

@@ -2,6 +2,7 @@ import { ChevronUp, ChevronDown, FileSearch, X } from 'lucide-react'
 import { useLanguage } from '../../contexts/languageCtx'
 import type { Item } from '../../types'
 import ItemIcon from '../ItemIcon'
+import './EvidencePicker.css'
 
 /** 証拠を提示する: the found clues to pick from, and the chosen one as a chip above the input. */
 export default function EvidencePicker({ items, open, onToggle, selected, onSelect, onClear, disabled }: {
