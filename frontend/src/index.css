@@ -27,6 +27,12 @@
   padding: 0;
 }
 
+/* Dim gold scrollbars on the dark screens instead of the bright default ones
+   (inherited everywhere; the notebook pages set their own paper colour) */
+html {
+  scrollbar-color: rgba(201, 168, 76, 0.4) transparent;
+}
+
 body {
   background: var(--nr-bg);
   min-height: 100vh;

@@ -162,18 +162,6 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
     setTimeline(prev => prev.filter(e => e.id !== id))
   }, [setTimeline])
 
-  const reorderTimeline = useCallback((fromId: string, toId: string) => {
-    setTimeline(prev => {
-      const fromIdx = prev.findIndex(e => e.id === fromId)
-      const toIdx = prev.findIndex(e => e.id === toId)
-      if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return prev
-      const next = [...prev]
-      const [moved] = next.splice(fromIdx, 1)
-      next.splice(toIdx, 0, moved)
-      return next
-    })
-  }, [setTimeline])
-
   const resetNotebook = useCallback(() => {
     setSeededFor(false)
     setHistory([])
@@ -204,7 +192,6 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
     addTimelineEntry,
     updateTimelineEntry,
     removeTimelineEntry,
-    reorderTimeline,
     memo,
     setMemo,
     resetNotebook,
@@ -216,7 +203,7 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
     appendHistory, moveRelationshipNode, addRelationshipNode, updateRelationshipNodeLabel,
     removeRelationshipNode, addRelationshipEdge, updateRelationshipEdge, updateRelationshipEdgeOffset,
     removeRelationshipEdge, addTimelineEntry, updateTimelineEntry, removeTimelineEntry,
-    reorderTimeline, setMemo, resetNotebook, openNotebook, closeNotebook,
+    setMemo, resetNotebook, openNotebook, closeNotebook,
   ])
 
   return <CaseNotesCtx.Provider value={value}>{children}</CaseNotesCtx.Provider>

@@ -174,21 +174,24 @@ export default function InterrogationPage() {
         suspectId: suspect.id,
         summary: tt(`${suspect.name}に「${truncated}」と質問`, `Asked ${suspect.name}: "${truncated}"`),
       })
-      if (res.unlocked_location) {
+      const unlocked = res.unlocked_location
+      const announceUnlock = async () => {
+        if (!unlocked) return
         await refetchState()
-        const locName = allLocations.find(l => l.id === res.unlocked_location)?.name ?? res.unlocked_location
+        const locName = allLocations.find(l => l.id === unlocked)?.name ?? unlocked
         const text = tt(`🗺️ 新しい場所が解放されました：${locName}`, `🗺️ New area unlocked: ${locName}`)
         setMessages(prev => [...prev, { role: 'system', text }])
-        setUnlockNotice({ id: res.unlocked_location, name: locName })
+        setUnlockNotice({ id: unlocked, name: locName })
         appendHistory({
           type: 'unlock_location',
-          locationId: res.unlocked_location,
+          locationId: unlocked,
           suspectId: suspect.id,
           summary: tt(`${suspect.name}との会話で${locName}が解放された`, `Talking to ${suspect.name} unlocked ${locName}`),
         })
       }
 
       if (!interrogating) {
+        await announceUnlock()
         deliverReply({ role: 'suspect', text: res.text })
         return
       }
@@ -228,6 +231,8 @@ export default function InterrogationPage() {
           }, 3200)
         })
       } else {
+        // A new place only matters if the case goes on: not announced over a confession
+        await announceUnlock()
         deliverReply({ role: 'suspect', text: res.text })
       }
     } catch (err) {

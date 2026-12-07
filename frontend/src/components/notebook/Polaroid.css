@@ -44,7 +44,6 @@
   line-height: 1.3;
 }
 
-.polaroid--sm { width: 120px; }
 .polaroid--md { width: 100%; }
 .polaroid--lg { width: min(100%, 290px); padding: 10px 10px 14px; }
 .polaroid--lg .polaroid__photo { font-size: 5rem; }

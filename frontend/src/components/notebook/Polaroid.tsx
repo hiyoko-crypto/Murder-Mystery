@@ -11,7 +11,7 @@ export default function Polaroid({
   children: ReactNode
   caption?: string
   tilt?: number
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'md' | 'lg'
 }) {
   return (
     <figure className={`polaroid polaroid--${size}`} style={{ transform: `rotate(${tilt}deg)` }}>

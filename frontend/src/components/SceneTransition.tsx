@@ -1,4 +1,4 @@
-import { playSound } from '../utils/sound'
+import { playCue } from '../utils/sound'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SceneTransitionContext, type TransitionKind } from '../contexts/sceneTransitionContext'
@@ -26,8 +26,8 @@ export default function SceneTransition({ children }: { children: ReactNode }) {
     const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms))
 
     setPhase('out')
-    if (kind === 'walk') playSound('walk') // ~4 steps, as long as the whole fade
-    else if (kind === 'step') playSound('steps', { rate: 1.25, lastsMs: 400 })
+    if (kind === 'walk') playCue('walk') // ~4 steps, as long as the whole fade
+    else if (kind === 'step') playCue('approach')
     const hold = kind === 'walk' ? 750 : kind === 'step' ? 400 : 150
     later(() => {
       setPhase('hold')

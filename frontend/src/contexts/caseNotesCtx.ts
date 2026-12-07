@@ -62,7 +62,6 @@ export interface CaseNotesContextValue {
   addTimelineEntry: (suspectId?: string) => void
   updateTimelineEntry: (id: string, patch: Partial<Omit<TimelineEntry, 'id'>>) => void
   removeTimelineEntry: (id: string) => void
-  reorderTimeline: (fromId: string, toId: string) => void
 
   memo: string
   setMemo: (text: string) => void

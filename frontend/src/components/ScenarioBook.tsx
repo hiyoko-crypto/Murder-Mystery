@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Loader2, Users } from 'lucide-react'
 import { fetchScenarioList, selectScenario, type ScenarioListEntry } from '../api/scenario'
 import { bakedBriefing } from '../api/examine'
 import scenarioCards from '../data/scenarioCards.json'
-import { playSound } from '../utils/sound'
+import { playCue } from '../utils/sound'
 import { useScenario } from '../contexts/scenarioCtx'
 import { useGame } from '../contexts/gameCtx'
 import { useLanguage } from '../contexts/languageCtx'
@@ -78,13 +78,17 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
   const handleSelect = async (id: string) => {
     if (chosen) return
     setChosen(id)
-    playSound('paper')
+    playCue('bookPaper')
     const lift = new Promise(resolve => setTimeout(resolve, 650)) // let the picked row stand out first
     try {
       await selectScenario(id)
       // ScenarioContext/GameContext cache data fetched before a scenario was picked:
       // refresh both so the rest of the game reflects the newly selected scenario.
-      await Promise.all([refetchScenario(), refetchState(), lift])
+      // The game state is not waited for: right after a switch the backend translates
+      // it (can take ~20 s in Japanese), and the case file does not need it; it is
+      // ready long before the player reaches the scene.
+      void refetchState()
+      await Promise.all([refetchScenario(), lift])
       onPicked()
     } catch {
       setError(true)
@@ -93,7 +97,7 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
   }
 
   const turn = (to: number) => {
-    playSound('paper')
+    playCue('bookPaper')
     setSpread(to)
   }
 

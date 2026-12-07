@@ -168,15 +168,6 @@ function FannedEdge({ id, sourceX, sourceY, targetX, targetY, label, style, mark
 
 const edgeTypes = { fanned: FannedEdge }
 
-// Default nodes only get one source handle (bottom) and one target handle
-// (top), so you could only ever drag a connection "downward." isConnectableStart
-// / isConnectableEnd both default to true regardless of a handle's declared
-// type, so a single handle per side is already draggable *and* droppable —
-// no need to stack a source+target pair at each position (that was tried
-// first and made connections flaky: whichever handle rendered on top
-// silently ate the other's pointer events). connectionMode="loose" on
-// <ReactFlow> additionally lets source-typed and target-typed handles
-// connect to each other freely.
 // A small, steady tilt per card (from its id), so the photos look pinned by hand
 function tiltFor(id: string): number {
   let h = 0
@@ -191,6 +182,15 @@ function RelNode({ id, data }: NodeProps) {
   const label = String(rawLabel ?? '')
   return (
     <>
+      {/* Default nodes only get one source handle (bottom) and one target handle
+          (top), so you could only ever drag a connection "downward." isConnectableStart
+          / isConnectableEnd both default to true regardless of a handle's declared
+          type, so a single handle per side is already draggable *and* droppable —
+          no need to stack a source+target pair at each position (that was tried
+          first and made connections flaky: whichever handle rendered on top
+          silently ate the other's pointer events). connectionMode="loose" on
+          <ReactFlow> additionally lets source-typed and target-typed handles
+          connect to each other freely. */}
       <Handle type="source" position={Position.Top} id="top" className="rel-handle rel-handle-top" />
       <Handle type="source" position={Position.Right} id="right" className="rel-handle rel-handle-right" />
       <Handle type="source" position={Position.Bottom} id="bottom" className="rel-handle rel-handle-bottom" />
@@ -222,7 +222,7 @@ function toFlowNodes(nodes: RelationshipNode[], victimId: string | undefined): N
 }
 
 export default function RelationshipBoard() {
-  const { lang } = useLanguage()
+  const { lang, tt } = useLanguage()
   const { scenario } = useScenario()
   const victimId = scenario?.victim?.id
   const {
@@ -297,6 +297,7 @@ export default function RelationshipBoard() {
       const autoOffset = total > 1 ? (idx - (total - 1) / 2) * 65 : 0
       const offset = e.manualOffset ?? autoOffset
 
+      const arrow = { type: MarkerType.ArrowClosed, color, width: 22, height: 22, markerUnits: 'userSpaceOnUse' as const }
       return {
         id: e.id,
         source: e.source,
@@ -316,10 +317,8 @@ export default function RelationshipBoard() {
         // technically present but invisible at a glance. Fixed pixel units
         // plus an explicit width/height keep it a clearly visible triangle
         // regardless of the line's own thickness.
-        markerEnd: { type: MarkerType.ArrowClosed, color, width: 22, height: 22, markerUnits: 'userSpaceOnUse' },
-        markerStart: e.bidirectional
-          ? { type: MarkerType.ArrowClosed, color, width: 22, height: 22, markerUnits: 'userSpaceOnUse' }
-          : undefined,
+        markerEnd: arrow,
+        markerStart: e.bidirectional ? arrow : undefined,
         style: { stroke: color, strokeWidth: 2 },
         className: 'rel-edge',
       }
@@ -430,12 +429,10 @@ export default function RelationshipBoard() {
     <div className="relationship-board">
       <div className="rel-toolbar">
         <p className="rel-hint">
-          {lang === 'ja'
-            ? 'ドラッグで移動／ハンドルをドラッグして接続／クリックで編集・削除'
-            : 'Drag to move · drag a handle to connect · click to edit or delete'}
+          {tt('ドラッグで移動／ハンドルをドラッグして接続／クリックで編集・削除', 'Drag to move · drag a handle to connect · click to edit or delete')}
         </p>
         <button className="rel-add-node-btn" onClick={handleAddNodeButton}>
-          {lang === 'ja' ? '＋ 人物・要素を追加' : '+ Add person / note'}
+          {tt('＋ 人物・要素を追加', '+ Add person / note')}
         </button>
       </div>
       <div className="relationship-canvas" onDoubleClick={handlePaneDoubleClick}>
@@ -463,8 +460,8 @@ export default function RelationshipBoard() {
           <div className="rel-editor-card" onClick={(e) => e.stopPropagation()}>
             <p className="rel-editor-title">
               {nodeEditor.mode === 'add'
-                ? (lang === 'ja' ? '人物・要素を書き足す' : 'Add a person or note')
-                : (lang === 'ja' ? '名前を書き直す' : 'Rename')}
+                ? (tt('人物・要素を書き足す', 'Add a person or note'))
+                : (tt('名前を書き直す', 'Rename'))}
             </p>
             <input
               className="rel-editor-input"
@@ -475,16 +472,16 @@ export default function RelationshipBoard() {
                 if (e.key === 'Enter' && !e.nativeEvent.isComposing) confirmNode()
                 if (e.key === 'Escape') closeNodeEditor()
               }}
-              placeholder={lang === 'ja' ? '例：謎の訪問者、消えた鍵' : 'e.g. mystery visitor, missing key'}
+              placeholder={tt('例：謎の訪問者、消えた鍵', 'e.g. mystery visitor, missing key')}
             />
             <div className="rel-editor-actions">
               {nodeEditor.mode === 'edit' && (
                 <button className="rel-editor-delete" onClick={deleteNode}>
-                  {lang === 'ja' ? 'ボードから外す' : 'Remove'}
+                  {tt('ボードから外す', 'Remove')}
                 </button>
               )}
               <button className="rel-editor-cancel" onClick={closeNodeEditor}>
-                {lang === 'ja' ? 'キャンセル' : 'Cancel'}
+                {tt('キャンセル', 'Cancel')}
               </button>
               <button className="rel-editor-ok" disabled={!nodeName.trim()} onClick={confirmNode}>
                 OK
@@ -499,8 +496,8 @@ export default function RelationshipBoard() {
           <div className="rel-editor-card" onClick={(e) => e.stopPropagation()}>
             <p className="rel-editor-title">
               {editor.mode === 'create'
-                ? (lang === 'ja' ? 'この関係を選ぶ' : 'Choose this relationship')
-                : (lang === 'ja' ? '関係を編集' : 'Edit relationship')}
+                ? (tt('この関係を選ぶ', 'Choose this relationship'))
+                : (tt('関係を編集', 'Edit relationship'))}
             </p>
 
             <button
@@ -508,8 +505,8 @@ export default function RelationshipBoard() {
               onClick={() => setEditor(prev => prev && { ...prev, bidirectional: !prev.bidirectional })}
             >
               {editor.bidirectional
-                ? (lang === 'ja' ? '↔ 双方向（クリックで一方向に）' : '↔ Two-way (click for one-way)')
-                : (lang === 'ja' ? '→ 一方向（クリックで双方向に）' : '→ One-way (click for two-way)')}
+                ? (tt('↔ 双方向（クリックで一方向に）', '↔ Two-way (click for one-way)'))
+                : (tt('→ 一方向（クリックで双方向に）', '→ One-way (click for two-way)'))}
             </button>
 
             <div className="rel-preset-grid">
@@ -518,20 +515,20 @@ export default function RelationshipBoard() {
                   key={p.en}
                   className="rel-preset-btn"
                   style={{ borderColor: p.color, color: p.color }}
-                  onClick={() => confirmEdge(lang === 'ja' ? p.ja : p.en, p.color)}
+                  onClick={() => confirmEdge(tt(p.ja, p.en), p.color)}
                 >
-                  {lang === 'ja' ? p.ja : p.en}
+                  {tt(p.ja, p.en)}
                 </button>
               ))}
             </div>
 
-            <p className="rel-editor-divider">{lang === 'ja' ? 'または自由入力' : 'or write your own'}</p>
+            <p className="rel-editor-divider">{tt('または自由入力', 'or write your own')}</p>
 
             <input
               className="rel-editor-input"
               value={customLabel}
               onChange={(e) => setCustomLabel(e.target.value)}
-              placeholder={lang === 'ja' ? '例：怪しい、内緒で会っていた' : 'e.g. suspicious, secretly meeting'}
+              placeholder={tt('例：怪しい、内緒で会っていた', 'e.g. suspicious, secretly meeting')}
             />
 
             <div className="rel-swatch-row">
@@ -549,11 +546,11 @@ export default function RelationshipBoard() {
             <div className="rel-editor-actions">
               {editor.mode === 'edit' && (
                 <button className="rel-editor-delete" onClick={handleDeleteEdge}>
-                  {lang === 'ja' ? '削除' : 'Delete'}
+                  {tt('削除', 'Delete')}
                 </button>
               )}
               <button className="rel-editor-cancel" onClick={closeEditor}>
-                {lang === 'ja' ? 'キャンセル' : 'Cancel'}
+                {tt('キャンセル', 'Cancel')}
               </button>
               <button
                 className="rel-editor-ok"

@@ -19,8 +19,7 @@ const UNTIMED = -1
  * Notes are placed by their time only; they are not dragged around.
  */
 export default function TimelineBoard() {
-  const { lang } = useLanguage()
-  const ja = lang === 'ja'
+  const { lang, tt } = useLanguage()
   const { suspects: getSuspects, scenario } = useScenario()
   const { timeline, addTimelineEntry, updateTimelineEntry, removeTimelineEntry } = useCaseNotes()
   const suspects = getSuspects(lang)
@@ -50,15 +49,13 @@ export default function TimelineBoard() {
 
   const lanes = [
     ...suspects.map(s => ({ id: s.id, name: s.name })),
-    ...(hasUnassigned || suspects.length === 0 ? [{ id: UNASSIGNED, name: ja ? '人物なし' : 'No one' }] : []),
+    ...(hasUnassigned || suspects.length === 0 ? [{ id: UNASSIGNED, name: tt('人物なし', 'No one') }] : []),
   ]
 
   return (
     <div className="tl">
       <p className="rel-hint">
-        {ja
-          ? '時刻を書くと、その時刻の列に並びます'
-          : 'Write a time and the note moves to that column'}
+        {tt('時刻を書くと、その時刻の列に並びます', 'Write a time and the note moves to that column')}
       </p>
       <div className="tl-scroll">
         <div className="tl-grid" style={{ gridTemplateColumns: `136px repeat(${columns.length}, 180px)` }}>
@@ -66,8 +63,8 @@ export default function TimelineBoard() {
           <div className="tl-corner" />
           {columns.map(t => (
             <div key={t} className={`tl-tick${t === murderAt ? ' is-murder' : ''}${t === UNTIMED ? ' is-untimed' : ''}`}>
-              {t === UNTIMED ? (ja ? '時刻未定' : 'No time') : formatClock(t)}
-              {t === murderAt && <small>{ja ? '犯行推定' : 'Murder'}</small>}
+              {t === UNTIMED ? tt('時刻未定', 'No time') : formatClock(t)}
+              {t === murderAt && <small>{tt('犯行推定', 'Murder')}</small>}
             </div>
           ))}
 
@@ -80,9 +77,9 @@ export default function TimelineBoard() {
                 <button
                   className="tl-add"
                   onClick={() => addTimelineEntry(lane.id === UNASSIGNED ? undefined : lane.id)}
-                  title={ja ? 'この人のメモを足す' : 'Add a note for this person'}
+                  title={tt('この人のメモを足す', 'Add a note for this person')}
                 >
-                  {ja ? '＋ 書き足す' : '+ Add'}
+                  {tt('＋ 書き足す', '+ Add')}
                 </button>
               </div>,
               ...columns.map(t => (
@@ -91,7 +88,6 @@ export default function TimelineBoard() {
                     <TimelineNote
                       key={entry.id}
                       entry={entry}
-                      ja={ja}
                       onChange={(patch) => updateTimelineEntry(entry.id, patch)}
                       onRemove={() => removeTimelineEntry(entry.id)}
                     />
@@ -108,13 +104,13 @@ export default function TimelineBoard() {
 
 /** One note: a slip of paper taped into its cell. */
 function TimelineNote({
-  entry, ja, onChange, onRemove,
+  entry, onChange, onRemove,
 }: {
   entry: TimelineEntry
-  ja: boolean
   onChange: (patch: Partial<Omit<TimelineEntry, 'id'>>) => void
   onRemove: () => void
 }) {
+  const { tt } = useLanguage()
   // The time is committed when the field is left (or Enter): committing on
   // every keystroke would move the note to another column mid-typing.
   const [draftTime, setDraftTime] = useState<string | null>(null)
@@ -129,19 +125,19 @@ function TimelineNote({
       <div className="tl-note__row">
         <input
           className="tl-note__time"
-          placeholder={ja ? '時刻（例 20:15）' : 'Time (e.g. 20:15)'}
+          placeholder={tt('時刻（例 20:15）', 'Time (e.g. 20:15)')}
           value={draftTime ?? entry.time}
           onChange={(e) => setDraftTime(e.target.value)}
           onBlur={commitTime}
           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
         />
-        <button className="tl-note__del" onClick={onRemove} title={ja ? '削除' : 'Delete'} aria-label={ja ? '削除' : 'Delete'}>
+        <button className="tl-note__del" onClick={onRemove} title={tt('削除', 'Delete')} aria-label={tt('削除', 'Delete')}>
           <X size={13} />
         </button>
       </div>
       <textarea
         className="tl-note__text"
-        placeholder={ja ? '出来事・アリバイなど' : 'What happened, alibi…'}
+        placeholder={tt('出来事・アリバイなど', 'What happened, alibi…')}
         value={entry.text}
         onChange={(e) => onChange({ text: e.target.value })}
         rows={2}

@@ -1,25 +1,31 @@
 /**
- * Sound effects: recorded CC0 samples (src/assets/sfx, credits in CREDITS.md) played with Howler.
- * In play only footsteps (when moving between places) sound, on purpose; the title notebook and the case
- * list keep their paper sounds. Everything else is silent.
- * To add a sound, drop `<name>.ogg` (or `<name>-1.wav`, ...) into src/assets/sfx and add the name to SoundName. A missing file just means that sound is skipped.
+ * Sound effects: recorded samples (src/assets/sfx, credits in CREDITS.md) played with Howler.
+ * The game plays them only through the cues in CUES (paper, footsteps, the "found" chime); everything
+ * else is silent on purpose. To add a sound, drop `<name>.wav` (or `<name>-1.wav`, ...) into
+ * src/assets/sfx, add the name to SoundName and RELATIVE, and add a cue. A missing file is skipped.
  */
 import { useSyncExternalStore } from 'react'
 import { Howl, Howler } from 'howler'
+import { loadJson, saveJson } from './storage'
 
 export type SoundName = 'steps' | 'walk' | 'paper' | 'found'
 
 const files = import.meta.glob('../assets/sfx/*.{wav,ogg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
 /** How loud each sound is relative to the player's master volume. */
-const RELATIVE: Record<SoundName, number> = { steps: 1, walk: 0.9, paper: 0.55, found: 0.3 }
+const RELATIVE: Record<SoundName, number> = { steps: 1, walk: 0.9, paper: 0.55, found: 0.18 }
 
-function urlsFor(name: SoundName): string[] {
+/** Every sample file of a sound, in file-name order (`paper-1`, `paper-2`, ...). */
+export function soundFiles(name: SoundName): { file: string; url: string }[] {
   return Object.entries(files)
-    .filter(([path]) => (path.split('/').pop() ?? '').startsWith(name))
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, url]) => url)
+    .map(([path, url]) => ({ file: path.split('/').pop() ?? path, url }))
+    .filter(({ file }) => file.startsWith(name))
+    .sort((a, b) => a.file.localeCompare(b.file))
 }
+
+const URLS = Object.fromEntries(
+  (Object.keys(RELATIVE) as SoundName[]).map(name => [name, soundFiles(name).map(f => f.url)]),
+) as Record<SoundName, string[]>
 
 // ── player settings (kept in this browser) ──
 
@@ -32,13 +38,9 @@ const KEY = 'poirot_sound'
 const DEFAULTS: Settings = { on: true, volume: 0.7 }
 
 function load(): Settings {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Settings> | null
-    if (raw && typeof raw.on === 'boolean' && typeof raw.volume === 'number') {
-      return { on: raw.on, volume: Math.min(1, Math.max(0, raw.volume)) }
-    }
-  } catch {
-    // unreadable: use the defaults
+  const raw = loadJson<Partial<Settings> | null>(KEY, null)
+  if (raw && typeof raw.on === 'boolean' && typeof raw.volume === 'number') {
+    return { on: raw.on, volume: Math.min(1, Math.max(0, raw.volume)) }
   }
   return DEFAULTS
 }
@@ -49,11 +51,7 @@ Howler.volume(settings.volume)
 
 export function setSound(patch: Partial<Settings>): void {
   settings = { ...settings, ...patch }
-  try {
-    localStorage.setItem(KEY, JSON.stringify(settings))
-  } catch {
-    // the setting just won't persist
-  }
+  saveJson(KEY, settings)
   Howler.volume(settings.volume)
   if (!settings.on) Howler.stop()
   listeners.forEach(l => l())
@@ -82,24 +80,42 @@ function howl(url: string): Howl {
 }
 
 /** Loads every sample now. A sample that is only fetched when it is first played would not be ready
- *  in time for a short sound like a 0.75 s walk, and the first move would be silent. */
-function preloadSounds(): void {
-  for (const name of ['steps', 'walk', 'paper', 'found'] as SoundName[]) urlsFor(name).forEach(howl)
+ *  in time for a short sound like the footsteps of a move, and the first move would be silent. */
+Object.values(URLS).flat().forEach(howl)
+
+interface PlayOptions {
+  /** Playback speed (1 = as recorded) */
+  rate?: number
+  /** Cut off after this long, with a short fade */
+  lastsMs?: number
+  /** Always this sample (0 = first) instead of a random one */
+  variant?: number
 }
 
-preloadSounds()
+/** Every sound the game plays: which sound, how, and where (shown on /style-guide?sounds). */
+export const CUES = {
+  bookPaper: { sound: 'paper', where: 'タイトルのノート・事件の一覧（3種からランダム）' },
+  notebookOpen: { sound: 'paper', opts: { variant: 0, rate: 0.8 }, where: '捜査ノートを開く（paper-1・少しゆっくり）' },
+  notebookPage: { sound: 'paper', opts: { variant: 0 }, where: '捜査ノートのページめくり（paper-1）' },
+  found: { sound: 'found', where: '「調べる」で手がかりを見つけた' },
+  walk: { sound: 'walk', where: '地図で別の場所へ移動する（暗転の間ずっと）' },
+  approach: { sound: 'steps', opts: { rate: 1.25, lastsMs: 400 }, where: '容疑者に近づく・尋問から戻る' },
+} satisfies Record<string, { sound: SoundName; opts?: PlayOptions; where: string }>
 
-/**
- * Plays one of the samples for `name`: picked at random, or sample number `variant`
- * (0 = first), or the given file. `lastsMs` cuts it off with a short fade.
- */
-export function playSound(name: SoundName, opts: { rate?: number; lastsMs?: number; variant?: number; url?: string } = {}): void {
+export type CueName = keyof typeof CUES
+
+/** Plays a cue as the game does; `variant` picks one sample instead (the sound check page). */
+export function playCue(cue: CueName, variant?: number): void {
+  const { sound, opts } = CUES[cue] as { sound: SoundName; opts?: PlayOptions }
+  playSound(sound, variant === undefined ? opts : { ...opts, variant })
+}
+
+function playSound(name: SoundName, opts: PlayOptions = {}): void {
   if (!settings.on) return
-  const urls = urlsFor(name)
+  const urls = URLS[name]
   if (urls.length === 0) return
-  const variant = opts.variant
-  const pick = variant !== undefined ? urls[Math.min(variant, urls.length - 1)] : urls[Math.floor(Math.random() * urls.length)]
-  const h = howl(opts.url ?? pick)
+  const url = urls[opts.variant ?? Math.floor(Math.random() * urls.length)] ?? urls[0]
+  const h = howl(url)
   if (h.state() !== 'loaded') return
   const id = h.play()
   const level = RELATIVE[name]
@@ -109,12 +125,4 @@ export function playSound(name: SoundName, opts: { rate?: number; lastsMs?: numb
     setTimeout(() => h.fade(level, 0, 200, id), Math.max(0, opts.lastsMs - 200))
     setTimeout(() => h.stop(id), opts.lastsMs)
   }
-}
-
-/** Every sample file of a sound, for the sound check page (/style-guide?sounds). */
-export function soundFiles(name: SoundName): { file: string; url: string }[] {
-  return Object.entries(files)
-    .filter(([path]) => (path.split('/').pop() ?? '').startsWith(name))
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([path, url]) => ({ file: path.split('/').pop() ?? path, url }))
 }

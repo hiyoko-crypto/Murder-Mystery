@@ -7,7 +7,7 @@ import { SectionTitle } from '../ui/Noir'
 import RelationshipBoard from './RelationshipBoard'
 import TimelineBoard from './TimelineBoard'
 import { renderMiniMarkdown } from '../../utils/miniMarkdown'
-import { playSound } from '../../utils/sound'
+import { playCue } from '../../utils/sound'
 import HistoryList from './HistoryList'
 import EvidenceTab from './EvidenceTab'
 import './CaseNotebookModal.css'
@@ -16,8 +16,7 @@ type Tab = 'history' | 'evidence' | 'relationships' | 'timeline' | 'memo'
 
 /** メモ: written in Markdown on the left page, shown rendered on the right. */
 function MemoTab() {
-  const { lang } = useLanguage()
-  const ja = lang === 'ja'
+  const { tt } = useLanguage()
   const { memo, setMemo } = useCaseNotes()
 
   return (
@@ -27,10 +26,10 @@ function MemoTab() {
           className="memo-textarea"
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
-          placeholder={ja ? '犯人は誰か、何が分かったか、自由に書き留めてください...' : "Jot down who you suspect and what you've learned..."}
+          placeholder={tt('犯人は誰か、何が分かったか、自由に書き留めてください...', "Jot down who you suspect and what you've learned...")}
         />
         <p className="memo-hint">
-          {ja ? '# 見出し／**太字**／- 箇条書き が使えます' : 'Markdown: # heading, **bold**, - list'}
+          {tt('# 見出し／**太字**／- 箇条書き が使えます', 'Markdown: # heading, **bold**, - list')}
         </p>
       </div>
       <div className="nb-leaf nb-leaf--right">
@@ -58,18 +57,17 @@ function TurnStrip({ i }: { i: number }) {
  *  faces show exactly the paper of the page it leaves and the one it lands on. */
 function TurningPage({ dir }: { dir: 'next' | 'prev' }) {
   return (
-    <div className={`nbt nbt--${dir}`} aria-hidden>
+    <div className={`nbt nbt--${dir}`} style={{ '--strips': STRIPS } as CSSProperties} aria-hidden>
       <TurnStrip i={0} />
     </div>
   )
 }
 
 export default function CaseNotebookModal({ onClose }: { onClose: () => void }) {
-  const { lang } = useLanguage()
+  const { lang, tt } = useLanguage()
   const [tab, setTab] = useState<Tab>('history')
   // Each tab change turns a page: forward (right to left) to a later tab, back to an earlier one
-  const [turn, setTurn] = useState<{ n: number; dir: 'next' | 'prev' } | null>(null)
-  const ja = lang === 'ja'
+  const [turn, setTurn] = useState<'next' | 'prev' | null>(null)
 
   // The back of the opening cover carries the left page: put that page exactly
   // where the real left page is, so the cover lands as leather + page.
@@ -84,11 +82,11 @@ export default function CaseNotebookModal({ onClose }: { onClose: () => void }) 
   }, [])
 
   const tabs: { key: Tab; label: string }[] = [
-    { key: 'history', label: ja ? '記録' : 'Log' },
-    { key: 'evidence', label: ja ? '証拠' : 'Evidence' },
-    { key: 'relationships', label: ja ? '人物相関図' : 'Relationships' },
-    { key: 'timeline', label: ja ? 'タイムライン' : 'Timeline' },
-    { key: 'memo', label: ja ? 'メモ' : 'Memo' },
+    { key: 'history', label: tt('記録', 'Log') },
+    { key: 'evidence', label: tt('証拠', 'Evidence') },
+    { key: 'relationships', label: tt('人物相関図', 'Relationships') },
+    { key: 'timeline', label: tt('タイムライン', 'Timeline') },
+    { key: 'memo', label: tt('メモ', 'Memo') },
   ]
 
   // Rendered via a portal straight into document.body: this modal gets
@@ -103,11 +101,11 @@ export default function CaseNotebookModal({ onClose }: { onClose: () => void }) 
         <div className="nb-header">
           <SectionTitle
             icon={<NotebookPen size={22} />}
-            ja={ja ? '捜査ノート' : 'Case Notebook'}
-            en={ja ? 'Case Notebook' : undefined}
+            ja={tt('捜査ノート', 'Case Notebook')}
+            en={lang === 'ja' ? 'Case Notebook' : undefined}
             divider={false}
           />
-          <button className="nr-close" onClick={onClose} aria-label={ja ? '閉じる' : 'Close'}>
+          <button className="nr-close" onClick={onClose} aria-label={tt('閉じる', 'Close')}>
             <X size={18} />
           </button>
         </div>
@@ -121,8 +119,8 @@ export default function CaseNotebookModal({ onClose }: { onClose: () => void }) 
               onClick={() => {
                 if (key === tab) return
                 const from = tabs.findIndex(t => t.key === tab)
-                setTurn(prev => ({ n: (prev?.n ?? 0) + 1, dir: i > from ? 'next' : 'prev' }))
-                playSound('paper', { variant: 0 })
+                setTurn(i > from ? 'next' : 'prev')
+                playCue('notebookPage')
                 setTab(key)
               }}
             >
@@ -132,7 +130,7 @@ export default function CaseNotebookModal({ onClose }: { onClose: () => void }) 
         </div>
         {/* Remounted per tab so each tab's writing fades in under the turning page */}
         <div className={`nb-spread${turn ? ' is-turned' : ''}`} key={tab} ref={spreadRef}>
-          {turn && <TurningPage key={turn.n} dir={turn.dir} />}
+          {turn && <TurningPage dir={turn} />}
           {tab === 'history' && <HistoryList />}
           {tab === 'evidence' && <EvidenceTab />}
           {tab === 'relationships' && <div className="nb-leaf nb-leaf--span"><RelationshipBoard /></div>}
