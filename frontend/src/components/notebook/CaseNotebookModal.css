@@ -1,193 +1,296 @@
-/* レイアウトは index.css の .confirm-overlay / .confirm-dialog を流用し、
-   このモーダル特有の差分（サイズ・z-index・padding上書き）のみ定義する */
-.notebook-overlay {
+/* Shared by the open book, the opening cover and the turning page: the same
+   leather and paper, and the timings each step waits for. */
+
+.nb-overlay {
+  --nb-leather: url('../../assets/notebook/inside.webp') left center / calc(100% + 10px) 100% no-repeat;
+  --nb-paper-left: url('../../assets/notebook/page.webp') left top / calc(100% + 22px) 100% no-repeat;
+  --nb-paper-right: url('../../assets/notebook/page.webp') right top / calc(100% + 22px) 100% no-repeat;
+  --nb-fold-left: linear-gradient(90deg, transparent calc(100% - 30px), rgba(60, 36, 12, 0.28) calc(100% - 4px), rgba(30, 16, 4, 0.45));
+  --nb-fold-right: linear-gradient(270deg, transparent calc(100% - 30px), rgba(60, 36, 12, 0.28) calc(100% - 4px), rgba(30, 16, 4, 0.45));
+  --nb-open: 0.95s;         /* the cover opening, start to finish */
+  --nb-cover-delay: 0.15s;  /* the book slides in a little before the cover moves */
+  --nb-turn: 0.85s;         /* one page turn */
+  --nbt-overlap: 1.5px;     /* turning-page strips overlap this much so no seam shows */
+}
+
+/* Notebook shell: the book lies open in its leather covers, two ruled pages
+   (the title notebook's pictures) and paper bookmark tabs along the top edge.
+   Tab contents either fill the two pages (.nb-leaf--left/right: 記録, 証拠)
+   or one sheet across both (.nb-leaf--span: the others). */
+
+/* .nr-scrim provides the backdrop; the notebook only needs to sit above dialogs */
+
+.nb-overlay {
   z-index: 2000;
 }
 
-.notebook-panel {
-  background: var(--paper-panel);
+.nb-panel {
+  position: relative;
   width: 100%;
-  max-width: 760px;
-  height: min(680px, 90vh);
-  padding: 0;
-  gap: 0;
-  overflow: hidden;
+  max-width: 1080px;
+  height: min(760px, 92vh);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 30px 30px;
 }
 
-.notebook-header {
+/* The leather: the same inside-cover picture as the title notebook, left as is
+   and mirrored on the right, so the book lies open in its covers */
+
+.nb-panel::before,
+.nb-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  /* a little wider than the half and pinned to the outer edge, so the picture's
+     rounded spine-side edge is trimmed off: both halves meet exactly in the
+     middle, in line with the gap between the pages */
+  background: var(--nb-leather);
+  pointer-events: none;
+  /* the book's shadow on the desk. On these still layers, not on the panel:
+     a filter on a box that holds the turning page is redrawn every frame */
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.7));
+}
+
+.nb-panel::before {
+  left: 0;
+}
+
+.nb-panel::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* everything in the panel sits on the leather */
+
+.nb-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.nb-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.3rem;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
+  gap: 12px;
+  padding-bottom: 6px;
 }
 
-.notebook-title {
-  font-size: 1rem;
-  letter-spacing: 0.2em;
-  color: var(--gold-dark);
-}
+/* ── Bookmark tabs: paper strips standing up from the top edge of the pages ── */
 
-.notebook-tabs {
+.nb-tabs {
   display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding-left: 28px;
+  margin-bottom: -1px;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--border);
-  overflow-x: auto;
+  position: relative;
+  z-index: 1;
 }
 
-.notebook-tab-btn {
-  background: none;
-  border: none;
-  border-bottom: 3px solid transparent;
-  color: var(--ink-soft);
-  padding: 0.9rem 1.2rem;
-  font-size: 0.95rem;
-  font-weight: bold;
+.nb-tab {
+  min-width: 104px;
+  padding: 7px 18px 6px;
+  background: linear-gradient(180deg, #cdb88f, #bfa97c);
+  border: 1px solid rgba(40, 24, 8, 0.55);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  color: #4a3920;
+  font-family: var(--nr-font-ja);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   white-space: nowrap;
-  transition: all 0.15s;
-  font-family: inherit;
-}
-
-.notebook-tab-btn:hover {
-  color: var(--ink);
-}
-
-.notebook-tab-btn.active {
-  color: var(--gold-dark);
-  border-bottom-color: var(--gold);
-}
-
-.notebook-body {
-  flex: 1;
-  min-height: 0;
-  padding: 1rem 1.2rem;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-/* 記録タブ: HistoryList自体のスタイルは HistoryList.css で定義。
-   ここではモーダル本文いっぱいに広げてスクロールさせるための上書きのみ。 */
-.notebook-body .history-list {
-  flex: 1;
-  overflow-y: auto;
-}
-
-/* ── メモタブ ── */
-.memo-tab {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.memo-mode-toggle {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.memo-mode-btn {
-  background: var(--paper-white);
-  border: 1px solid var(--border-strong);
-  color: var(--ink-soft);
-  padding: 5px 14px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: bold;
-  font-family: inherit;
   cursor: pointer;
-  transition: all 0.15s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(4px);
+  transition: transform 0.15s, background 0.15s;
 }
 
-.memo-mode-btn.active {
-  border-color: var(--gold);
-  color: var(--gold-dark);
-  background: var(--gold-soft);
+.nb-tab:hover {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #dcc9a2, #cdb88f);
 }
 
-.memo-mode-hint {
-  font-size: 0.7rem;
-  color: var(--ink-faint);
+/* the open tab is the same paper as the page: it grows out of it */
+
+.nb-tab.is-active {
+  transform: translateY(0);
+  padding-top: 9px;
+  background: #ece0c3;
+  color: #2a1f14;
+  border-top: 2px solid #b08d57;
 }
+
+/* ── The open book ──
+   The two pages are the title notebook's paper picture, side by side. The
+   spine's shadow is painted on the paper only: the contents (.nb-leaf) sit
+   above it, so photos and text are never darkened by the fold. */
+
+.nb-spread {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* The two pages. Each picture is drawn a little wider than its half and
+   pinned to the outer edge, so its rounded, ragged spine-side edge is cut
+   off and the pages meet in the middle with no leather showing between.
+   Each also carries its half of the fold's shadow along the spine edge. */
+
+.nb-spread::before,
+.nb-spread::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); /* the pages' shadow on the leather */
+}
+
+.nb-spread::before {
+  left: 0;
+  background: var(--nb-fold-left), var(--nb-paper-left);
+}
+
+.nb-spread::after {
+  right: 0;
+  background: var(--nb-fold-right), var(--nb-paper-right);
+}
+
+.nb-leaf {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--nr-ink);
+}
+
+/* each page's own margin line sits at ~15% from its left edge: write to the right of it */
+
+.nb-leaf--left {
+  padding: 5% 7% 4% 18%;
+}
+
+.nb-leaf--right {
+  padding: 5% 6% 4% 18%;
+}
+
+/* one sheet of work across both pages (人物相関図, タイムライン, メモ) */
+
+.nb-leaf--span {
+  grid-column: 1 / -1;
+  padding: 2.5% 3% 2% 9%;
+}
+
+/* thin paper-coloured scrollbars inside the pages */
+
+.nb-leaf * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 90, 50, 0.5) transparent;
+}
+
+.nb-leaf__title {
+  flex-shrink: 0;
+  margin: 0 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid rgba(176, 141, 87, 0.7);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.nb-empty {
+  color: var(--nr-ink-soft);
+}
+
+/* ── メモタブ: handwriting straight onto the paper ── */
 
 .memo-textarea {
   flex: 1;
+  min-height: 0;
   width: 100%;
   resize: none;
-  background: var(--paper-white);
-  border: 1px solid var(--border-strong);
-  color: var(--ink);
-  border-radius: 6px;
-  padding: 1rem;
-  font-size: 1rem;
-  font-family: inherit;
-  line-height: 1.8;
+  padding: 2px 0;
+  background: transparent;
+  border: 0;
+  color: #22303f; /* dark blue-black ink */
+  font-family: var(--nr-font-hand);
+  font-size: 1.08rem;
+  line-height: 1.9;
   outline: none;
 }
 
-.memo-textarea:focus {
-  border-color: var(--gold);
+.memo-textarea::placeholder {
+  color: rgba(90, 70, 48, 0.55);
+}
+
+.memo-hint {
+  flex-shrink: 0;
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  color: var(--nr-ink-soft);
 }
 
 .memo-preview {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  background: var(--paper-white);
-  border: 1px solid var(--border-strong);
-  color: var(--ink);
-  border-radius: 6px;
-  padding: 1rem 1.2rem;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.memo-preview-empty {
-  color: var(--ink-faint);
-  font-style: italic;
+  color: #22303f;
+  font-family: var(--nr-font-hand);
+  font-size: 1.02rem;
+  line-height: 1.85;
 }
 
 .memo-preview h1, .memo-preview h2, .memo-preview h3 {
-  color: var(--ink);
-  margin: 0.6rem 0 0.3rem;
+  margin: 0.5rem 0 0.2rem;
+  font-weight: 600;
   line-height: 1.4;
 }
-.memo-preview h1 { font-size: 1.3rem; }
-.memo-preview h2 { font-size: 1.15rem; }
-.memo-preview h3 { font-size: 1.02rem; }
 
-/* .confirm-dialog p (index.css) は text-align: center — プレビューでは
-   Markdownの見た目として左寄せに上書きする */
+.memo-preview h1 { font-size: 1.3rem; text-decoration: underline 2px rgba(156, 42, 34, 0.6); text-underline-offset: 4px; }
+.memo-preview h2 { font-size: 1.15rem; }
+.memo-preview h3 { font-size: 1.05rem; }
+
 .memo-preview p {
-  margin: 0 0 0.7rem;
+  margin: 0 0 0.5rem;
   text-align: left;
 }
 
+.memo-preview strong {
+  background: linear-gradient(180deg, transparent 55%, rgba(244, 214, 90, 0.55) 55%);
+}
+
 .memo-preview ul, .memo-preview ol {
-  margin: 0 0 0.7rem;
+  margin: 0 0 0.5rem;
   padding-left: 1.4rem;
 }
 
 .memo-preview blockquote {
-  border-left: 3px solid var(--gold);
+  border-left: 3px solid #b08d57;
   padding-left: 0.8rem;
-  color: var(--ink-soft);
-  margin: 0 0 0.7rem;
-  font-style: italic;
+  margin: 0 0 0.5rem;
+  color: var(--nr-ink-soft);
 }
 
 .memo-preview code {
-  background: var(--paper-panel);
-  border-radius: 3px;
-  padding: 1px 5px;
-  font-size: 0.88em;
+  background: rgba(176, 141, 87, 0.18);
+  border-radius: 2px;
+  padding: 0 4px;
+  font-size: 0.9em;
 }
 
 .memo-preview a {
-  color: var(--gold-dark);
+  color: #35608c;
   text-decoration: underline;
 }

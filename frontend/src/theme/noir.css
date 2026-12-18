@@ -1,0 +1,365 @@
+/*
+ * Noir theme: dark umber background, thin gold frames, gothic type, aged paper.
+ * Tokens live on :root so portaled content (e.g. the notebook modal) gets them too.
+ */
+
+:root {
+  /* Background */
+  --nr-bg: #0e0b08;
+  --nr-bg-raised: #1a140e;
+  --nr-panel: rgba(14, 11, 8, 0.78);
+  --nr-panel-solid: #15100b;
+
+  /* Gold */
+  --nr-gold: #b08d57;
+  --nr-gold-bright: #e6c67e;
+  --nr-gold-line: rgba(176, 141, 87, 0.55);
+  --nr-gold-faint: rgba(176, 141, 87, 0.22);
+  --nr-gold-glow: rgba(230, 198, 126, 0.35);
+
+  /* Text on dark */
+  --nr-text: #efe6d2;
+  --nr-text-dim: #b8ab92;
+  --nr-text-faint: #857964;
+
+  /* Paper */
+  --nr-paper: #d8c29a;
+  --nr-ink: #2a1f14;
+  --nr-ink-soft: #5a4630;
+
+  /* Accents */
+  --nr-stamp: #3d6b4a;
+
+  /* Shared surfaces */
+  /* Double gold rule inside a dark frame (panels, cards, dialogs) */
+  --nr-frame: inset 0 0 0 3px rgba(14, 11, 8, 0.9), inset 0 0 0 4px var(--nr-gold-faint);
+  /* Dark backdrop behind an item emoji / photo */
+  /* Dark studio backdrop behind a transparent portrait cut-out */
+  --nr-portrait-bg: radial-gradient(circle at 50% 38%, #6a5238 0%, #1c140d 85%);
+  --nr-item-bg: radial-gradient(circle at 50% 40%, #4a3524 0%, #130e09 80%);
+
+  /* Type */
+  /* One gothic family for everything except the newspaper. */
+  --nr-font-ja: 'Zen Kaku Gothic New', 'Yu Gothic', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --nr-font-display: 'Zen Kaku Gothic New', 'Yu Gothic', sans-serif;
+  --nr-font-en: 'Zen Kaku Gothic New', 'Yu Gothic', sans-serif;
+  /* How English sub-labels ("CASE FILE", "INVESTIGATE") are set */
+  --nr-en-style: normal;
+  --nr-en-case: uppercase;
+  --nr-en-tracking: 0.18em;
+  --nr-en-scale: 0.78;
+  --nr-logo-tracking: 0.28em;
+  --nr-font-hand: 'Klee One', 'Zen Kaku Gothic New', serif;
+  --nr-font-masthead: 'UnifrakturMaguntia', serif;
+  --nr-font-headline: 'Playfair Display', serif;
+
+  --nr-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .22 0 0 0 0 .09 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  color: var(--nr-text);
+  font-family: var(--nr-font-ja);
+  line-height: 1.7;
+}
+
+.noir {
+  background: var(--nr-bg);
+  min-height: 100vh;
+}
+
+/* ── Scene: full-bleed background image with vignette ─────────────────── */
+
+.nr-scene {
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--nr-bg);
+  background-size: cover;
+  background-position: center;
+  isolation: isolate;
+}
+
+.nr-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at center, transparent 35%, rgba(8, 6, 4, 0.85) 100%),
+    linear-gradient(180deg, rgba(8, 6, 4, 0.55) 0%, transparent 18%, transparent 70%, rgba(8, 6, 4, 0.8) 100%);
+  pointer-events: none;
+}
+
+/* The detective's desk, used for the title, scenario and case-file screens */
+.nr-scene.nr-desk {
+  background-image: url('../assets/desk.webp');
+}
+
+.nr-scene.nr-desk::before {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(8, 6, 4, 0.55) 100%);
+}
+
+/* ── Gold text and ornaments ───────────────────────────────────────────── */
+
+.nr-gold-text {
+  background: linear-gradient(180deg, #f6e3a8 0%, #d9b46a 48%, #9c7436 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nr-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--nr-gold);
+}
+
+.nr-divider__line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--nr-gold-line) 12%, var(--nr-gold-line) 88%, transparent);
+}
+
+.nr-divider__diamond {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--nr-gold);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+/* ── Panel: translucent dark box, double gold rule, L-shaped corners ───── */
+
+.nr-panel {
+  position: relative;
+  background: var(--nr-panel);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--nr-gold-line);
+  box-shadow: var(--nr-frame), 0 12px 32px rgba(0, 0, 0, 0.55);
+  padding: 20px 22px;
+}
+
+.nr-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--nr-gold-bright);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+.nr-corner--tl { top: -2px; left: -2px; border-top-width: 2px; border-left-width: 2px; }
+.nr-corner--tr { top: -2px; right: -2px; border-top-width: 2px; border-right-width: 2px; }
+.nr-corner--bl { bottom: -2px; left: -2px; border-bottom-width: 2px; border-left-width: 2px; }
+.nr-corner--br { bottom: -2px; right: -2px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* ── Section title: icon + Japanese + English sub-label, gold rule below ─── */
+
+.nr-section-title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nr-section-title__row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.nr-section-title__icon {
+  align-self: center;
+  color: var(--nr-gold);
+  display: inline-flex;
+}
+
+.nr-section-title__ja {
+  font-family: var(--nr-font-ja);
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  color: var(--nr-text);
+}
+
+.nr-section-title__en {
+  font-family: var(--nr-font-en);
+  font-style: var(--nr-en-style);
+  text-transform: var(--nr-en-case);
+  letter-spacing: var(--nr-en-tracking);
+  font-weight: 500;
+  font-size: calc(1rem * var(--nr-en-scale));
+  color: var(--nr-text-dim);
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────────── */
+
+.nr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 26px;
+  background: linear-gradient(180deg, #251c13 0%, #120d09 100%);
+  border: 1px solid var(--nr-gold);
+  box-shadow:
+    inset 0 0 0 3px #120d09,
+    inset 0 0 0 4px var(--nr-gold-faint);
+  color: var(--nr-gold-bright);
+  font-family: var(--nr-font-ja);
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  transition: box-shadow 0.2s, border-color 0.2s, color 0.2s, transform 0.1s;
+}
+
+.nr-btn:hover:not(:disabled) {
+  border-color: var(--nr-gold-bright);
+  color: #fff3d0;
+  box-shadow:
+    inset 0 0 0 3px #120d09,
+    inset 0 0 0 4px var(--nr-gold-line),
+    0 0 18px var(--nr-gold-glow);
+}
+
+.nr-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.nr-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nr-btn--lg {
+  padding: 16px 40px;
+  font-size: 1.3rem;
+}
+
+.nr-btn--sm {
+  padding: 7px 14px;
+  font-size: 0.9rem;
+  gap: 8px;
+}
+
+.nr-btn--primary {
+  box-shadow:
+    inset 0 0 0 3px #120d09,
+    inset 0 0 0 4px var(--nr-gold-line),
+    0 0 14px var(--nr-gold-glow);
+}
+
+.nr-btn--danger {
+  border-color: #c0605a;
+  color: #f1c4b8;
+}
+
+/* Case file: cream paper, dark ink */
+.nr-btn--paper {
+  background: linear-gradient(180deg, #e8d6ae 0%, #cdb88c 100%);
+  border-color: #8a6a3a;
+  box-shadow: inset 0 0 0 3px #cdb88c, inset 0 0 0 4px rgba(90, 70, 48, 0.35);
+  color: var(--nr-ink);
+  font-weight: 700;
+}
+.nr-btn--paper .nr-btn__icon {
+  color: var(--nr-ink-soft);
+}
+.nr-btn--paper:hover:not(:disabled) {
+  border-color: #5a4630;
+  color: #000;
+  box-shadow: inset 0 0 0 3px #d9c69c, inset 0 0 0 4px rgba(90, 70, 48, 0.5), 0 0 16px rgba(230, 198, 126, 0.4);
+}
+
+/* Notebook: deep teal, mint accents */
+.nr-btn--teal {
+  background: linear-gradient(180deg, #17403e 0%, #0b1f1f 100%);
+  border-color: #4aa39a;
+  box-shadow: inset 0 0 0 3px #0b1f1f, inset 0 0 0 4px rgba(74, 163, 154, 0.3);
+  color: #a6e6dc;
+}
+.nr-btn--teal .nr-btn__icon {
+  color: #6fd0c4;
+}
+.nr-btn--teal:hover:not(:disabled) {
+  border-color: #8fe3d6;
+  color: #e4fffb;
+  box-shadow: inset 0 0 0 3px #0b1f1f, inset 0 0 0 4px rgba(143, 227, 214, 0.5), 0 0 18px rgba(111, 208, 196, 0.4);
+}
+
+.nr-spin {
+  animation: nr-spin 1s linear infinite;
+}
+@keyframes nr-spin {
+  to { transform: rotate(360deg); }
+}
+
+.nr-btn__icon {
+  display: inline-flex;
+  color: var(--nr-gold);
+}
+
+.nr-btn__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
+}
+
+.nr-btn__sub {
+  font-family: var(--nr-font-en);
+  font-style: var(--nr-en-style);
+  text-transform: var(--nr-en-case);
+  font-size: calc(0.72em * var(--nr-en-scale));
+  letter-spacing: var(--nr-en-tracking);
+  color: var(--nr-text-dim);
+}
+
+.nr-btn__sub--ja {
+  font-family: var(--nr-font-ja);
+  font-style: normal;
+  font-size: 0.68em;
+  letter-spacing: 0.06em;
+}
+
+.nr-btn__chevron {
+  display: inline-flex;
+  margin-left: 4px;
+  opacity: 0.8;
+}
+
+/* ── App header: logo + section name, gold rule ─────────────────────────── */
+
+.nr-header {
+  position: relative;
+  z-index: 45; /* stays clickable above the full-screen narration (z 40) */
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--nr-gold-line);
+  background: linear-gradient(180deg, rgba(8, 6, 4, 0.85), rgba(8, 6, 4, 0.35));
+}
+
+.nr-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--nr-gold);
+  text-decoration: none;
+}
+
+.nr-logo__word {
+  font-family: var(--nr-font-display);
+  font-weight: 500;
+  font-size: 1.35rem;
+  letter-spacing: var(--nr-logo-tracking);
+}
+
+.nr-header__section {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.nr-header__right {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}

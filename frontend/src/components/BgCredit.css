@@ -12,7 +12,3 @@
   border-radius: 0 0 0 3px;
 }
 
-/* 場所ページ: メニューパネル（Examine/Talk/Move）の少し上、画像が見える最後の帯に置く */
-.bg-credit.loc-position {
-  bottom: 13rem;
-}

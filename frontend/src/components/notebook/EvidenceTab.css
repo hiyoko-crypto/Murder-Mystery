@@ -1,0 +1,71 @@
+.ev-grid {
+  list-style: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 12px 8px 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px 14px;
+  align-content: start;
+}
+
+.ev-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.ev-card .polaroid__caption {
+  font-size: 0.78rem;
+}
+
+.ev-card:hover {
+  transform: translateY(-2px);
+}
+
+/* the chosen photo is outlined with a gold edge */
+.ev-card.is-active .polaroid {
+  box-shadow: 0 4px 12px rgba(40, 24, 8, 0.5), 0 0 0 2px #b08d57;
+}
+
+.ev-detail {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.ev-detail__photo {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 12px;
+}
+
+.ev-detail__name {
+  margin: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(90, 70, 48, 0.35);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ev-detail__where {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--nr-ink-soft);
+}
+
+.ev-detail__text {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.9;
+}

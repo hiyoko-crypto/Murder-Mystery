@@ -1,0 +1,182 @@
+/* ── Paper: aged sheet with speckle and burnt edges ─────────────────────── */
+
+.nr-paper {
+  position: relative;
+  background-color: var(--nr-paper);
+  background-image:
+    radial-gradient(ellipse at 45% 40%, rgba(255, 248, 226, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(92, 60, 24, 0.5) 100%),
+    var(--nr-noise);
+  color: var(--nr-ink);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+  padding: 28px 32px;
+}
+
+/* ── Polaroid photo ─────────────────────────────────────────────────────── */
+
+/* ── Photos pinned in the notebook (evidence, people, timeline notes) ──
+   The same paper, shadow and sepia everywhere; each place sets its own size. */
+
+:root {
+  --nr-photo-paper: #f4ecd9;
+  --nr-photo-shadow: 0 3px 10px rgba(40, 24, 8, 0.4), 0 0 0 1px rgba(90, 70, 48, 0.2);
+  --nr-photo-filter: sepia(0.25) contrast(0.95);
+}
+
+/* A strip of tape across the top edge. Size and angle: --tape-w, --tape-h, --tape-tilt */
+.nr-tape {
+  position: absolute;
+  top: calc(var(--tape-h, 18px) / -2);
+  left: 50%;
+  width: var(--tape-w, 52px);
+  height: var(--tape-h, 18px);
+  transform: translateX(-50%) rotate(var(--tape-tilt, -3deg));
+  background: rgba(226, 208, 150, 0.72);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.nr-polaroid {
+  display: inline-block;
+  background: #efe7d4;
+  padding: 10px 10px 34px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  transform: rotate(var(--nr-tilt, -3deg));
+}
+
+.nr-polaroid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.25) contrast(1.05);
+}
+
+.nr-polaroid__caption {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+  font-family: var(--nr-font-ja);
+  font-size: 0.85rem;
+  color: var(--nr-ink-soft);
+}
+
+/* ── Rubber stamp ("証拠に追加済み") ─────────────────────────────────────── */
+
+.nr-stamp {
+  display: inline-block;
+  padding: 4px 14px;
+  border: 3px double currentColor;
+  color: var(--nr-stamp);
+  font-family: var(--nr-font-ja);
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  transform: rotate(var(--nr-tilt, -8deg));
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: var(--nr-noise), linear-gradient(#000, #000);
+  -webkit-mask-composite: xor;
+  mask-image: var(--nr-noise), linear-gradient(#000, #000);
+  mask-composite: exclude;
+}
+
+/* ── Close button (✕) ───────────────────────────────────────────────────── */
+
+.nr-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--nr-gold-line);
+  color: var(--nr-gold-bright);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.nr-close:hover {
+  border-color: var(--nr-gold-bright);
+  box-shadow: 0 0 12px var(--nr-gold-glow);
+}
+
+/* On a paper card */
+.nr-close--paper {
+  color: var(--nr-ink);
+  border-color: rgba(42, 31, 20, 0.45);
+}
+
+/* ── Scrim for full-screen overlays ─────────────────────────────────────── */
+
+.nr-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgba(8, 6, 4, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+/* ── Small confirm dialog ───────────────────────────────────────────────── */
+
+.nr-dialog-scrim {
+  z-index: 1000;
+}
+
+.nr-dialog {
+  max-width: 380px;
+  padding: 28px 28px 22px;
+  background: var(--nr-panel-solid);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.nr-dialog__text {
+  text-align: center;
+  white-space: pre-line;
+}
+
+.nr-dialog__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+
+/* Every screen fades in when it mounts, so changing screens never pops */
+.noir {
+  animation: nr-fade-in 0.45s ease-out both;
+}
+
+@keyframes nr-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nr-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* The paper slides in from off-screen left and settles with its slight tilt */
+@keyframes nr-slide-in-left {
+  from { opacity: 0; transform: translateX(-70vw) rotate(-8deg); }
+  to { opacity: 1; transform: translateX(0) rotate(-0.5deg); }
+}
+
+.nr-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noir, .opening__file {
+    animation: none;
+  }
+}

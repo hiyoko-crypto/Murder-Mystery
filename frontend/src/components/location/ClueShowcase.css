@@ -1,0 +1,51 @@
+/* ── The clue being looked at ── */
+
+.clue-showcase {
+  position: absolute;
+  top: 150px;
+  left: 0;
+  right: 0;
+  margin: 0 auto; /* centered without a transform, so the fade-up animation can't push it sideways */
+  z-index: 6;
+  width: min(560px, 86vw);
+  cursor: pointer;
+  animation: nr-fade-up 0.4s ease-out both;
+}
+
+.clue-showcase__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: rgba(14, 11, 8, 0.9);
+  text-align: center;
+}
+
+.clue-showcase__img {
+  width: 190px;
+  height: 190px;
+  overflow: hidden;
+  border: 6px solid #efe7d4;
+  border-bottom-width: 18px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  background: var(--nr-item-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  transform: rotate(-2deg);
+}
+
+.clue-showcase__name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--nr-gold-bright);
+}
+
+.clue-showcase__text {
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: var(--nr-text);
+  text-align: left;
+}

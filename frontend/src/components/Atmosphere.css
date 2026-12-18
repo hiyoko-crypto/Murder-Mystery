@@ -1,0 +1,118 @@
+/* Lamp-lit air in every scene. It is the first thing inside the scene, with a negative z-index: above the
+   background picture, below every panel, button and text. It never takes a click. */
+
+.atmo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.atmo > * {
+  position: absolute;
+  inset: 0;
+}
+
+.atmo__dust {
+  width: 100%;
+  height: 100%;
+}
+
+/* A warm lamp at the upper left that flickers now and then (irregular, not a steady pulse) */
+.atmo__light {
+  inset: -10%;
+  background:
+    radial-gradient(ellipse 70% 60% at 20% 6%, rgba(var(--atmo-warm), 0.17), transparent 62%),
+    linear-gradient(118deg, rgba(var(--atmo-warm), 0.07) 0%, transparent 46%);
+  mix-blend-mode: screen;
+  animation: atmo-flicker 9s linear infinite;
+}
+
+@keyframes atmo-flicker {
+  0%, 100% { opacity: 1; }
+  7% { opacity: 0.86; }
+  9% { opacity: 1; }
+  31% { opacity: 0.93; }
+  33% { opacity: 0.76; }
+  36% { opacity: 1; }
+  58% { opacity: 0.95; }
+  74% { opacity: 0.83; }
+  76% { opacity: 1; }
+}
+
+/* The dark edges slowly breathe */
+.atmo__vignette {
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, var(--atmo-vignette, 0.38)) 100%);
+  animation: atmo-breathe 11s ease-in-out infinite;
+}
+
+@keyframes atmo-breathe {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+/* Film grain: fine noise that jumps a little every frame of the animation */
+.atmo__grain {
+  inset: -50%;
+  background-image: var(--nr-noise);
+  opacity: var(--atmo-grain, 0.1);
+  mix-blend-mode: overlay;
+  animation: atmo-grain 0.9s steps(1) infinite;
+}
+
+@keyframes atmo-grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-3%, 2%); }
+  33% { transform: translate(2%, -3%); }
+  50% { transform: translate(-2%, -1%); }
+  67% { transform: translate(3%, 3%); }
+  83% { transform: translate(-1%, 2%); }
+}
+
+/* The kinds of flicker: a cold one (jittery, like a failing tube) and a tense one (a slow dim and a sudden drop) */
+.atmo[data-flicker='cold'] .atmo__light {
+  animation: atmo-cold 3.4s linear infinite;
+}
+
+.atmo[data-flicker='tense'] .atmo__light {
+  animation: atmo-tense 7s linear infinite;
+}
+
+.atmo[data-flicker='none'] .atmo__light {
+  animation: none;
+}
+
+@keyframes atmo-cold {
+  0%, 100% { opacity: 1; }
+  12% { opacity: 0.7; }
+  14% { opacity: 1; }
+  15% { opacity: 0.55; }
+  17% { opacity: 1; }
+  52% { opacity: 0.9; }
+  53% { opacity: 0.6; }
+  56% { opacity: 1; }
+  81% { opacity: 0.8; }
+  82% { opacity: 1; }
+}
+
+@keyframes atmo-tense {
+  0%, 100% { opacity: 0.9; }
+  40% { opacity: 0.7; }
+  62% { opacity: 0.95; }
+  64% { opacity: 0.45; }
+  67% { opacity: 0.9; }
+  85% { opacity: 0.78; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atmo__light,
+  .atmo__vignette,
+  .atmo__grain {
+    animation: none;
+  }
+
+  .atmo__dust {
+    display: none;
+  }
+}

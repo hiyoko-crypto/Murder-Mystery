@@ -1,0 +1,108 @@
+/* the node wrapper itself is invisible: the card inside carries the look */
+
+.relationship-canvas .react-flow__node.rel-node {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: auto;
+  box-shadow: none;
+}
+
+/* a person: a polaroid with a strip of tape */
+
+.rel-card,
+.rel-scrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--nr-photo-paper);
+  box-shadow: var(--nr-photo-shadow);
+  color: var(--nr-ink);
+  --tape-w: 44px;
+  --tape-h: 16px;
+  --tape-tilt: -4deg;
+}
+
+.rel-card {
+  min-width: 112px;
+  padding: 7px 7px 8px;
+}
+
+.rel-card__photo {
+  position: relative;
+  width: 98px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--nr-portrait-bg);
+}
+
+.rel-card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  filter: var(--nr-photo-filter);
+}
+
+/* mourning ribbon across the victim's photo corner */
+
+.rel-card__ribbon {
+  position: absolute;
+  top: 10px;
+  right: -22px;
+  width: 80px;
+  height: 12px;
+  background: #15110d;
+  border-top: 1.5px solid #e9dcb9;
+  border-bottom: 1.5px solid #e9dcb9;
+  transform: rotate(45deg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.rel-card__name {
+  margin-top: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap; /* a name stays on one line: the card widens instead */
+}
+
+.rel-node-victim .rel-card__name {
+  color: #7a2420;
+}
+
+/* anything else: a scrap of paper with a line of handwriting */
+
+.rel-scrap {
+  min-width: 90px;
+  max-width: 160px;
+  padding: 10px 14px 8px;
+  background: #fbf3dc;
+}
+
+.rel-scrap .rel-card__name {
+  margin: 0;
+  white-space: normal;
+}
+
+/* Connection points: small brass pins, faint until the card is hovered.
+   Kept at 9px — FannedEdge stops each line that far short of them. */
+
+.relationship-canvas .react-flow__handle.rel-handle {
+  width: 9px;
+  height: 9px;
+  background: #b08d57;
+  border: 1.5px solid #f4ecd9;
+  opacity: 0.35;
+  transition: opacity 0.15s;
+  z-index: 2;
+}
+
+.relationship-canvas .react-flow__node:hover .react-flow__handle.rel-handle,
+.relationship-canvas .react-flow__handle.rel-handle.connectingfrom,
+.relationship-canvas .react-flow__handle.rel-handle.connectingto {
+  opacity: 1;
+}

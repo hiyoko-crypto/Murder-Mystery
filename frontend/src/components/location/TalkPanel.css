@@ -1,0 +1,114 @@
+/* ── Center stage: clue / suspect / map cards ── */
+
+.loc__stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0 12px;
+  animation: nr-fade-up 0.35s ease-out both;
+}
+
+.loc__stage-panel {
+  width: 100%;
+  max-width: 1100px;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none; /* still scrolls with the wheel; the bar itself is hidden */
+  background: rgba(14, 11, 8, 0.88);
+}
+
+.loc__stage-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.loc__stage-head .nr-section-title {
+  flex: 1;
+}
+
+.loc__cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.loc-card {
+  width: 190px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: var(--nr-panel-solid);
+  border: 1px solid var(--nr-gold-line);
+  box-shadow: var(--nr-frame);
+  color: var(--nr-text);
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.loc-card:hover:not(:disabled) {
+  transform: translateY(-5px);
+  border-color: var(--nr-gold-bright);
+  box-shadow: var(--nr-frame), 0 0 20px var(--nr-gold-glow);
+}
+
+.loc-card:disabled {
+  cursor: default;
+}
+
+.loc-card__img {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 210px;
+  margin: 4px 4px 0;
+  overflow: hidden;
+  background: var(--nr-item-bg);
+  background-size: cover;
+  background-position: center;
+  font-size: 4.2rem;
+}
+
+.loc-card__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.loc-card--map .loc-card__img {
+  height: 130px;
+  filter: sepia(0.15);
+}
+
+.loc-card__name {
+  padding: 12px 10px 14px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+}
+
+.loc-card.is-current {
+  border-color: var(--nr-gold-bright);
+  box-shadow: var(--nr-frame), 0 0 16px var(--nr-gold-glow);
+}
+
+.loc-card__here {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 1px 8px;
+  background: var(--nr-gold);
+  color: var(--nr-bg);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.loc__stage-panel::-webkit-scrollbar {
+  display: none;
+}

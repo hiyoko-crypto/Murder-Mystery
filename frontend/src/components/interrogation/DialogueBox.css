@@ -1,0 +1,103 @@
+/* The box under the portrait: what the detective said, the suspect's reply as it types, and the Skip button. */
+
+.iv__dialogue {
+  height: 26vh;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 24px 14px;
+}
+
+.iv__dialogue-scroll {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.iv__dialogue.is-typing {
+  cursor: pointer;
+}
+
+.iv__player-line {
+  color: var(--nr-text-dim);
+  font-size: 0.92rem;
+  margin-bottom: 8px;
+}
+
+.iv__hint {
+  color: var(--nr-text-faint);
+}
+
+.iv__line {
+  font-size: 1.2rem;
+  line-height: 1.85;
+  white-space: pre-wrap;
+}
+
+.iv__cursor {
+  color: var(--nr-gold-bright);
+  animation: iv-blink 0.8s steps(1) infinite;
+}
+
+@keyframes iv-blink {
+  50% { opacity: 0; }
+}
+
+.iv__loading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.iv__typing-dots {
+  color: var(--nr-gold-bright);
+  letter-spacing: 0.3em;
+  animation: iv-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes iv-pulse {
+  50% { opacity: 0.35; }
+}
+
+.iv__cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  background: transparent;
+  border: 1px solid var(--nr-gold-line);
+  color: var(--nr-text-dim);
+  font-size: 0.85rem;
+}
+
+.iv__cancel:hover {
+  color: var(--nr-text);
+  border-color: var(--nr-gold);
+}
+
+.iv__skip {
+  align-self: flex-end;
+  margin-top: 4px;
+  padding: 3px 12px;
+  border: 1px solid var(--nr-gold-line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--nr-gold) 10%, transparent);
+  color: var(--nr-gold-bright);
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .iv__skip {
+    animation: iv-skip-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+.iv__skip:hover {
+  background: color-mix(in srgb, var(--nr-gold) 25%, transparent);
+}
+
+@keyframes iv-skip-pulse {
+  50% { opacity: 0.55; }
+}
