@@ -47,7 +47,7 @@ export default function IndictFeedbackPanel({ feedback, max, remaining, onClose 
               </span>
               <span className="ifp__stamp-gavels" aria-hidden="true">
                 {Array.from({ length: max }, (_, i) => (
-                  <GavelIcon key={i} size={26} className={i < remaining ? '' : 'is-used'} />
+                  <GavelIcon key={i} size={34} className={i < remaining ? '' : 'is-used'} />
                 ))}
               </span>
             </div>

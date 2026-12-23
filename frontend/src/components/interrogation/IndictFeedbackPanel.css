@@ -2,27 +2,16 @@
   z-index: 70;
 }
 
-/* An open notebook: leather round the edge, a cream double-ruled page, a faint fold down the middle */
+/* One sheet of paper written on: the photographed paper, torn edges, a little askew */
 .ifp {
   position: relative;
   width: min(900px, 100%);
   max-height: 100%;
   display: flex;
-  padding: 24px;
-  border-radius: 12px;
-  /* the same photographed leather as the title notebook's cover */
-  background: url('../../assets/notebook/cover.webp') center / 100% 100% no-repeat, #4a2e18;
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(0, 0, 0, 0.45);
+  background: url('../../assets/paper/paper.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.7));
+  transform: rotate(-0.6deg);
   animation: nr-fade-up 0.4s ease-out both;
-}
-
-.ifp::before {
-  content: '';
-  position: absolute;
-  inset: 9px;
-  border: 1px dashed rgba(224, 184, 112, 0.4);
-  border-radius: 9px;
-  pointer-events: none;
 }
 
 .ifp__page {
@@ -31,33 +20,8 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 30px 48px 26px;
+  padding: 58px 84px 50px;
   color: #231a10;
-  border-radius: 4px;
-  background: url('../../assets/notebook/page.webp') center / 100% 100% no-repeat, #ead9b6;
-}
-
-/* the page's own frame: a thin double rule inset from the edge */
-.ifp__page::before {
-  content: '';
-  position: absolute;
-  inset: 12px;
-  border: 1px solid rgba(90, 66, 36, 0.55);
-  outline: 1px solid rgba(90, 66, 36, 0.35);
-  outline-offset: -5px;
-  pointer-events: none;
-}
-
-/* the fold between the two pages */
-.ifp__page::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(50% - 22px);
-  width: 44px;
-  background: linear-gradient(90deg, transparent, rgba(60, 36, 12, 0.16) 45%, rgba(30, 16, 4, 0.26) 50%, rgba(60, 36, 12, 0.16) 55%, transparent);
-  pointer-events: none;
 }
 
 .ifp__head {
@@ -65,12 +29,12 @@
   z-index: 1;
   display: flex;
   justify-content: center;
-  padding: 6px 150px 0;
+  padding: 0 150px;
 }
 
 .ifp__head h2 {
   font-family: var(--nr-font-headline);
-  font-size: 2.2rem;
+  font-size: 2.5rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-align: center;
@@ -79,8 +43,8 @@
 /* how many indictments are left: an ink stamp pressed into the corner */
 .ifp__stamp {
   position: absolute;
-  top: -6px;
-  right: -14px;
+  top: -18px;
+  right: -22px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -159,6 +123,7 @@
 .ifp__block li {
   position: relative;
   padding-left: 1.1em;
+  font-size: 1.05rem;
   line-height: 1.7;
 }
 
@@ -191,23 +156,28 @@
   margin-top: 18px;
 }
 
-/* a brass plate */
+/* a brass plate, as in the mock: squared corners with a rolled gold rim and a dark groove inside it */
 .ifp__btn {
-  min-width: 240px;
-  padding: 11px 36px;
-  border: 1px solid #e3c277;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #8d6a3c 0%, #6a4a24 55%, #55391a 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.5), inset 0 0 0 3px rgba(40, 24, 8, 0.35), 0 3px 6px rgba(0, 0, 0, 0.4);
+  min-width: 300px;
+  padding: 12px 52px;
+  border: 3px solid #d9b46a;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #8a6234 0%, #6d4a25 48%, #4f3418 100%);
+  box-shadow:
+    inset 0 0 0 2px #3a2410,
+    inset 0 0 0 3px rgba(240, 210, 140, 0.55),
+    inset 0 6px 8px rgba(255, 226, 160, 0.18),
+    0 4px 10px rgba(0, 0, 0, 0.5);
   color: #fbeccb;
   font: inherit;
-  font-size: 1.1rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
   cursor: pointer;
+  transition: filter 0.15s;
 }
 
 .ifp__btn:hover {
-  background: linear-gradient(180deg, #a07a46 0%, #7a5629 55%, #62431f 100%);
-  color: #fff6dc;
+  filter: brightness(1.15);
 }
