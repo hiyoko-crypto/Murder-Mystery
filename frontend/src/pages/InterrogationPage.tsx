@@ -1,13 +1,13 @@
 import { useState, useRef } from 'react'
 import { useParams } from 'react-router-dom'
-import { ArrowLeft, Gavel, Lock, Search, Send } from 'lucide-react'
+import { ArrowLeft, Loader2, Lock, Search, Send } from 'lucide-react'
 import { useGame } from '../contexts/gameCtx'
 import { useLanguage } from '../contexts/languageCtx'
 import { useScenario } from '../contexts/scenarioCtx'
 import { useCaseNotes } from '../contexts/caseNotesCtx'
 import { useSceneTransition } from '../contexts/sceneTransitionContext'
 import { sendChat } from '../api/chat'
-import { callIndict } from '../api/examine'
+import { callIndict, CaseClosedError, type IndictFeedback } from '../api/examine'
 import NotebookLauncher from '../components/notebook/NotebookLauncher'
 import { AppHeader, GoldButton, Panel } from '../components/ui/Noir'
 import EndingScreen from '../components/EndingScreen'
@@ -16,6 +16,8 @@ import SuspectPortrait from '../components/interrogation/SuspectPortrait'
 import DialogueBox from '../components/interrogation/DialogueBox'
 import ConversationLog from '../components/interrogation/ConversationLog'
 import EvidencePicker from '../components/interrogation/EvidencePicker'
+import AttemptsMark from '../components/interrogation/AttemptsMark'
+import IndictFeedbackPanel from '../components/interrogation/IndictFeedbackPanel'
 import { useTypewriter } from '../components/interrogation/useTypewriter'
 import { useEndingSequence } from '../components/interrogation/useEndingSequence'
 import { useIndictFlash } from '../components/interrogation/useIndictFlash'
@@ -27,7 +29,7 @@ import './InterrogationPage.css'
 export default function InterrogationPage() {
   const { id } = useParams<{ id: string }>()
   const { go } = useSceneTransition()
-  const { foundItems, refetchState, getConversation, setConversation } = useGame()
+  const { foundItems, refetchState, getConversation, setConversation, attempts, setAttempts } = useGame()
   const { lang, t, tt } = useLanguage()
   const { suspects: getSuspects, items: getItems, locations: getLocations, locationBg } = useScenario()
   const { appendHistory } = useCaseNotes()
@@ -65,11 +67,15 @@ export default function InterrogationPage() {
   const pendingInputRef = useRef('')
   const pendingEvidenceRef = useRef<Item | null>(null)
   const prevLastPlayerTextRef = useRef('')
-  // Player statements made since entering interrogation mode — accumulated
-  // as the "reason" handed to /indict when the player explicitly files the
-  // charge. A ref, not state: it's an accumulator read at submit time, never
-  // rendered on its own (the statements themselves already show in the chat).
-  const accusationRef = useRef<string[]>([])
+  // Player statements made since entering interrogation mode (or since the last
+  // rejected indictment) — joined into the "reason" handed to /indict when the
+  // player files the charge with 「起訴を確定する」.
+  const [statements, setStatements] = useState<string[]>([])
+  const [indicting, setIndicting] = useState(false)
+  // Why the last indictment was turned down (shown while the case goes on)
+  const [rejection, setRejection] = useState<{ feedback: IndictFeedback; max: number; remaining: number } | null>(null)
+  // Out of indictments: the newspaper reports the case as unsolved
+  const [defeat, setDefeat] = useState<{ message: string; reasons: string[] } | null>(null)
 
   const suspect = suspects.find((s) => s.id === id)
 
@@ -83,6 +89,10 @@ export default function InterrogationPage() {
   // accused, resigned once the confession starts.
   const expression: Expression = confessing ? 'resigned' : interrogating ? 'nervous' : 'neutral'
   const resignedPortrait = portraitUrl(suspect.id, 'resigned')
+
+  if (defeat) {
+    return <EndingScreen suspectName={suspect.name} message={defeat.message} defeat={{ reasons: defeat.reasons }} />
+  }
 
   if (indictResult) {
     return <EndingScreen suspectName={suspect.name} portrait={resignedPortrait} confession={indictResult.confession} message={indictResult.message} />
@@ -131,39 +141,11 @@ export default function InterrogationPage() {
         })
       }
 
-      if (!interrogating) {
-        await announceUnlock()
-        deliverReply({ role: 'suspect', text: res.text })
-        return
-      }
-
-      // While pressing a suspect, hold the reply back until the verdict
-      // check has resolved: if it's already a win, showing the suspect's
-      // in-character denial first — only to immediately reverse it — reads
-      // as an odd non-sequitur. res.message is the scenario's own
-      // case-solution explanation (third-person, written for the ending
-      // screen) — not something the suspect would say, so a fixed
-      // confession line plays as dialogue instead, and the explanation
-      // stays reserved for the ending screen.
-      accusationRef.current.push(messageText)
-      const reason = accusationRef.current.join('\n')
-      const win = await callIndict(suspect.id, reason, lang)
-        .then(indictRes => (indictRes.won ? { message: indictRes.message } : null))
-        .catch(() => null) // background check — just try again next turn
-
-      if (win) {
-        appendHistory({
-          type: 'indict',
-          suspectId: suspect.id,
-          summary: tt(`${suspect.name}を追及の末、自白させた`, `Pressed ${suspect.name} into a confession`),
-        })
-        const confessionLine: Message = { role: 'suspect', text: voice.confess }
-        deliverReply(confessionLine, confess({ message: win.message, confession: confessionLine.text }))
-      } else {
-        // A new place only matters if the case goes on: not announced over a confession
-        await announceUnlock()
-        deliverReply({ role: 'suspect', text: res.text })
-      }
+      // While pressing a suspect the statements pile up as the reasoning; the
+      // verdict is only asked for when the player files the indictment.
+      if (interrogating) setStatements(prev => [...prev, messageText])
+      await announceUnlock()
+      deliverReply({ role: 'suspect', text: res.text })
     } catch (err) {
       if (requestIdRef.current !== requestId) return
       console.warn('API unavailable:', err)
@@ -177,7 +159,7 @@ export default function InterrogationPage() {
   // 返信のたびに裏で自動的に判定が走る（fetchReply参照）。
   const startInterrogating = () => {
     setInterrogating(true)
-    accusationRef.current = []
+    setStatements([])
     setShowEvidencePanel(false)
     flashIndict()
 
@@ -191,10 +173,68 @@ export default function InterrogationPage() {
   // Backing off an accusation that didn't land: the suspect has something to say about it.
   const stopInterrogating = () => {
     setInterrogating(false)
-    accusationRef.current = []
+    setStatements([])
     if (confessing) return
     const pool = voice.exasperated
     deliverReply({ role: 'suspect', text: pool[Math.floor(Math.random() * pool.length)] })
+  }
+
+  // 起訴を確定する: the one place the verdict is asked for. An unreadable
+  // reasoning (extraction_error) does not use up an indictment: just try again.
+  const fileIndictment = async () => {
+    if (!interrogating || statements.length === 0 || loading || isTyping || indicting) return
+    setIndicting(true)
+    try {
+      const res = await callIndict(suspect.id, statements.join('\n'), lang)
+      const feedback = res.feedback ?? null
+      if (feedback?.failure_reasons?.includes('extraction_error')) {
+        deliverReply({ role: 'suspect', text: tt('…（推理をうまく読み取れませんでした。もう一度、起訴を確定してください）', '…(The reasoning could not be read. Please file the indictment again.)') })
+        return
+      }
+      setAttempts({ max: res.max_attempts, used: res.attempts_used, remaining: res.remaining_attempts, status: res.game_status })
+
+      if (res.won) {
+        appendHistory({
+          type: 'indict',
+          suspectId: suspect.id,
+          summary: tt(`${suspect.name}を追及の末、自白させた`, `Pressed ${suspect.name} into a confession`),
+        })
+        // res.message is the scenario's own explanation (third person, for the ending screen):
+        // a fixed confession line plays as the dialogue instead
+        const confessionLine: Message = { role: 'suspect', text: voice.confess }
+        deliverReply(confessionLine, confess({ message: res.message, confession: confessionLine.text }))
+        return
+      }
+
+      const brief = (feedback?.summary ?? '').slice(0, 50)
+      appendHistory({
+        type: 'indict',
+        suspectId: suspect.id,
+        summary: tt(
+          `${suspect.name}を起訴したが退けられた（残り${res.remaining_attempts}回）${brief ? `：${brief}` : ''}`,
+          `Indicted ${suspect.name}, rejected (${res.remaining_attempts} left)${brief ? `: ${brief}` : ''}`,
+        ),
+      })
+      if (res.game_status === 'lost') {
+        const reasons = [...(feedback?.wrong_points ?? []), ...(feedback?.missing_points.filter(p => p.importance !== 'supporting') ?? [])]
+          .map(p => p.detail)
+          .slice(0, 4)
+        setDefeat({ message: feedback?.solution_explanation ?? res.message, reasons })
+        return
+      }
+      // The case goes on: start the next try from a clean statement
+      setStatements([])
+      if (feedback) setRejection({ feedback, max: res.max_attempts, remaining: res.remaining_attempts })
+    } catch (err) {
+      if (err instanceof CaseClosedError) {
+        await refetchState()
+      } else {
+        console.warn('indict failed:', err)
+      }
+      deliverReply(getErrorReply())
+    } finally {
+      setIndicting(false)
+    }
   }
 
   const handleSend = () => {
@@ -243,7 +283,7 @@ export default function InterrogationPage() {
     setSelectedEvidence(pendingEvidenceRef.current)
   }
 
-  const inputDisabled = loading || isTyping
+  const inputDisabled = loading || isTyping || indicting
 
   return (
     <div className="noir">
@@ -314,6 +354,12 @@ export default function InterrogationPage() {
               disabled={inputDisabled}
             />
 
+            {interrogating && (
+              <div className="iv__attempts">
+                <AttemptsMark max={attempts.max} remaining={attempts.remaining} />
+              </div>
+            )}
+
             <div className="iv__input-row">
               <textarea
                 className="iv__input"
@@ -330,7 +376,9 @@ export default function InterrogationPage() {
                 placeholder={
                   selectedEvidence
                     ? t('interro.comment')
-                    : interrogating ? tt('あなたの推理を入力…', 'State your reasoning…') : t('interro.question')
+                    : interrogating
+                      ? tt('推理を入力してください。まとまったら「起訴を確定する」を押します', 'State your reasoning. When you are ready, press "File the indictment".')
+                      : t('interro.question')
                 }
                 disabled={inputDisabled}
                 autoFocus
@@ -346,17 +394,34 @@ export default function InterrogationPage() {
             </div>
 
             {interrogating ? (
-              <GoldButton label={tt('尋問に戻る', 'Back to questioning')} icon={<Search size={18} />} onClick={stopInterrogating} />
+              <>
+                <GoldButton
+                  className="iv__indict"
+                  label={indicting ? tt('判定中…', 'Judging…') : tt('起訴を確定する', 'File the indictment')}
+                  icon={indicting ? <Loader2 size={18} className="nr-spin" /> : undefined}
+                  disabled={statements.length === 0 || inputDisabled}
+                  onClick={fileIndictment}
+                />
+                <GoldButton label={tt('尋問に戻る', 'Back to questioning')} icon={<Search size={18} />} onClick={stopInterrogating} disabled={indicting} />
+              </>
             ) : (
               <GoldButton
-                variant="danger"
-                label={tt(`${suspect.name} を追及する`, `Accuse ${suspect.name}`)}
-                icon={<Gavel size={18} />}
+                className="iv__indict"
+                label={tt('犯人はあなただ！', "You're the culprit!")}
                 onClick={startInterrogating}
               />
             )}
           </Panel>
         </div>
+
+        {rejection && (
+          <IndictFeedbackPanel
+            feedback={rejection.feedback}
+            max={rejection.max}
+            remaining={rejection.remaining}
+            onClose={() => setRejection(null)}
+          />
+        )}
       </div>
     </div>
   )

@@ -9,6 +9,8 @@ import { useGame } from '../contexts/gameCtx'
 import { useLanguage } from '../contexts/languageCtx'
 import { matchBackground, thumbnailUrl } from '../utils/backgroundMatch'
 import { generatedBackground } from '../utils/generatedBackgrounds'
+import { attemptsFor } from '../utils/difficulty'
+import DifficultyCard from './DifficultyCard'
 import './ScenarioBook.css'
 
 // Fallback label from the filename when a scenario has no baked briefing yet
@@ -35,7 +37,7 @@ interface Row {
  *  Rendered into the book's own coordinate space, so the left page sits over the pile of turned pages. */
 export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
   const { refetchScenario } = useScenario()
-  const { refetchState } = useGame()
+  const { refetchState, difficulty, setDifficulty } = useGame()
   const { lang, tt } = useLanguage()
 
   const [scenarios, setScenarios] = useState<ScenarioListEntry[]>([])
@@ -81,7 +83,7 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
     playCue('bookPaper')
     const lift = new Promise(resolve => setTimeout(resolve, 650)) // let the picked row stand out first
     try {
-      await selectScenario(id)
+      await selectScenario(id, attemptsFor(difficulty))
       // ScenarioContext/GameContext cache data fetched before a scenario was picked:
       // refresh both so the rest of the game reflects the newly selected scenario.
       // The game state is not waited for: right after a switch the backend translates
@@ -104,8 +106,10 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
   const renderRow = (row: Row, index: number) => {
     const number = String(index + 1).padStart(2, '0')
     if (!row.id) {
+      // The last slot of a spread is under the difficulty card: an empty one is left blank
+      const underCard = index % PER_SPREAD === PER_SPREAD - 1
       return (
-        <li key={`slot-${index}`} className="sbk__row sbk__row--soon" aria-hidden="true">
+        <li key={`slot-${index}`} className={`sbk__row sbk__row--soon${underCard ? ' is-blank' : ''}`} aria-hidden="true">
           <span className="sbk__no">{number}</span>
           <span className="sbk__soon">COMING SOON</span>
         </li>
@@ -161,6 +165,7 @@ export default function ScenarioBook({ onPicked }: { onPicked: () => void }) {
       {error && <p className="sbk__msg is-error sbk__error">{tt('シナリオの取得に失敗しました', 'Could not load scenarios')}</p>}
       {page('left', leftRows, 0)}
       {page('right', rightRows, PER_PAGE)}
+      <DifficultyCard value={difficulty} onChange={setDifficulty} disabled={chosen !== null} />
     </>
   )
 }

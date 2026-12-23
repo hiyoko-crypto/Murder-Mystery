@@ -7,6 +7,7 @@ import MapView from '../components/MapView'
 import mapsData from '../data/maps.json'
 import { bakedBriefing, type BriefingResult } from '../api/examine'
 import EndingScreen from '../components/EndingScreen'
+import IndictFeedbackPanel from '../components/interrogation/IndictFeedbackPanel'
 import { portraitUrl } from '../utils/portraits'
 import CaseNotebookModal from '../components/notebook/CaseNotebookModal'
 import './StyleGuidePage.css'
@@ -83,6 +84,46 @@ export default function StyleGuidePage() {
         confession="……もう、ごまかせないみたいね。……私が、やりました。"
         message={'エレナは、休憩中に換気ダクトを通ってマーカスの楽屋に入り、真鍮の燭台で彼を殴った。内側から鍵がかかった部屋の謎は、ダクトが唯一の侵入経路だったことで解ける。ダクトの中から見つかった、E.R. と刻まれた銀のコンパクトが、動かぬ証拠だった。'}
       />
+    )
+  }
+  // /style-guide?defeat previews the unsolved ending; ?failure the sheet shown when an indictment is turned down.
+  if (new URLSearchParams(window.location.search).has('defeat')) {
+    return (
+      <EndingScreen
+        suspectName="エレナ・ロストヴァ"
+        defeat={{ reasons: [
+          'ジュリアン・ワイルド博士は殺人者ではありません。関連する時間帯にロビーには目撃者がいました。',
+          '「ジュリアンが楽屋でマーカスを燭台で殴った」という発言は、確立された事実と矛盾する。',
+          '銀のコンパクトミラーは換気ダクトで見つかり、エレナのものだ。',
+        ] }}
+        message={'エレナは、休憩中に換気ダクトを通ってマーカスの楽屋に入り、真鍮の燭台で彼を殴った。内側から鍵がかかった部屋の謎は、ダクトが唯一の侵入経路だったことで解ける。ダクトの中から見つかった、E.R. と刻まれた銀のコンパクトが、動かぬ証拠だった。'}
+      />
+    )
+  }
+  if (new URLSearchParams(window.location.search).has('failure')) {
+    return (
+      <div className="noir">
+        <div className="nr-scene" style={{ backgroundImage: `url(${dressing})` }}>
+          <IndictFeedbackPanel
+            max={3}
+            remaining={2}
+            onClose={() => undefined}
+            feedback={{
+              failure_reasons: ['wrong_culprit', 'contradiction', 'missing_required_evidence'],
+              summary: '',
+              passed_points: [{ group_id: 'g1', detail: '銀のコンパクトミラーは換気ダクトで見つかり、エレナのものでした。' }],
+              wrong_points: [
+                { type: 'wrong_culprit', detail: 'ジュリアン・ワイルド博士は殺人者ではありません。関連する時間帯にロビーには目撃者がいました。' },
+                { type: 'contradiction', detail: '「幕間に楽屋へ行き」というあなたの主張は、既知の事実と矛盾します：ジュリアン・ワイルド博士は午後 9 時〜9 時 30 分に劇場ロビーを出ていませんでした。' },
+              ],
+              missing_points: [
+                { importance: 'required', detail: '換気ダクトはマーカスの楽屋とエレナの楽屋をつないでいる。', undiscovered_items: ['換気口の格子'] },
+                { importance: 'supporting', detail: '楽屋のドアは内部から施錠されており、押し入りの痕跡はない。' },
+              ],
+            }}
+          />
+        </div>
+      </div>
     )
   }
   // /style-guide?images: every picture, by the scene that uses it

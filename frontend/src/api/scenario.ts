@@ -229,11 +229,11 @@ export async function fetchScenarioList(): Promise<ScenarioListEntry[]> {
   return res.json()
 }
 
-export async function selectScenario(scenarioId: string): Promise<void> {
+export async function selectScenario(scenarioId: string, maxIndictAttempts?: number): Promise<void> {
   const res = await fetch(`${BASE}/select_scenario`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ scenario_id: scenarioId }),
+    body: JSON.stringify({ scenario_id: scenarioId, max_indict_attempts: maxIndictAttempts }),
   })
   if (!res.ok) throw new Error(`select_scenario failed: ${res.status}`)
 }

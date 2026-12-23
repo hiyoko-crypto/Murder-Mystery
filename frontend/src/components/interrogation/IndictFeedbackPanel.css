@@ -1,0 +1,213 @@
+.ifp-scrim {
+  z-index: 70;
+}
+
+/* An open notebook: leather round the edge, a cream double-ruled page, a faint fold down the middle */
+.ifp {
+  position: relative;
+  width: min(900px, 100%);
+  max-height: 100%;
+  display: flex;
+  padding: 24px;
+  border-radius: 12px;
+  /* the same photographed leather as the title notebook's cover */
+  background: url('../../assets/notebook/cover.webp') center / 100% 100% no-repeat, #4a2e18;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(0, 0, 0, 0.45);
+  animation: nr-fade-up 0.4s ease-out both;
+}
+
+.ifp::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px dashed rgba(224, 184, 112, 0.4);
+  border-radius: 9px;
+  pointer-events: none;
+}
+
+.ifp__page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 48px 26px;
+  color: #231a10;
+  border-radius: 4px;
+  background: url('../../assets/notebook/page.webp') center / 100% 100% no-repeat, #ead9b6;
+}
+
+/* the page's own frame: a thin double rule inset from the edge */
+.ifp__page::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(90, 66, 36, 0.55);
+  outline: 1px solid rgba(90, 66, 36, 0.35);
+  outline-offset: -5px;
+  pointer-events: none;
+}
+
+/* the fold between the two pages */
+.ifp__page::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 22px);
+  width: 44px;
+  background: linear-gradient(90deg, transparent, rgba(60, 36, 12, 0.16) 45%, rgba(30, 16, 4, 0.26) 50%, rgba(60, 36, 12, 0.16) 55%, transparent);
+  pointer-events: none;
+}
+
+.ifp__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 6px 150px 0;
+}
+
+.ifp__head h2 {
+  font-family: var(--nr-font-headline);
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+/* how many indictments are left: an ink stamp pressed into the corner */
+.ifp__stamp {
+  position: absolute;
+  top: -6px;
+  right: -14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 14px 5px;
+  border: 2px solid rgba(143, 36, 24, 0.85);
+  border-radius: 6px;
+  outline: 1px solid rgba(143, 36, 24, 0.55);
+  outline-offset: 2px;
+  color: #8f2418;
+  background: rgba(143, 36, 24, 0.05);
+  mix-blend-mode: multiply;
+  transform: rotate(4deg);
+}
+
+.ifp__stamp-top {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
+}
+
+.ifp__stamp-top small {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.ifp__stamp-top b {
+  font-family: var(--nr-font-headline);
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+.ifp__stamp-gavels {
+  display: flex;
+  gap: 4px;
+}
+
+.ifp__stamp-gavels .is-used {
+  opacity: 0.25;
+}
+
+.ifp__body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 18px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+}
+
+.ifp__block {
+  padding: 12px 20px 14px;
+  border: 1px solid rgba(90, 66, 36, 0.3);
+  border-left-width: 5px;
+  border-radius: 6px;
+}
+
+.ifp__block h3 {
+  margin-bottom: 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ifp__block ul {
+  list-style: none;
+}
+
+.ifp__block li {
+  position: relative;
+  padding-left: 1.1em;
+  line-height: 1.7;
+}
+
+.ifp__block li::before {
+  content: '•';
+  position: absolute;
+  left: 0.15em;
+}
+
+.ifp__sub {
+  color: #6b5636;
+  font-size: 0.88rem;
+}
+
+/* what was wrong: pale red / what was missing: beige / what was right: pale gold */
+.ifp__block.is-wrong { border-color: rgba(166, 40, 30, 0.45); border-left-color: #a6281e; background: rgba(214, 120, 110, 0.2); }
+.ifp__block.is-wrong h3 { color: #8c2218; }
+.ifp__block.is-missing { border-left-color: #6b5636; background: rgba(120, 92, 56, 0.1); }
+.ifp__block.is-missing h3 { color: #4a3b28; }
+.ifp__block.is-supporting { border-left-color: #8a7a5c; background: rgba(120, 92, 56, 0.07); }
+.ifp__block.is-supporting h3 { color: #4a3b28; }
+.ifp__block.is-passed { border-color: rgba(176, 138, 46, 0.5); border-left-color: #b08a2e; background: rgba(214, 178, 84, 0.2); }
+.ifp__block.is-passed h3 { color: #7d5f17; }
+
+.ifp__foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+/* a brass plate */
+.ifp__btn {
+  min-width: 240px;
+  padding: 11px 36px;
+  border: 1px solid #e3c277;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #8d6a3c 0%, #6a4a24 55%, #55391a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.5), inset 0 0 0 3px rgba(40, 24, 8, 0.35), 0 3px 6px rgba(0, 0, 0, 0.4);
+  color: #fbeccb;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+}
+
+.ifp__btn:hover {
+  background: linear-gradient(180deg, #a07a46 0%, #7a5629 55%, #62431f 100%);
+  color: #fff6dc;
+}
