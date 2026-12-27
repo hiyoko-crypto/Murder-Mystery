@@ -249,6 +249,7 @@
   letter-spacing: 0.2em;
   color: #4a3b28;
   border-bottom: 1px solid rgba(29, 23, 16, 0.4);
+  break-after: avoid; /* never left alone at the foot of a column, apart from its text */
 }
 
 /* On a short screen the newspaper (about 910px tall at full size, with a long

@@ -67,10 +67,6 @@ export default function InterrogationPage() {
   const pendingInputRef = useRef('')
   const pendingEvidenceRef = useRef<Item | null>(null)
   const prevLastPlayerTextRef = useRef('')
-  // Player statements made since entering interrogation mode (or since the last
-  // rejected indictment) — joined into the "reason" handed to /indict when the
-  // player files the charge with 「起訴を確定する」.
-  const [statements, setStatements] = useState<string[]>([])
   const [indicting, setIndicting] = useState(false)
   // Why the last indictment was turned down (shown while the case goes on)
   const [rejection, setRejection] = useState<{ feedback: IndictFeedback; max: number; remaining: number } | null>(null)
@@ -141,9 +137,6 @@ export default function InterrogationPage() {
         })
       }
 
-      // While pressing a suspect the statements pile up as the reasoning; the
-      // verdict is only asked for when the player files the indictment.
-      if (interrogating) setStatements(prev => [...prev, messageText])
       await announceUnlock()
       deliverReply({ role: 'suspect', text: res.text })
     } catch (err) {
@@ -155,11 +148,10 @@ export default function InterrogationPage() {
 
   // 追及モードに入る瞬間だけ一瞬「起訴！」のスタンプを出し、決まり文句の
   // 「犯人はあなただ！」→「なぜそう思うんですか？」を静的に（API を呼ばず）
-  // 差し込んで追及の空気を作る。会話はそのまま続けられて、以降は毎ターンの
-  // 返信のたびに裏で自動的に判定が走る（fetchReply参照）。
+  // 差し込んで追及の空気を作る。追及中は送信ボタンがなく、入力した推理は
+  // 「起訴を確定する」で一度だけ判定に回る（fileIndictment参照）。
   const startInterrogating = () => {
     setInterrogating(true)
-    setStatements([])
     setShowEvidencePanel(false)
     flashIndict()
 
@@ -173,7 +165,6 @@ export default function InterrogationPage() {
   // Backing off an accusation that didn't land: the suspect has something to say about it.
   const stopInterrogating = () => {
     setInterrogating(false)
-    setStatements([])
     if (confessing) return
     const pool = voice.exasperated
     deliverReply({ role: 'suspect', text: pool[Math.floor(Math.random() * pool.length)] })
@@ -182,12 +173,30 @@ export default function InterrogationPage() {
   // 起訴を確定する: the one place the verdict is asked for. An unreadable
   // reasoning (extraction_error) does not use up an indictment: just try again.
   const fileIndictment = async () => {
-    if (!interrogating || statements.length === 0 || loading || isTyping || indicting) return
+    const text = input.trim()
+    const evidenceItem = selectedEvidence
+    if (!interrogating || (!text && !evidenceItem) || loading || isTyping || indicting) return
+    const reason = evidenceItem ? `${evidenceItem.name}：${text}` : text
+    const displayText = evidenceItem
+      ? text
+        ? `${t('interro.present.fmt')}${evidenceItem.emoji} ${evidenceItem.name}｜${text}`
+        : `${evidenceItem.emoji} ${evidenceItem.name} ${t('interro.present')}`
+      : text
+    // give the text back if no verdict comes, so it can be filed again
+    const restore = () => {
+      setInput(text)
+      setSelectedEvidence(evidenceItem)
+    }
+    setInput('')
+    setSelectedEvidence(null)
+    setLastPlayerText(displayText)
+    setMessages(prev => [...prev, { role: 'player', text: displayText, presentedItemId: evidenceItem?.id }])
     setIndicting(true)
     try {
-      const res = await callIndict(suspect.id, statements.join('\n'), lang)
+      const res = await callIndict(suspect.id, reason, lang)
       const feedback = res.feedback ?? null
       if (feedback?.failure_reasons?.includes('extraction_error')) {
+        restore()
         deliverReply({ role: 'suspect', text: tt('…（推理をうまく読み取れませんでした。もう一度、起訴を確定してください）', '…(The reasoning could not be read. Please file the indictment again.)') })
         return
       }
@@ -206,7 +215,9 @@ export default function InterrogationPage() {
         return
       }
 
-      const brief = (feedback?.summary ?? '').slice(0, 50)
+      // the first sentence of the verdict's summary is enough for the record; cut long ones with an ellipsis
+      const first = (feedback?.summary ?? '').split(/(?<=[。.!?！？])\s*/)[0] ?? ''
+      const brief = first.length > 60 ? `${first.slice(0, 60)}…` : first
       appendHistory({
         type: 'indict',
         suspectId: suspect.id,
@@ -222,14 +233,14 @@ export default function InterrogationPage() {
         setDefeat({ message: feedback?.solution_explanation ?? res.message, reasons })
         return
       }
-      // The case goes on: start the next try from a clean statement
-      setStatements([])
+      // The case goes on
       if (feedback) setRejection({ feedback, max: res.max_attempts, remaining: res.remaining_attempts })
     } catch (err) {
       if (err instanceof CaseClosedError) {
         await refetchState()
       } else {
         console.warn('indict failed:', err)
+        restore()
       }
       deliverReply(getErrorReply())
     } finally {
@@ -368,7 +379,8 @@ export default function InterrogationPage() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
                   // Enter sends; Shift+Enter starts a new line (not while a Japanese IME is converting)
-                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  // while accusing, Enter is only a new line: the button alone files the indictment
+                  if (!interrogating && e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault()
                     handleSend()
                   }
@@ -377,20 +389,22 @@ export default function InterrogationPage() {
                   selectedEvidence
                     ? t('interro.comment')
                     : interrogating
-                      ? tt('推理を入力してください。まとまったら「起訴を確定する」を押します', 'State your reasoning. When you are ready, press "File the indictment".')
+                      ? tt('推理を入力して「起訴を確定する」を押してください', 'Write your reasoning, then press "File the indictment".')
                       : t('interro.question')
                 }
                 disabled={inputDisabled}
                 autoFocus
               />
-              <button
-                className="iv__send"
-                onClick={handleSend}
-                disabled={inputDisabled || (!input.trim() && !selectedEvidence)}
-                title={interrogating ? tt('推理を突きつける', 'Press your case') : t('interro.send')}
-              >
-                <Send size={18} />
-              </button>
+              {!interrogating && (
+                <button
+                  className="iv__send"
+                  onClick={handleSend}
+                  disabled={inputDisabled || (!input.trim() && !selectedEvidence)}
+                  title={t('interro.send')}
+                >
+                  <Send size={18} />
+                </button>
+              )}
             </div>
 
             {interrogating ? (
@@ -399,7 +413,7 @@ export default function InterrogationPage() {
                   className="iv__indict"
                   label={indicting ? tt('判定中…', 'Judging…') : tt('起訴を確定する', 'File the indictment')}
                   icon={indicting ? <Loader2 size={18} className="nr-spin" /> : undefined}
-                  disabled={statements.length === 0 || inputDisabled}
+                  disabled={(!input.trim() && !selectedEvidence) || inputDisabled}
                   onClick={fileIndictment}
                 />
                 <GoldButton label={tt('尋問に戻る', 'Back to questioning')} icon={<Search size={18} />} onClick={stopInterrogating} disabled={indicting} />
