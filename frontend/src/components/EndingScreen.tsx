@@ -92,7 +92,7 @@ export default function EndingScreen({ suspectName, portrait, confession, messag
             </div>
 
             <footer className="paper__foot">— {defeat ? tt('捜査は打ち切られた', 'THE INVESTIGATION WAS CLOSED') : tt('事件は幕を閉じた', 'CASE CLOSED')} —</footer>
-            <span className="ending__stamp" aria-hidden="true">{defeat ? tt('迷宮入り', 'UNSOLVED') : tt('事件解決', 'CASE SOLVED')}</span>
+            <span className={`ending__stamp${lang === 'en' ? ' is-en' : ''}`} aria-hidden="true">{defeat ? tt('迷宮入り', 'UNSOLVED') : tt('事件解決', 'CASE SOLVED')}</span>
           </article>
         </main>
 

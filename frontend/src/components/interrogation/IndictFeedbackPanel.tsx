@@ -30,14 +30,14 @@ export default function IndictFeedbackPanel({ feedback, max, remaining, onClose 
   remaining: number
   onClose: () => void
 }) {
-  const { tt } = useLanguage()
+  const { lang, tt } = useLanguage()
   const required = feedback.missing_points.filter(p => p.importance !== 'supporting')
   const supporting = feedback.missing_points.filter(p => p.importance === 'supporting')
   return (
     <div className="nr-scrim ifp-scrim" role="dialog" aria-modal="true" aria-label={tt('真実には、まだ遠い', 'Still short of the truth')}>
       <article className="ifp">
         <div className="ifp__page">
-          <header className="ifp__head">
+          <header className={`ifp__head${lang === 'en' ? ' is-en' : ''}`}>
             <h2>{tt('真実には、まだ遠い', 'Still Short of the Truth')}</h2>
             <div className="ifp__stamp" aria-label={tt(`残り ${remaining} 回`, `${remaining} left`)}>
               <span className="ifp__stamp-top">

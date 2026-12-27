@@ -9,6 +9,7 @@ import { bakedBriefing, type BriefingResult } from '../api/examine'
 import EndingScreen from '../components/EndingScreen'
 import IndictFeedbackPanel from '../components/interrogation/IndictFeedbackPanel'
 import { portraitUrl } from '../utils/portraits'
+import { useLanguage } from '../contexts/languageCtx'
 import CaseNotebookModal from '../components/notebook/CaseNotebookModal'
 import './StyleGuidePage.css'
 import Atmosphere from '../components/Atmosphere'
@@ -42,6 +43,11 @@ const MAP_NAMES: Record<string, Record<string, string>> = {
 
 export default function StyleGuidePage() {
   const navigate = useNavigate()
+  const { tt } = useLanguage()
+  const truth = tt(
+    'エレナは、休憩中に換気ダクトを通ってマーカスの楽屋に入り、真鍮の燭台で彼を殴った。内側から鍵がかかった部屋の謎は、ダクトが唯一の侵入経路だったことで解ける。ダクトの中から見つかった、E.R. と刻まれた銀のコンパクトが、動かぬ証拠だった。',
+    'During the interval Elena crawled through the ventilation duct into Marcus’s dressing room and struck him with the brass candlestick. The duct was the only way into the room locked from inside, and the silver compact engraved E.R., found in the duct, gave her away.',
+  )
   const mapId = new URLSearchParams(window.location.search).get('map')
   if (mapId && MAP_NAMES[mapId]) {
     const names = MAP_NAMES[mapId]
@@ -82,7 +88,7 @@ export default function StyleGuidePage() {
         suspectName="エレナ・ロストヴァ"
         portrait={portraitUrl('n_elena', 'resigned')}
         confession="……もう、ごまかせないみたいね。……私が、やりました。"
-        message={'エレナは、休憩中に換気ダクトを通ってマーカスの楽屋に入り、真鍮の燭台で彼を殴った。内側から鍵がかかった部屋の謎は、ダクトが唯一の侵入経路だったことで解ける。ダクトの中から見つかった、E.R. と刻まれた銀のコンパクトが、動かぬ証拠だった。'}
+        message={truth}
       />
     )
   }
@@ -92,11 +98,11 @@ export default function StyleGuidePage() {
       <EndingScreen
         suspectName="エレナ・ロストヴァ"
         defeat={{ reasons: [
-          'ジュリアン・ワイルド博士は殺人者ではありません。関連する時間帯にロビーには目撃者がいました。',
-          '「ジュリアンが楽屋でマーカスを燭台で殴った」という発言は、確立された事実と矛盾する。',
-          '銀のコンパクトミラーは換気ダクトで見つかり、エレナのものだ。',
+          tt('ジュリアン・ワイルド博士は殺人者ではありません。関連する時間帯にロビーには目撃者がいました。', 'Dr. Julian Wilde is not the killer: there were witnesses in the lobby at the time.'),
+          tt('「ジュリアンが楽屋でマーカスを燭台で殴った」という発言は、確立された事実と矛盾する。', 'The claim "Julian struck Marcus with the candlestick" contradicts the established facts.'),
+          tt('銀のコンパクトミラーは換気ダクトで見つかり、エレナのものだ。', 'The silver compact mirror was found in the duct and belongs to Elena.'),
         ] }}
-        message={'エレナは、休憩中に換気ダクトを通ってマーカスの楽屋に入り、真鍮の燭台で彼を殴った。内側から鍵がかかった部屋の謎は、ダクトが唯一の侵入経路だったことで解ける。ダクトの中から見つかった、E.R. と刻まれた銀のコンパクトが、動かぬ証拠だった。'}
+        message={truth}
       />
     )
   }
@@ -111,14 +117,14 @@ export default function StyleGuidePage() {
             feedback={{
               failure_reasons: ['wrong_culprit', 'contradiction', 'missing_required_evidence'],
               summary: '',
-              passed_points: [{ group_id: 'g1', detail: '銀のコンパクトミラーは換気ダクトで見つかり、エレナのものでした。' }],
+              passed_points: [{ group_id: 'g1', detail: tt('銀のコンパクトミラーは換気ダクトで見つかり、エレナのものでした。', 'The silver compact mirror was found in the duct and belongs to Elena.') }],
               wrong_points: [
-                { type: 'wrong_culprit', detail: 'ジュリアン・ワイルド博士は殺人者ではありません。関連する時間帯にロビーには目撃者がいました。' },
-                { type: 'contradiction', detail: '「幕間に楽屋へ行き」というあなたの主張は、既知の事実と矛盾します：ジュリアン・ワイルド博士は午後 9 時〜9 時 30 分に劇場ロビーを出ていませんでした。' },
+                { type: 'wrong_culprit', detail: tt('ジュリアン・ワイルド博士は殺人者ではありません。関連する時間帯にロビーには目撃者がいました。', 'Dr. Julian Wilde is not the killer: there were witnesses in the lobby at the time.') },
+                { type: 'contradiction', detail: tt('「幕間に楽屋へ行き」というあなたの主張は、既知の事実と矛盾します：ジュリアン・ワイルド博士は午後 9 時〜9 時 30 分に劇場ロビーを出ていませんでした。', 'Your claim that he went to the dressing room contradicts the facts: Dr. Julian Wilde never left the lobby between 9:00 and 9:30 PM.') },
               ],
               missing_points: [
-                { importance: 'required', detail: '換気ダクトはマーカスの楽屋とエレナの楽屋をつないでいる。', undiscovered_items: ['換気口の格子'] },
-                { importance: 'supporting', detail: '楽屋のドアは内部から施錠されており、押し入りの痕跡はない。' },
+                { importance: 'required', detail: tt('換気ダクトはマーカスの楽屋とエレナの楽屋をつないでいる。', 'The ventilation duct connects Marcus’s and Elena’s dressing rooms.'), undiscovered_items: [tt('換気口の格子', 'Vent grille')] },
+                { importance: 'supporting', detail: tt('楽屋のドアは内部から施錠されており、押し入りの痕跡はない。', 'The dressing-room door was locked from inside, with no sign of forced entry.') },
               ],
             }}
           />
@@ -177,7 +183,7 @@ export default function StyleGuidePage() {
 
           <div className="sg-grid">
             <div className="sg-casefile">
-              <CaseFileCard briefing={sampleBriefing} photoUrl={dressing} photoCaption="Marcus's Dressing Room" />
+              <CaseFileCard briefing={sampleBriefing} photoUrl={dressing} photoCaption="Marcus’s Dressing Room" />
               <Stamp>証拠に追加済み</Stamp>
             </div>
 
