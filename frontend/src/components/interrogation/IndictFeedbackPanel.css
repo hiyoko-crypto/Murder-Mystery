@@ -26,7 +26,6 @@
 
 .ifp__head {
   position: relative;
-  z-index: 1;
   display: flex;
   justify-content: center;
   padding: 0 150px;
@@ -96,8 +95,6 @@
 }
 
 .ifp__body {
-  position: relative;
-  z-index: 1;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -145,7 +142,7 @@
   font-size: 0.88rem;
 }
 
-/* what was wrong: pale red / what was missing: beige / what was right: pale gold */
+/* what was wrong: pale red / missing and would-have-helped: beige / what was right: pale gold */
 .ifp__block.is-wrong { border-color: rgba(166, 40, 30, 0.45); border-left-color: #a6281e; background: rgba(214, 120, 110, 0.2); }
 .ifp__block.is-wrong h3 { color: #8c2218; }
 .ifp__block.is-missing { border-left-color: #6b5636; background: rgba(120, 92, 56, 0.1); }
@@ -156,8 +153,6 @@
 .ifp__block.is-passed h3 { color: #7d5f17; }
 
 .ifp__foot {
-  position: relative;
-  z-index: 1;
   display: flex;
   justify-content: center;
   margin-top: 18px;

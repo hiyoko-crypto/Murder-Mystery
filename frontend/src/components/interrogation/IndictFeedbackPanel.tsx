@@ -22,8 +22,8 @@ function PointList({ className, title, points }: { className: string; title: str
   )
 }
 
-/** The indictment was turned down but the case goes on: an open notebook in the middle of the screen says what was
- *  wrong, what was missing and what was right. No scores. */
+/** The indictment was turned down but the case goes on: a sheet of paper in the middle of the screen says what was
+ *  wrong, what was missing and what was right, with the indictments left stamped in the corner. No scores. */
 export default function IndictFeedbackPanel({ feedback, max, remaining, onClose }: {
   feedback: IndictFeedback
   max: number

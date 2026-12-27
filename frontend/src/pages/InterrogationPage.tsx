@@ -200,7 +200,7 @@ export default function InterrogationPage() {
         deliverReply({ role: 'suspect', text: tt('…（推理をうまく読み取れませんでした。もう一度、起訴を確定してください）', '…(The reasoning could not be read. Please file the indictment again.)') })
         return
       }
-      setAttempts({ max: res.max_attempts, used: res.attempts_used, remaining: res.remaining_attempts, status: res.game_status })
+      setAttempts({ max: res.max_attempts, remaining: res.remaining_attempts })
 
       if (res.won) {
         appendHistory({

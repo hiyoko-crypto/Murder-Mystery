@@ -16,7 +16,7 @@ const PEN_SEGMENTS: PenSegment[] = [
 const PEN_SHAPE = penOutline(PEN_START, PEN_SEGMENTS, 2.8)
 const PEN_LINE = penCenterline(PEN_START, PEN_SEGMENTS)
 
-/** A note clipped to the case list: how many times the detective may file an indictment. */
+/** A note laid on the case list: how many times the detective may file an indictment. */
 export default function DifficultyCard({ value, onChange, disabled }: {
   value: Difficulty
   onChange: (d: Difficulty) => void

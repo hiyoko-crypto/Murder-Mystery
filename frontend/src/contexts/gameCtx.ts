@@ -1,14 +1,11 @@
 import { createContext, useContext } from 'react'
 import type { Message } from '../types'
-import type { GameStatus } from '../api/examine'
 import type { Difficulty } from '../utils/difficulty'
 
-/** Indictments: how many the case allows, how many are used, and whether it is decided. */
+/** Indictments: how many the case allows and how many are left. */
 export interface Attempts {
   max: number
-  used: number
   remaining: number
-  status: GameStatus
 }
 
 interface GameContextValue {

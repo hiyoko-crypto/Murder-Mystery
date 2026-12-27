@@ -6,7 +6,6 @@ import { useCaseNotes } from './caseNotesCtx'
 import { isRevealed, markRevealed, resetProgress } from '../utils/gameProgress'
 import { attemptsFor, loadDifficulty, saveDifficulty, type Difficulty } from '../utils/difficulty'
 import type { Message } from '../types'
-import type { GameStatus } from '../api/examine'
 
 interface StateResponse {
   available_locations?: { id: string; item_ids?: string[] }[]
@@ -14,7 +13,6 @@ interface StateResponse {
   max_indict_attempts?: number
   indict_attempts_used?: number
   remaining_attempts?: number
-  game_status?: GameStatus
 }
 
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -30,7 +28,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [difficulty, setDifficultyState] = useState<Difficulty>(loadDifficulty)
   const [attempts, setAttempts] = useState<Attempts>(() => {
     const max = attemptsFor(loadDifficulty())
-    return { max, used: 0, remaining: max, status: 'playing' }
+    return { max, remaining: max }
   })
 
   const setDifficulty = useCallback((d: Difficulty) => {
@@ -53,8 +51,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // Older backends do not send the counts: keep what we have
     if (data.max_indict_attempts !== undefined) {
       const max = data.max_indict_attempts
-      const used = data.indict_attempts_used ?? 0
-      setAttempts({ max, used, remaining: data.remaining_attempts ?? Math.max(0, max - used), status: data.game_status ?? 'playing' })
+      setAttempts({ max, remaining: data.remaining_attempts ?? Math.max(0, max - (data.indict_attempts_used ?? 0)) })
     }
   }, [])
 
