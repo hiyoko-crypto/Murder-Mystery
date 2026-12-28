@@ -7,12 +7,13 @@ or inject your own ``model_callable`` for another provider/local model.
 Minimal example
 ---------------
 
-    from auto_sceneraio import generate_scenario
+    from auto_scenario import generate_scenario
+    from prompt import MY_PROMPT
 
     result = generate_scenario(
-        prompt=GENERATOR_PROMPT,                 # your prompt string
+        prompt=MY_PROMPT,                        # prompt.py system prompt
         input_file="seed_scenario.json",         # input JSON to be filled/extended
-        template="backend_template.json",       # required output JSON structure
+        template_json="backend_template.json",   # required output JSON structure
         output_path="generated_scenario.json",
         model="qwen-plus",
         base_url="https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
@@ -123,6 +124,22 @@ def _extract_response_text(response: Any) -> str:
         "Could not extract text from model response. Return a string, a dict with "
         "'content'/'text', or an OpenAI-compatible chat completion response."
     )
+
+
+def _extract_finish_reason(response: Any) -> Optional[str]:
+    """Return an OpenAI-style finish reason when the response provides one."""
+    try:
+        reason = response.choices[0].finish_reason
+    except (AttributeError, IndexError, KeyError, TypeError):
+        if isinstance(response, Mapping):
+            choices = response.get("choices")
+            if choices and isinstance(choices[0], Mapping):
+                reason = choices[0].get("finish_reason")
+            else:
+                reason = None
+        else:
+            reason = None
+    return reason if isinstance(reason, str) else None
 
 
 def _parse_json_response(text: str) -> Any:
@@ -275,6 +292,7 @@ def generate_scenario(
     input_file: JSONLike,
     template_json: JSONLike,
     *,
+    seed_text: Optional[str] = None,
     example_json: Optional[JSONLike] = None,
     output_path: Optional[Union[str, Path]] = None,
     model: str = "qwen-plus",
@@ -297,8 +315,11 @@ def generate_scenario(
     prompt:
         Your already-defined system prompt as a string.
     input_file:
-        Seed/input JSON, either a dict/list, JSON string, or file path.
+        Existing scenario/input JSON, either a dict/list, JSON string, or file path.
         Its full content is sent to the model.
+    seed_text:
+        Optional plain-text scenario premise and design requirements. This is
+        sent separately from the input JSON so prose seed files need not be JSON.
     template_json:
         Desired output JSON structure, either a dict/list or JSON file path.
         Every object key in this template is required in the model output.
@@ -321,6 +342,8 @@ def generate_scenario(
     """
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("prompt must be a non-empty string")
+    if seed_text is not None and (not isinstance(seed_text, str) or not seed_text.strip()):
+        raise ValueError("seed_text must be a non-empty string when provided")
     if max_retries < 0:
         raise ValueError("max_retries must be >= 0")
 
@@ -343,6 +366,8 @@ def generate_scenario(
         "input_file_json": source_data,
         "required_output_template_json": template_data,
     }
+    if seed_text is not None:
+        payload["scenario_seed_text"] = seed_text.strip()
     if example_data is not None:
         payload["valid_format_example_json"] = example_data
         payload["example_note"] = (
@@ -351,8 +376,10 @@ def generate_scenario(
 
     user_message = (
         "Generate the completed scenario using the system instructions.\n\n"
-        "The following JSON contains the source file and output template.\n"
-        "Treat the source file as the scenario data to work from, and the template as the required output shape.\n\n"
+        "The following JSON contains the existing scenario data, required output template, "
+        "and optional plain-text scenario seed.\n"
+        "Preserve established facts in the input JSON. Use scenario_seed_text as the premise "
+        "and design requirements for completing the scenario; use the template as the required output shape.\n\n"
         + _json_text(payload)
     )
 
@@ -379,17 +406,12 @@ def generate_scenario(
     for attempt in range(max_retries + 1):
         try:
             response = caller(messages=messages, **call_kwargs)
-            raw_output = response.choices[0].message.content
+            last_text = _extract_response_text(response)
+            finish_reason = _extract_finish_reason(response)
 
             print("========== RAW MODEL OUTPUT ==========")
-            print(repr(raw_output))
-            print("========== FINISH REASON =============")
-            print(response.choices[0].finish_reason)
-            
-            last_text = _extract_response_text(response)
-            finish_reason = response.choices[0].finish_reason
-
-            print("Finish reason:", finish_reason)
+            print(repr(last_text))
+            print("Finish reason:", finish_reason or "not provided")
             print("Output length:", len(last_text))
 
             if finish_reason == "length":
@@ -451,24 +473,51 @@ auto_generate_scenario = generate_scenario
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Generate a scenario JSON with an LLM.")
-    parser.add_argument("--prompt-file", required=True, help="UTF-8 text file containing the prompt")
+    parser = argparse.ArgumentParser(description="Generate a scenario JSON using prompt.py and an LLM.")
     parser.add_argument("--input", required=True, help="Input/seed scenario JSON")
+    parser.add_argument("--seed-file", help="Optional UTF-8 text file with the scenario premise and requirements")
     parser.add_argument("--template", required=True, help="Required output JSON template")
     parser.add_argument("--example", help="Optional valid example JSON")
     parser.add_argument("--output", required=True, help="Output scenario JSON path")
-    parser.add_argument("--model", default="qwen-plus")
-    parser.add_argument("--base-url", default=None)
-    parser.add_argument("--api-key-env", default=None)
+    parser.add_argument(
+        "--model",
+        required=True,
+        help="Model name exposed by the server (set vLLM --served-model-name to match)",
+    )
+    parser.add_argument(
+        "--base-url",
+        default="http://127.0.0.1:8000/v1",
+        help="OpenAI-compatible API URL, e.g. http://127.0.0.1:8000/v1 for vLLM",
+    )
+    parser.add_argument(
+        "--api-key-env",
+        default="OPENAI_API_KEY",
+        help="Environment variable containing the API key (vLLM may use any non-empty value)",
+    )
     parser.add_argument("--temperature", type=float, default=0.2)
     parser.add_argument("--max-tokens", type=int, default=16000)
     parser.add_argument("--max-retries", type=int, default=2)
+    parser.add_argument(
+        "--no-json-mode",
+        dest="json_mode",
+        action="store_false",
+        help="Do not send response_format=json_object (use if the vLLM model/server rejects it)",
+    )
+    parser.set_defaults(json_mode=True)
     args = parser.parse_args()
 
-    prompt_text = Path(args.prompt_file).read_text(encoding="utf-8")
+    try:
+        from prompt import MY_PROMPT
+    except ImportError as exc:
+        raise ImportError(
+            "Could not import MY_PROMPT from prompt.py. Keep prompt.py beside "
+            "auto_scenario.py and define MY_PROMPT there."
+        ) from exc
+
     generated = generate_scenario(
-        prompt=prompt_text,
+        prompt=MY_PROMPT,
         input_file=args.input,
+        seed_text=(Path(args.seed_file).read_text(encoding="utf-8") if args.seed_file else None),
         template_json=args.template,
         example_json=args.example,
         output_path=args.output,
@@ -478,6 +527,7 @@ if __name__ == "__main__":
         temperature=args.temperature,
         max_tokens=args.max_tokens,
         max_retries=args.max_retries,
+        json_mode=args.json_mode,
     )
     print(f"Generated scenario written to: {args.output}")
     print(f"Top-level keys: {list(generated) if isinstance(generated, dict) else 'array root'}")

@@ -10,9 +10,12 @@ if there is null input, more than 32b model may work. if there are some beautifu
 import os
 import json
 import argparse
-from auto_sceneraio import generate_scenario
+from pathlib import Path
+from auto_scenario import generate_scenario
 from validator import validate_scenario
 from prompt import MY_PROMPT
+
+SCENARIOS_DIR = Path(__file__).resolve().parents[1]
 
 def ensure_valid_input_json(input_path: str) -> None:
     """Create an empty JSON file ({}) if the target file does not exist or is empty."""
@@ -53,7 +56,7 @@ def parse_args():
     parser.add_argument(
         "--file-dir",
         type=str,
-        default="scenarios/auto/",
+        default=str(SCENARIOS_DIR / "auto"),
         help="Directory containing input and output scenario files.",
     )
     parser.add_argument(
@@ -71,7 +74,7 @@ def parse_args():
     parser.add_argument(
         "--data-dir",
         type=str,
-        default="scenarios/data/",
+        default=str(SCENARIOS_DIR / "data"),
         help="Directory containing template and example JSON files.",
     )
     parser.add_argument(
@@ -86,19 +89,25 @@ def parse_args():
         default=None,
         help="Optional example JSON filename (e.g., the_final_act.json).",
     )
+    parser.add_argument(
+        "--seed-file",
+        type=str,
+        default=None,
+        help="Optional UTF-8 text file in --data-dir containing the scenario premise and requirements.",
+    )
 
     # 2. Model and API configuration arguments
     parser.add_argument(
         "--model",
         type=str,
-        default="qwen3-32b",
-        help="Model name (e.g., qwen3-32b or Qwen/Qwen2.5-7B).",
+        required=True,
+        help="Model name exposed by the API server (match vLLM --served-model-name).",
     )
     parser.add_argument(
         "--base-url",
         type=str,
-        default="https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
-        help="API base URL (use http://localhost:11434/v1 for local Ollama/vLLM).",
+        default="http://127.0.0.1:8000/v1",
+        help="OpenAI-compatible API base URL (default is local vLLM).",
     )
     parser.add_argument(
         "--api-key",
@@ -109,8 +118,13 @@ def parse_args():
     parser.add_argument(
         "--api-key-env",
         type=str,
-        default="DASHSCOPE_API_KEY",
+        default="OPENAI_API_KEY",
         help="Environment variable name storing the API key.",
+    )
+    parser.add_argument(
+        "--no-json-mode",
+        action="store_true",
+        help="Disable response_format=json_object if the model/server does not support it.",
     )
 
     # 3. Validator behavior arguments
@@ -126,18 +140,6 @@ def parse_args():
 def main():
     args = parse_args()
 
-    # Resolve API key: prioritize --api-key and write it to the target env var for generate_scenario
-    if args.api_key is not None:
-        os.environ[args.api_key_env] = args.api_key
-    elif not os.getenv(args.api_key_env):
-        # Fallback to "EMPTY" for local endpoints when no API key is provided
-        if "localhost" in args.base_url or "127.0.0.1" in args.base_url:
-            os.environ[args.api_key_env] = "EMPTY"
-        else:
-            raise ValueError(
-                f"API key not found. Provide --api-key or set the {args.api_key_env} environment variable."
-            )
-
     # Safely join file paths
     input_path = os.path.join(args.file_dir, args.input_file)
     output_path = os.path.join(args.file_dir, args.output_file)
@@ -145,6 +147,12 @@ def main():
     example_path = (
         os.path.join(args.data_dir, args.example_file) if args.example_file else None
     )
+    seed_text = None
+    if args.seed_file:
+        seed_path = os.path.join(args.data_dir, args.seed_file)
+        seed_text = Path(seed_path).read_text(encoding="utf-8")
+        if not seed_text.strip():
+            raise ValueError(f"Seed file '{seed_path}' is empty.")
 
     # Check if input JSON is missing or empty; if so, initialize {}
     ensure_valid_input_json(input_path)
@@ -154,12 +162,14 @@ def main():
         prompt=MY_PROMPT,
         input_file=input_path,
         template_json=template_path,
+        seed_text=seed_text,
         example_json=example_path,
         output_path=output_path,
         model=args.model,
-        base_url=args.base_url,
+        api_key=args.api_key,
         api_key_env=args.api_key_env,
-        model_kwargs={"reasoning_effort": "none"}
+        base_url=args.base_url,
+        json_mode=not args.no_json_mode,
     )
 
     # Ensure the generated JSON is saved to disk if generate_scenario returns a dict without writing
