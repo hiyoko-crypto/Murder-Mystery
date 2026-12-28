@@ -1,4 +1,4 @@
-const BASE = (import.meta as any).env?.VITE_API_URL ?? ''
+const BASE = import.meta.env.VITE_API_URL ?? ''
 
 export interface ApiSuspect {
   id: string
@@ -24,11 +24,16 @@ export interface ApiItem {
 }
 
 export interface ApiScenario {
+  scenarioId: string
   suspects: ApiSuspect[]
   locations: ApiLocation[]
   items: ApiItem[]
   victim: { id: string; name: string; description: string } | null
+  /** clue id -> place it opens (REVEALS edges); the screen announces these itself */
+  reveals: Record<string, string>
   displayNamesJa?: Record<string, string>
+  /** Time of the murder as the scenario states it (public: it is in the case summary), e.g. "approximately 9:05 PM" */
+  murderTime?: string
 }
 
 // Keyword → emoji table: first match wins, checked against lowercased (name + description)
@@ -67,7 +72,6 @@ const KEYWORD_EMOJI: Array<[string[], string]> = [
   [['money', 'cash', 'coin', '金', '現金', 'コイン'],         '💰'],
 ]
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function emojiForItem(labels: string[], name: string, description: string): string {
   const text = `${name} ${description}`.toLowerCase()
   for (const [keywords, emoji] of KEYWORD_EMOJI) {
@@ -78,27 +82,56 @@ function emojiForItem(labels: string[], name: string, description: string): stri
   return '📦'
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function parseKgFormat(raw: any): ApiScenario {
+// The scenario JSON as the backend serves it (only the fields this screen reads).
+interface RawNode {
+  id: string
+  labels?: string[]
+  properties?: {
+    name?: string
+    bio?: string
+    alibi_claim?: string
+    guilty?: boolean
+    description?: string
+    room_description?: string
+    significance?: string
+    initially_available?: boolean
+  }
+}
+
+interface RawEdge {
+  from: string
+  to: string
+  rel: string
+}
+
+interface RawScenario {
+  scenario_id?: string
+  knowledge_graph?: { nodes: RawNode[]; edges: RawEdge[] }
+  display_names_ja?: Record<string, string>
+  examine_rules?: { locations?: Record<string, { unlock_from_item?: string | null }> }
+  murder_details?: { time_of_murder?: string }
+}
+
+function parseKgFormat(raw: RawScenario & { knowledge_graph: NonNullable<RawScenario['knowledge_graph']> }): ApiScenario {
   const kg = raw.knowledge_graph
   const displayNamesJa: Record<string, string> = raw.display_names_ja ?? {}
 
-  const nodeMap: Record<string, any> = {}
+  const nodeMap: Record<string, RawNode> = {}
   for (const n of kg.nodes) nodeMap[n.id] = n
 
-  const suspectNodes: any[] = kg.nodes.filter((n: any) => n.labels?.includes('Suspect'))
-  const locationNodes: any[] = kg.nodes.filter((n: any) => n.labels?.includes('Location'))
-  const itemNodes: any[] = kg.nodes.filter(
-    (n: any) =>
+  const suspectNodes: RawNode[] = kg.nodes.filter((n: RawNode) => n.labels?.includes('Suspect'))
+  const locationNodes: RawNode[] = kg.nodes.filter((n: RawNode) => n.labels?.includes('Location'))
+  const itemNodes: RawNode[] = kg.nodes.filter(
+    (n: RawNode) =>
       n.labels?.some((l: string) => ['Item', 'MurderWeapon', 'Evidence'].includes(l)) &&
       !n.labels?.includes('Location') &&
       !n.labels?.includes('Character'),
   )
-  const victimNode = kg.nodes.find((n: any) => n.labels?.includes('Victim'))
+  const victimNode = kg.nodes.find((n: RawNode) => n.labels?.includes('Victim'))
 
   // Crime scene = first initially-available location
   const crimeSceneId =
-    locationNodes.find((l: any) => l.properties?.initially_available)?.id ??
+    locationNodes.find((l: RawNode) => l.properties?.initially_available)?.id ??
     locationNodes[0]?.id
 
   // Suspect → alibi location: HAS_ALIBI first, then WAS_IN
@@ -130,21 +163,34 @@ function parseKgFormat(raw: any): ApiScenario {
     }
   }
 
+  // A clue can open a place in two ways: a REVEALS edge, or the place's own
+  // unlock_from_item rule (examine_rules). Both are read here.
+  const reveals: Record<string, string> = {}
+  for (const edge of kg.edges) {
+    if (edge.rel === 'REVEALS') reveals[edge.from] = edge.to
+  }
+  const rules = (raw.examine_rules?.locations ?? {}) as Record<string, { unlock_from_item?: string | null }>
+  for (const [locId, rule] of Object.entries(rules)) {
+    if (rule?.unlock_from_item) reveals[rule.unlock_from_item] = locId
+  }
+
   return {
-    suspects: suspectNodes.map((s: any) => ({
+    scenarioId: raw.scenario_id ?? '',
+    reveals,
+    suspects: suspectNodes.map((s: RawNode) => ({
       id: s.id,
       name: s.properties?.name ?? s.id,
       description: s.properties?.bio ?? '',
       alibi: s.properties?.alibi_claim ?? '',
       guilty: s.properties?.guilty ?? false,
     })),
-    locations: locationNodes.map((l: any) => ({
+    locations: locationNodes.map((l: RawNode) => ({
       id: l.id,
       name: l.properties?.name ?? l.id,
       description: l.properties?.room_description ?? l.properties?.description ?? '',
       suspects: locSuspects[l.id] ?? [],
     })),
-    items: itemNodes.map((item: any) => ({
+    items: itemNodes.map((item: RawNode) => ({
       id: item.id,
       name: item.properties?.name ?? item.id,
       description: item.properties?.description ?? item.properties?.significance ?? '',
@@ -159,15 +205,16 @@ function parseKgFormat(raw: any): ApiScenario {
         }
       : null,
     displayNamesJa,
+    murderTime: raw.murder_details?.time_of_murder,
   }
 }
 
 export async function fetchScenario(): Promise<ApiScenario> {
   const res = await fetch(`${BASE}/scenario`, { signal: AbortSignal.timeout(3000) })
   if (!res.ok) throw new Error(`scenario fetch failed: ${res.status}`)
-  const raw = await res.json()
-  if (raw.knowledge_graph) return parseKgFormat(raw)
-  return raw as ApiScenario
+  const raw = (await res.json()) as RawScenario
+  if (raw.knowledge_graph) return parseKgFormat({ ...raw, knowledge_graph: raw.knowledge_graph })
+  return { scenarioId: raw.scenario_id ?? '', ...raw } as ApiScenario
 }
 
 export interface ScenarioListEntry {
@@ -182,11 +229,11 @@ export async function fetchScenarioList(): Promise<ScenarioListEntry[]> {
   return res.json()
 }
 
-export async function selectScenario(scenarioId: string): Promise<void> {
+export async function selectScenario(scenarioId: string, maxIndictAttempts?: number): Promise<void> {
   const res = await fetch(`${BASE}/select_scenario`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ scenario_id: scenarioId }),
+    body: JSON.stringify({ scenario_id: scenarioId, max_indict_attempts: maxIndictAttempts }),
   })
   if (!res.ok) throw new Error(`select_scenario failed: ${res.status}`)
 }

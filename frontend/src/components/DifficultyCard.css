@@ -1,0 +1,120 @@
+/* The difficulty note: a small torn sheet laid on the bottom of the right page */
+
+.diff {
+  position: absolute;
+  right: 4.5%;
+  bottom: 15%;
+  width: 72%;
+  padding: 5% 4% 3.5%;
+  color: var(--nr-ink);
+  text-align: center;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+  transform: translateZ(9px) rotate(1.4deg);
+  animation: nr-fade-in 0.6s ease-out 0.2s both;
+}
+
+/* the sheet itself: paper texture cut to an uneven, torn edge (the shadow is on .diff, so it follows the cut) */
+.diff::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('../assets/paper/paper.webp') center / cover no-repeat;
+  clip-path: polygon(0% 0.8%, 5% 0.4%, 10% 1.5%, 15% 0.3%, 20% 1.3%, 25% 0.9%, 30% 0.2%, 35% 1.2%, 40% 0.2%, 45% 1.1%, 50% 0.3%, 55% 0.3%, 60% 1.0%, 65% 1.9%, 70% 0.4%, 75% 0.6%, 80% 1.5%, 85% 2.2%, 90% 1.4%, 95% 1.0%, 100% 2.2%, 97.8% 8%, 99.6% 16%, 98.3% 24%, 98.0% 32%, 98.0% 40%, 98.4% 48%, 99.5% 56%, 98.1% 64%, 99.0% 72%, 99.1% 80%, 98.5% 88%, 100% 98.3%, 95% 97.2%, 90% 97.2%, 85% 97.6%, 80% 98.6%, 75% 98.0%, 70% 97.8%, 65% 98.4%, 60% 98.1%, 55% 97.8%, 50% 98.8%, 45% 98.6%, 40% 97.6%, 35% 98.4%, 30% 98.3%, 25% 99.0%, 20% 98.7%, 15% 97.7%, 10% 99.3%, 5% 97.4%, 0% 98.0%, 1.8% 92%, 0.4% 84%, 1.2% 76%, 0.2% 68%, 1.6% 60%, 1.8% 52%, 1.4% 44%, 2.0% 36%, 0.8% 28%, 1.6% 20%, 1.4% 12%);
+}
+
+.diff__title {
+  font-family: var(--nr-font-headline);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+}
+
+.diff__note {
+  margin: 2px 0 8px;
+  font-size: 0.68rem;
+  color: var(--nr-ink-soft);
+}
+
+.diff__options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.diff__option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px 4px;
+  background: transparent;
+  border: 0;
+  color: var(--nr-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.diff__option + .diff__option {
+  border-left: 1px solid rgba(42, 31, 20, 0.3);
+}
+
+.diff__option b {
+  font-size: 0.95rem;
+}
+
+.diff__count {
+  font-size: 0.7rem;
+  color: var(--nr-ink-soft);
+}
+
+.diff__gavels {
+  display: flex;
+  gap: 2px;
+  min-height: 20px;
+  color: #5a4a36;
+  opacity: 0.55;
+}
+
+.diff__option:hover:not(:disabled) .diff__gavels {
+  opacity: 0.85;
+}
+
+/* the chosen one is circled in pen, as if marked by hand (drawn in as it is chosen) */
+.diff__pen {
+  position: absolute;
+  inset: -4px -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 8px);
+  overflow: visible;
+  pointer-events: none;
+  transform: rotate(-2deg);
+}
+
+/* the ink: a filled shape (thick in the middle, thin at the tail), revealed by a white line drawn through the mask */
+.diff__pen > path {
+  fill: #8f2418;
+}
+
+.diff__pen mask path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 10;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  animation: diff-pen 0.5s ease-out both;
+}
+
+@keyframes diff-pen {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diff__pen mask path { animation: none; }
+}
+
+.diff__option.is-chosen .diff__gavels {
+  opacity: 1;
+  color: #3a2c1b;
+}

@@ -1,0 +1,56 @@
+.cfd {
+  position: relative;
+}
+
+/* ── Desk clutter under the case file (photographed paper props) ── */
+
+.desk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cfd > :not(.desk) {
+  position: relative;
+  z-index: 1;
+}
+
+.desk__sheet {
+  position: absolute;
+  width: 78%;
+  height: 92%;
+  background: url('../assets/paper/paper.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5)) brightness(0.88);
+}
+
+.desk__sheet--a { top: 26px; left: -34px; transform: rotate(-4.5deg); }
+.desk__sheet--b { top: -10px; right: -40px; transform: rotate(3.5deg); }
+
+.desk__envelope {
+  position: absolute;
+  left: -140px;
+  bottom: -84px;
+  width: 250px;
+  height: 170px;
+  background: url('../assets/paper/envelope.webp') center / contain no-repeat;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+  transform: rotate(-7deg);
+  z-index: 0;
+}
+
+.desk__note {
+  position: absolute;
+  right: -120px;
+  bottom: -74px;
+  width: 210px;
+  height: 148px;
+  background: url('../assets/paper/note.webp') center / contain no-repeat;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+  transform: rotate(5deg);
+  z-index: 0;
+}
+
+@media (max-width: 900px) {
+  .desk__envelope,
+  .desk__note { display: none; }
+}

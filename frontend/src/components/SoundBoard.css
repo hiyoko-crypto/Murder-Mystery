@@ -1,0 +1,39 @@
+.sb {
+  width: min(900px, 100%);
+  margin: 40px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sb__note {
+  margin: 0;
+  color: var(--nr-text-dim);
+  font-size: 0.9rem;
+}
+
+.sb__row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--nr-gold-faint);
+}
+
+.sb__where {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sb__where span {
+  color: var(--nr-text-faint);
+  font-size: 0.8rem;
+}
+
+.sb__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

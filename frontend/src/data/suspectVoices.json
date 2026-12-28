@@ -1,0 +1,142 @@
+{
+  "n_elena": {
+    "ja": {
+      "accused": "……なぜ、そんなことをおっしゃるの？",
+      "exasperated": [
+        "……お気は済みまして？ 探偵さん。",
+        "証拠もなく人を疑うなんて、あんまりだわ。",
+        "本当に……時間の無駄だったわね。"
+      ],
+      "confess": "……もう、ごまかせないみたいね。……私が、やりました。"
+    },
+    "en": {
+      "accused": "…Why would you say such a thing?",
+      "exasperated": [
+        "…Are you quite satisfied, Detective?",
+        "To accuse a woman without evidence… how unkind.",
+        "Honestly… what a waste of time."
+      ],
+      "confess": "…I suppose there is no use pretending any longer. …I did it."
+    }
+  },
+  "n_julian": {
+    "ja": {
+      "accused": "……何を根拠に、私がそのようなことを？ 聞かせていただきたいものですな。",
+      "exasperated": [
+        "……お気は済みましたかな、探偵殿。",
+        "証拠もなく人を疑うものではありませんぞ。",
+        "やれやれ……とんだ時間の浪費だ。"
+      ],
+      "confess": "……もはや、言い逃れはできないようだ。……私が、やったのだよ。"
+    },
+    "en": {
+      "accused": "…On what grounds do you accuse me? I should like to hear them.",
+      "exasperated": [
+        "…Are you quite done, Detective?",
+        "One does not accuse a man without evidence.",
+        "Tsk… what a waste of my time."
+      ],
+      "confess": "…It seems I can no longer talk my way out of this. …I did it."
+    }
+  },
+  "n_leo": {
+    "ja": {
+      "accused": "……はあ？ なんで俺なんだよ。何を根拠に言ってやがる。",
+      "exasperated": [
+        "……気は済んだかよ、探偵さん。",
+        "証拠もねえのに人を疑うもんじゃねえぞ。",
+        "ったく……時間の無駄だったな。"
+      ],
+      "confess": "……ちっ、もう隠せねえか。……俺が、やったんだ。"
+    },
+    "en": {
+      "accused": "…Huh? Why me? What's your proof?",
+      "exasperated": [
+        "…Satisfied now, Detective?",
+        "You don't go accusing a man with nothing to show.",
+        "Damn… what a waste of time."
+      ],
+      "confess": "…Tch. No hiding it now, is there. …It was me."
+    }
+  },
+  "n_logic": {
+    "ja": {
+      "accused": "……その結論に至った根拠を、提示してください。",
+      "exasperated": [
+        "……結論に飛躍があります。もう十分でしょうか。",
+        "証拠のない告発は、論理的ではありません。",
+        "非効率でした。時間の無駄です。"
+      ],
+      "confess": "……論理的に反証できません。……実行したのは、私です。"
+    },
+    "en": {
+      "accused": "…Please present the grounds for that conclusion.",
+      "exasperated": [
+        "…Your conclusion leaps ahead of the facts. Are we finished?",
+        "An accusation without evidence is not logical.",
+        "That was inefficient. A waste of time."
+      ],
+      "confess": "…I cannot refute it logically. …I am the one who did it."
+    }
+  },
+  "n_muse": {
+    "ja": {
+      "accused": "えっ……どうしてそう思うの？ 面白い発想だけど、根拠は？",
+      "exasperated": [
+        "……気は済んだ？ 探偵さん。",
+        "証拠もないのに疑うなんて、ひどいなあ。",
+        "もう、時間がもったいないよ。"
+      ],
+      "confess": "……あーあ、バレちゃったか。……やったのは、わたしだよ。"
+    },
+    "en": {
+      "accused": "Oh… why would you think that? Interesting idea, but what's your proof?",
+      "exasperated": [
+        "…Feeling better now, Detective?",
+        "Accusing someone with no evidence… that's a bit cruel.",
+        "Honestly, what a waste of time."
+      ],
+      "confess": "…Ah, you got me. …It was me."
+    }
+  },
+  "n_guardia": {
+    "ja": {
+      "accused": "……何を根拠にそう判断した。説明を求める。",
+      "exasperated": [
+        "……満足したか、探偵。",
+        "証拠なき告発は、受理できない。",
+        "時間の浪費だ。以後、慎め。"
+      ],
+      "confess": "……弁明の余地はない。……実行したのは、私だ。"
+    },
+    "en": {
+      "accused": "…On what basis did you conclude that? Explain.",
+      "exasperated": [
+        "…Satisfied, Detective?",
+        "An accusation without evidence cannot be accepted.",
+        "A waste of time. Be more careful."
+      ],
+      "confess": "…There is no defense. …I carried it out."
+    }
+  },
+  "n_nexus": {
+    "ja": {
+      "accused": "えっ……どうしてそのようにお考えになったのですか？",
+      "exasperated": [
+        "……お気は済みましたか、探偵さん。",
+        "証拠もなくお疑いになるのは、感心しませんね。",
+        "お時間を無駄にしてしまいましたね。"
+      ],
+      "confess": "……もう、お隠しできないようです。……私が、いたしました。"
+    },
+    "en": {
+      "accused": "Oh… may I ask why you think so?",
+      "exasperated": [
+        "…Are you satisfied, Detective?",
+        "Accusing someone without evidence is not very kind.",
+        "We have wasted your time, I'm afraid."
+      ],
+      "confess": "…I can no longer hide it, it seems. …It was I."
+    }
+  }
+}

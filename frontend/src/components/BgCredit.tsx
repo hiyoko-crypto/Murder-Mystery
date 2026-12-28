@@ -1,4 +1,4 @@
-import { useScenario } from '../contexts/ScenarioContext'
+import { useScenario } from '../contexts/scenarioCtx'
 import './BgCredit.css'
 
 /** Unobtrusive "Photo by X on Unsplash" corner credit text.

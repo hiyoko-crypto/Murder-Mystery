@@ -1,0 +1,58 @@
+.ib {
+  width: min(1100px, 100%);
+  margin: 32px auto 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ib__scene {
+  padding: 18px 22px;
+}
+
+.ib__note {
+  margin: 4px 0 12px;
+  color: var(--nr-text-dim);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.ib__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.ib__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--nr-text-dim);
+  text-decoration: none;
+}
+
+.ib__img {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--nr-gold-line);
+}
+
+.ib__img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ib__item:hover .ib__img {
+  border-color: var(--nr-gold-bright);
+}
+
+.ib__label {
+  font-size: 0.72rem;
+  word-break: break-all;
+}

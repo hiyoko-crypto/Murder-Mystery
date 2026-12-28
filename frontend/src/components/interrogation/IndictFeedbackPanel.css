@@ -1,0 +1,185 @@
+.ifp-scrim {
+  z-index: 70;
+}
+
+/* One sheet of paper written on: the photographed paper, torn edges, a little askew */
+.ifp {
+  position: relative;
+  width: min(900px, 100%);
+  max-height: 100%;
+  display: flex;
+  background: url('../../assets/paper/paper.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.7));
+  transform: rotate(-0.6deg);
+  animation: nr-fade-up 0.4s ease-out both;
+}
+
+.ifp__page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 58px 84px 50px;
+  color: #231a10;
+}
+
+.ifp__head {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 0 150px;
+}
+
+/* the English title is longer: a size that still fits on one line beside the stamp */
+.ifp__head.is-en h2 {
+  font-size: 1.85rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.ifp__head h2 {
+  font-family: var(--nr-font-headline);
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+/* how many indictments are left: an ink stamp pressed into the corner */
+.ifp__stamp {
+  position: absolute;
+  top: -18px;
+  right: -22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 14px 5px;
+  border: 2px solid rgba(143, 36, 24, 0.85);
+  border-radius: 6px;
+  outline: 1px solid rgba(143, 36, 24, 0.55);
+  outline-offset: 2px;
+  color: #8f2418;
+  background: rgba(143, 36, 24, 0.05);
+  mix-blend-mode: multiply;
+  transform: rotate(4deg);
+}
+
+.ifp__stamp-top {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
+}
+
+.ifp__stamp-top small {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.ifp__stamp-top b {
+  font-family: var(--nr-font-headline);
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+.ifp__stamp-gavels {
+  display: flex;
+  gap: 4px;
+}
+
+.ifp__stamp-gavels .is-used {
+  opacity: 0.25;
+}
+
+.ifp__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 18px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+}
+
+.ifp__block {
+  padding: 12px 20px 14px;
+  border: 1px solid rgba(90, 66, 36, 0.3);
+  border-left-width: 5px;
+  border-radius: 6px;
+}
+
+.ifp__block h3 {
+  margin-bottom: 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ifp__block ul {
+  list-style: none;
+}
+
+.ifp__block li {
+  position: relative;
+  padding-left: 1.1em;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.ifp__block li::before {
+  content: '•';
+  position: absolute;
+  left: 0.15em;
+}
+
+.ifp__sub {
+  color: #6b5636;
+  font-size: 0.88rem;
+}
+
+/* what was wrong: pale red / missing and would-have-helped: beige / what was right: pale gold */
+.ifp__block.is-wrong { border-color: rgba(166, 40, 30, 0.45); border-left-color: #a6281e; background: rgba(214, 120, 110, 0.2); }
+.ifp__block.is-wrong h3 { color: #8c2218; }
+.ifp__block.is-missing { border-left-color: #6b5636; background: rgba(120, 92, 56, 0.1); }
+.ifp__block.is-missing h3 { color: #4a3b28; }
+.ifp__block.is-supporting { border-left-color: #8a7a5c; background: rgba(120, 92, 56, 0.07); }
+.ifp__block.is-supporting h3 { color: #4a3b28; }
+.ifp__block.is-passed { border-color: rgba(176, 138, 46, 0.5); border-left-color: #b08a2e; background: rgba(214, 178, 84, 0.2); }
+.ifp__block.is-passed h3 { color: #7d5f17; }
+
+.ifp__foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+/* a brass plate, as in the mock: squared corners with a rolled gold rim and a dark groove inside it */
+.ifp__btn {
+  min-width: 300px;
+  padding: 12px 52px;
+  border: 3px solid #d9b46a;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #8a6234 0%, #6d4a25 48%, #4f3418 100%);
+  box-shadow:
+    inset 0 0 0 2px #3a2410,
+    inset 0 0 0 3px rgba(240, 210, 140, 0.55),
+    inset 0 6px 8px rgba(255, 226, 160, 0.18),
+    0 4px 10px rgba(0, 0, 0, 0.5);
+  color: #fbeccb;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.ifp__btn:hover {
+  filter: brightness(1.15);
+}

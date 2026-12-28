@@ -1,0 +1,51 @@
+/* ── Case file overlay ── */
+
+.loc-casefile__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  background: rgba(239, 231, 212, 0.85);
+}
+
+.loc-casefile {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  animation: loc-casefile-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* The file is laid down on the desk: it drops in slightly tilted and settles */
+
+@keyframes loc-casefile-in {
+  from {
+    opacity: 0;
+    transform: translateY(70px) rotate(-5deg) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loc-casefile {
+    animation: none;
+  }
+}
+
+/* Same sizing as the case file after picking a case (OpeningPage.css) */
+
+@media (max-height: 820px) {
+  .loc-casefile {
+    zoom: 0.86;
+  }
+}
+
+@media (max-height: 740px) {
+  .loc-casefile {
+    zoom: 0.74;
+  }
+}

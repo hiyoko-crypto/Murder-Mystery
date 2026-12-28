@@ -1,50 +1,15 @@
-import { createContext, useContext, useState, useCallback, useEffect, useMemo, type Dispatch, type SetStateAction, type ReactNode } from 'react'
-import { useLanguage } from './LanguageContext'
-import { useScenario } from './ScenarioContext'
+import { useState, useCallback, useEffect, useMemo, type Dispatch, type SetStateAction, type ReactNode } from 'react'
+import { useLanguage } from './languageCtx'
+import {
+  CaseNotesCtx,
+  type CaseNotesContextValue,
+  type HistoryEntry,
+  type RelationshipNode,
+  type RelationshipEdge,
+  type TimelineEntry,
+} from './caseNotesCtx'
+import { useScenario } from './scenarioCtx'
 import { loadJson, saveJson } from '../utils/storage'
-
-export type HistoryEventType = 'chat' | 'unlock_location' | 'examine_location' | 'indict'
-
-export interface HistoryEntry {
-  id: string
-  type: HistoryEventType
-  suspectId?: string
-  locationId?: string
-  itemIds?: string[]
-  summary: string
-}
-
-export interface RelationshipNode {
-  id: string
-  label: string
-  x: number
-  y: number
-}
-
-export interface RelationshipEdge {
-  id: string
-  source: string
-  target: string
-  label: string
-  color?: string
-  bidirectional?: boolean
-  /** Which of the node's 4 side handles this edge is anchored to — without
-   * these, multiple edges on a node with several handles resolve to an
-   * ambiguous/default handle, which can make an existing edge's rendered
-   * path jump or vanish once another edge is added. */
-  sourceHandle?: string
-  targetHandle?: string
-  /** User-dragged bow amount (perpendicular px from the straight chord),
-   * overriding the automatic multi-edge fan-out offset once set. */
-  manualOffset?: number
-}
-
-export interface TimelineEntry {
-  id: string
-  time: string
-  suspectId?: string
-  text: string
-}
 
 const STORAGE_KEYS = {
   history: 'holmes_notebook_history',
@@ -86,42 +51,9 @@ function circlePositions(count: number, cx = 320, cy = 240, r = 200): { x: numbe
   })
 }
 
-interface CaseNotesContextValue {
-  history: HistoryEntry[]
-  appendHistory: (entry: Omit<HistoryEntry, 'id'>) => void
-
-  relationshipNodes: RelationshipNode[]
-  relationshipEdges: RelationshipEdge[]
-  moveRelationshipNode: (id: string, x: number, y: number) => void
-  addRelationshipNode: (label: string, x: number, y: number) => void
-  updateRelationshipNodeLabel: (id: string, label: string) => void
-  removeRelationshipNode: (id: string) => void
-  addRelationshipEdge: (source: string, target: string, label: string, color?: string, bidirectional?: boolean, sourceHandle?: string, targetHandle?: string) => void
-  updateRelationshipEdge: (id: string, label: string, color?: string, bidirectional?: boolean) => void
-  updateRelationshipEdgeOffset: (id: string, manualOffset: number) => void
-  removeRelationshipEdge: (id: string) => void
-
-  timeline: TimelineEntry[]
-  addTimelineEntry: (suspectId?: string) => void
-  updateTimelineEntry: (id: string, patch: Partial<Omit<TimelineEntry, 'id'>>) => void
-  removeTimelineEntry: (id: string) => void
-  reorderTimeline: (fromId: string, toId: string) => void
-
-  memo: string
-  setMemo: (text: string) => void
-
-  resetNotebook: () => void
-
-  isNotebookOpen: boolean
-  openNotebook: () => void
-  closeNotebook: () => void
-}
-
-const Ctx = createContext<CaseNotesContextValue | null>(null)
-
 export function CaseNotesProvider({ children }: { children: ReactNode }) {
   const { lang } = useLanguage()
-  const { scenario, suspects: getSuspects } = useScenario()
+  const { scenario, suspects: getSuspects, victimName: getVictimName } = useScenario()
 
   const [history, setHistory] = usePersistedState<HistoryEntry[]>(STORAGE_KEYS.history, [])
   const [relationshipNodes, setRelationshipNodes] = usePersistedState<RelationshipNode[]>(STORAGE_KEYS.nodes, [])
@@ -130,7 +62,9 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
   const [timeline, setTimeline] = usePersistedState<TimelineEntry[]>(STORAGE_KEYS.timeline, [], 400)
   const [memo, setMemo] = usePersistedState<string>(STORAGE_KEYS.memo, '', 400)
 
-  const [hasSeeded, setHasSeeded] = usePersistedState<boolean>(STORAGE_KEYS.seeded, false)
+  // Which case the default nodes/alibi cards were made for (its scenarioId).
+  // false = not yet; true = made by an older version that didn't record the case.
+  const [seededFor, setSeededFor] = usePersistedState<string | boolean>(STORAGE_KEYS.seeded, false)
 
   // Ephemeral UI state (not persisted) — one notebook, shared across every page.
   const [isNotebookOpen, setIsNotebookOpen] = useState(false)
@@ -138,19 +72,28 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
   const closeNotebook = useCallback(() => setIsNotebookOpen(false), [])
 
   // Seed default relationship-graph nodes (victim + suspects) and one blank
-  // alibi card per suspect, the first time scenario data is available, and
-  // again after resetNotebook() flips hasSeeded back to false (e.g. "Start"
-  // on the title screen triggers a reset before scenario/lang have changed,
-  // so hasSeeded must be a reactive dependency, not a ref, or this effect
-  // would never re-fire).
+  // alibi card per suspect for the current case — the first time its data is
+  // available, after resetNotebook(), and again whenever the case changes.
+  // The last one matters: "Start" on the title screen resets the notebook
+  // while the previous case is still loaded, so the notes get seeded from that
+  // case first and must be redone once the newly picked case arrives.
   useEffect(() => {
-    if (hasSeeded || !scenario) return
+    if (!scenario) return
+    const caseId = scenario.scenarioId
+    if (seededFor === caseId) return
     const susp = getSuspects(lang)
     if (susp.length === 0) return
-    setHasSeeded(true)
+    // Seeded by an older version: keep the notes if they belong to this case
+    if (seededFor === true && relationshipNodes.some(n => susp.some(s => s.id === n.id))) {
+      setSeededFor(caseId)
+      return
+    }
+    setSeededFor(caseId)
+    setRelationshipEdges([])
 
+    const victimName = getVictimName(lang)
     const victimNode: RelationshipNode[] = scenario.victim
-      ? [{ id: scenario.victim.id, label: scenario.victim.name, x: 320, y: 240 }]
+      ? [{ id: scenario.victim.id, label: victimName, x: 320, y: 240 }]
       : []
     const suspectPositions = circlePositions(susp.length)
     setRelationshipNodes([
@@ -164,7 +107,7 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
       suspectId: s.id,
       text: lang === 'ja' ? `${s.name} のアリバイ` : `${s.name}'s alibi`,
     })))
-  }, [hasSeeded, scenario, lang, getSuspects, setHasSeeded, setRelationshipNodes, setTimeline])
+  }, [seededFor, scenario, lang, getSuspects, getVictimName, relationshipNodes, setSeededFor, setRelationshipNodes, setRelationshipEdges, setTimeline])
 
   const appendHistory = useCallback((entry: Omit<HistoryEntry, 'id'>) => {
     setHistory(prev => [...prev, { ...entry, id: nextId('hist') }])
@@ -215,26 +158,14 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
     setTimeline(prev => prev.filter(e => e.id !== id))
   }, [setTimeline])
 
-  const reorderTimeline = useCallback((fromId: string, toId: string) => {
-    setTimeline(prev => {
-      const fromIdx = prev.findIndex(e => e.id === fromId)
-      const toIdx = prev.findIndex(e => e.id === toId)
-      if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return prev
-      const next = [...prev]
-      const [moved] = next.splice(fromIdx, 1)
-      next.splice(toIdx, 0, moved)
-      return next
-    })
-  }, [setTimeline])
-
   const resetNotebook = useCallback(() => {
-    setHasSeeded(false)
+    setSeededFor(false)
     setHistory([])
     setRelationshipNodes([])
     setRelationshipEdges([])
     setTimeline([])
     setMemo('')
-  }, [setHasSeeded, setHistory, setRelationshipNodes, setRelationshipEdges, setTimeline, setMemo])
+  }, [setSeededFor, setHistory, setRelationshipNodes, setRelationshipEdges, setTimeline, setMemo])
 
   // All the CRUD callbacks are useCallback-stable, so the only things that
   // actually vary here are the raw state slices — memoizing on just those
@@ -257,7 +188,6 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
     addTimelineEntry,
     updateTimelineEntry,
     removeTimelineEntry,
-    reorderTimeline,
     memo,
     setMemo,
     resetNotebook,
@@ -269,14 +199,8 @@ export function CaseNotesProvider({ children }: { children: ReactNode }) {
     appendHistory, moveRelationshipNode, addRelationshipNode, updateRelationshipNodeLabel,
     removeRelationshipNode, addRelationshipEdge, updateRelationshipEdge, updateRelationshipEdgeOffset,
     removeRelationshipEdge, addTimelineEntry, updateTimelineEntry, removeTimelineEntry,
-    reorderTimeline, setMemo, resetNotebook, openNotebook, closeNotebook,
+    setMemo, resetNotebook, openNotebook, closeNotebook,
   ])
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
-}
-
-export function useCaseNotes(): CaseNotesContextValue {
-  const ctx = useContext(Ctx)
-  if (!ctx) throw new Error('useCaseNotes must be used within CaseNotesProvider')
-  return ctx
+  return <CaseNotesCtx.Provider value={value}>{children}</CaseNotesCtx.Provider>
 }

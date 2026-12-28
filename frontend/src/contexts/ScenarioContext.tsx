@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { fetchScenario, type ApiScenario } from '../api/scenario'
+import { ScenarioContext } from './scenarioCtx'
+import { generatedBackground as generatedBgUrl } from '../utils/generatedBackgrounds'
 import { matchBackground, BG_LIBRARY, type BgCredit } from '../utils/backgroundMatch'
 import { triggerUnsplashDownload } from '../api/unsplashFallback'
 import type { Suspect, Location, Item } from '../types'
@@ -10,19 +12,6 @@ const STATIC_BG: Record<string, string> = {
   ballroom: BG_LIBRARY[1].url,
   study:    BG_LIBRARY[2].url,
 }
-
-interface ScenarioCtx {
-  scenario: ApiScenario | null
-  loading: boolean
-  refetchScenario: () => Promise<void>
-  locationBg: (locationId: string) => string
-  locationBgCredit: (locationId: string) => BgCredit | null
-  suspects: (lang: Lang) => Suspect[]
-  locations: (lang: Lang) => Location[]
-  items: (lang: Lang) => Item[]
-}
-
-const Ctx = createContext<ScenarioCtx | null>(null)
 
 export function ScenarioProvider({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState<ApiScenario | null>(null)
@@ -40,11 +29,22 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Initial load on mount — later reloads (e.g. after picking a different
+  // scenario) call refetchScenario() explicitly instead. State is only set
+  // from the promise callbacks, never synchronously inside the effect body.
   useEffect(() => {
-    refetchScenario()
-    // Only ever needed once on mount — later reloads (e.g. after picking a
-    // different scenario) call refetchScenario() explicitly instead.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false
+    fetchScenario()
+      .then((data) => {
+        if (!cancelled) setScenario(data)
+      })
+      .catch((err) => {
+        console.error('[ScenarioContext] fetch failed:', err)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => { cancelled = true }
   }, [])
 
   // Keyword-matching every location against BG_LIBRARY only depends on the
@@ -68,13 +68,16 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
     // Unsplash's guidelines want a download ping for every photo actually
     // used, not just browsed — each of these is the one we've committed to
     // showing for that location, so it's a real "use," not casual browsing.
-    for (const [, match] of bgMatches) {
+    for (const [id, match] of bgMatches) {
+      if (generatedBgUrl(scenario.scenarioId, id)) continue // not an Unsplash photo
       triggerUnsplashDownload(match.credit.unsplashId)
     }
   }, [scenario, bgMatches])
 
-  const locationBg = (id: string) => bgMap[id] ?? BG_LIBRARY[0].url
-  const locationBgCredit = (id: string): BgCredit | null => bgCreditMap[id] ?? null
+  // A generated illustration (scripts/gen-backgrounds.mjs) wins over the photo match.
+  const generatedBg = (id: string): string | undefined => (scenario ? generatedBgUrl(scenario.scenarioId, id) : undefined)
+  const locationBg = (id: string) => generatedBg(id) ?? bgMap[id] ?? BG_LIBRARY[0].url
+  const locationBgCredit = (id: string): BgCredit | null => (generatedBg(id) ? null : bgCreditMap[id] ?? null)
 
   const ja = (enName: string, lang: Lang): string => {
     if (lang !== 'ja' || !scenario?.displayNamesJa) return enName
@@ -102,6 +105,8 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
     }))
   }
 
+  const victimName = (lang: Lang): string => (scenario?.victim ? ja(scenario.victim.name, lang) : '')
+
   const items = (lang: Lang): Item[] => {
     if (!scenario) return []
     return scenario.items.map(item => ({
@@ -114,7 +119,7 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Ctx.Provider value={{
+    <ScenarioContext.Provider value={{
       scenario,
       loading,
       refetchScenario,
@@ -123,14 +128,9 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
       suspects,
       locations,
       items,
+      victimName,
     }}>
       {children}
-    </Ctx.Provider>
+    </ScenarioContext.Provider>
   )
-}
-
-export function useScenario(): ScenarioCtx {
-  const ctx = useContext(Ctx)
-  if (!ctx) throw new Error('useScenario must be inside ScenarioProvider')
-  return ctx
 }

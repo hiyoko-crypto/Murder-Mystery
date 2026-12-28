@@ -1,6 +1,6 @@
 import type { Emotion } from '../types'
 
-const BASE = (import.meta as any).env?.VITE_API_URL ?? ''
+const BASE = import.meta.env.VITE_API_URL ?? ''
 
 export interface ChatResponse {
   text: string

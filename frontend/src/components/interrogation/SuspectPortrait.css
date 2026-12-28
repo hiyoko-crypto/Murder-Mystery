@@ -1,0 +1,52 @@
+/* The suspect on the stage: the portrait, its expressions, and how it looks under the accusation spotlight. */
+
+/* Portrait slot. Holds an emoji for now; a 2D portrait <img> will replace it. */
+
+/* The portrait fills the stage and runs down behind the name plate and
+   dialogue box, so the figure is cut at the waist by the box (visual-novel
+   style) instead of floating above it. */
+
+.iv__portrait {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
+}
+
+/* Silhouette stand-in turns into a dark shape when accused */
+
+.iv.is-accusing .iv__portrait > svg {
+  filter: brightness(0.25) drop-shadow(0 0 24px rgba(230, 198, 126, 0.35));
+}
+
+/* 2D portraits: the three expressions are stacked and cross-faded */
+
+.iv__portrait > .iv__portrait-img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  transform: translateX(-50%);
+  transition: opacity 0.35s, filter 0.4s;
+}
+
+.iv__portrait > .iv__portrait-img.is-hidden {
+  opacity: 0;
+}
+
+/* Under the spotlight while accused */
+
+.iv.is-accusing .iv__portrait > .iv__portrait-img {
+  filter: contrast(1.1) brightness(0.92) drop-shadow(0 0 28px rgba(230, 198, 126, 0.3));
+}
