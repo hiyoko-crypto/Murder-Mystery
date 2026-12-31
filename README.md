@@ -177,6 +177,10 @@ npm run dev
 
 `scenarios/old/` や `scenarios/archive/` 配下、`scenarios/templates/` 配下、ファイル名に `template` を含むものはシナリオ一覧から除外される。
 
+### シナリオ自動生成 API
+
+Ollama・vLLM・LM Studio・OpenAI互換API・Qwen API・Codex CLIを選択して、新しい事件を非同期で生成できる。検証に合格した事件は `scenarios/` に登録される。接続設定、進捗確認、フロントエンドからの利用方法は [シナリオ生成 API 仕様](plan/scenario_generation_api.md) を参照。
+
 ### 新しいシナリオを追加したら
 
 事件概要（`/briefing`）の日本語訳は初回だけLLM翻訳が走り、バックエンド再起動直後は数十秒かかることがある。この待ち時間をプレイヤー側で発生させないため、`frontend/src/api/examine.ts` の `fetchBriefing()` は `frontend/src/data/briefingCache.json` に焼き込み済みの翻訳を優先して返す（無ければ従来通りAPIを叩き、localStorageにも積む）。

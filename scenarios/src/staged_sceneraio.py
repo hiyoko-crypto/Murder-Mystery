@@ -45,7 +45,7 @@ import re
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from openai import OpenAI
 
@@ -344,16 +344,19 @@ Rules:
 # ---------------------------------------------------------------------------
 
 def call_model(
-    client: OpenAI,
+    client: OpenAI | None,
     *,
-    model: str,
+    model: str | None,
     system_prompt: str,
     payload: dict,
     max_tokens: int,
     temperature: float,
     retries: int,
     pause_seconds: float = 1.5,
+    model_callable: Callable[..., str] | None = None,
 ) -> dict:
+    if model_callable is None and (client is None or not model):
+        raise ValueError("A client and model, or a custom model_callable, are required.")
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": dump(payload)},
@@ -363,13 +366,16 @@ def call_model(
         try:
             # json_mode is intentionally not forced: local Ollama-compatible
             # servers / models differ in their response_format support.
-            response = client.chat.completions.create(
-                model=model,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-            )
-            text = response.choices[0].message.content or ""
+            if model_callable is not None:
+                text = model_callable(messages=messages, model=model)
+            else:
+                response = client.chat.completions.create(
+                    model=model,
+                    messages=messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+                text = response.choices[0].message.content or ""
             return parse_json_response(text)
         except Exception as exc:
             last_error = exc
@@ -457,14 +463,15 @@ def run_stage(
     stage: int,
     scenario: dict,
     *,
-    client: OpenAI,
-    model: str,
+    client: OpenAI | None,
+    model: str | None,
     seed_text: str,
     template: dict,
     example: dict | None,
     max_tokens: int,
     temperature: float,
     retries: int,
+    model_callable: Callable[..., str] | None = None,
 ) -> dict:
     system_prompts = {1: STAGE1, 2: STAGE2, 3: STAGE3, 4: STAGE4}
     context = {
@@ -482,6 +489,7 @@ def run_stage(
             max_tokens=max_tokens,
             temperature=temperature,
             retries=retries,
+            model_callable=model_callable,
         ),
         stage,
     )
