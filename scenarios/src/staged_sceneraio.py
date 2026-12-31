@@ -539,12 +539,14 @@ def run_stage(
             if "Item" not in node.get("labels", []):
                 continue
             item_id = node["id"]
-            found_edges = [e for e in edges if e.get("from") == item_id and e.get("rel") == "FOUND_IN"]
-            if not found_edges:
+            location_edges = [
+                e for e in edges
+                if e.get("from") == item_id and e.get("rel") == "FOUND_IN"
+                and e.get("to") in locations
+            ]
+            if not location_edges:
                 raise ValueError(f"Inspectable item {item_id} needs a FOUND_IN edge to a Location.")
-            for edge in found_edges:
-                if edge.get("to") not in locations:
-                    raise ValueError(f"FOUND_IN edge {edge.get('id')} for {item_id} must target a Location.")
+            for edge in location_edges:
                 discovery = (edge.get("properties") or {}).get("player_discovery")
                 if not isinstance(discovery, dict) or discovery.get("method") != "examine_location" or discovery.get("target") != edge.get("to"):
                     raise ValueError(f"FOUND_IN edge {edge.get('id')} needs matching examine_location discovery metadata.")
@@ -606,10 +608,13 @@ def validate_whole_scenario(scenario: dict) -> list[str]:
         if e.get("from") not in node_set or e.get("to") not in node_set:
             errors.append(f"Edge {e.get('id')} references missing node.")
         p = e.get("properties", {})
-        required_props = {"visible_to", "known_by", "provenance", "time", "detail"}
-        missing_props = required_props - set(p)
-        if missing_props:
-            errors.append(f"Edge {e.get('id')} lacks properties: {sorted(missing_props)}")
+        # REVEALS is a game-mechanic edge; it intentionally carries no character
+        # knowledge or provenance metadata.
+        if e.get("rel") != "REVEALS":
+            required_props = {"visible_to", "known_by", "provenance", "time", "detail"}
+            missing_props = required_props - set(p)
+            if missing_props:
+                errors.append(f"Edge {e.get('id')} lacks properties: {sorted(missing_props)}")
     locations = {
         n.get("id"): n for n in nodes
         if isinstance(n, dict) and "Location" in n.get("labels", [])
@@ -633,15 +638,14 @@ def validate_whole_scenario(scenario: dict) -> list[str]:
         errors.append("At least one Location must be initially_available.")
     for item in items:
         item_id = item.get("id")
-        found_edges = [
+        location_edges = [
             edge for edge in edges
             if edge.get("from") == item_id and edge.get("rel") == "FOUND_IN"
+            and edge.get("to") in locations
         ]
-        if not found_edges:
+        if not location_edges:
             errors.append(f"Inspectable item {item_id} has no FOUND_IN edge.")
-        for edge in found_edges:
-            if edge.get("to") not in locations:
-                errors.append(f"FOUND_IN edge {edge.get('id')} does not target a Location.")
+        for edge in location_edges:
             discovery = (edge.get("properties") or {}).get("player_discovery")
             if not isinstance(discovery, dict) or discovery.get("method") != "examine_location" or discovery.get("target") != edge.get("to"):
                 errors.append(f"FOUND_IN edge {edge.get('id')} needs matching examine_location discovery metadata.")

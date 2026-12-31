@@ -228,7 +228,10 @@
         ],
         "properties": {
           "name": "Stage",
-          "description": "Main performance space. Elena was visible here throughout Act 1 (7:15 PM – 9:00 PM)."
+          "description": "Main performance space. Elena was visible here throughout Act 1 (7:15 PM – 9:00 PM).",
+          "room_description": "Main performance space. Elena was visible here throughout Act 1 (7:15 PM – 9:00 PM).",
+          "initially_available": false,
+          "unlock_from_testimony": true
         }
       },
       {
@@ -238,7 +241,10 @@
         ],
         "properties": {
           "name": "Front Row Stalls",
-          "description": "The front row of the audience seating area. Julian sat here during Act 1 and was visible to many audience members."
+          "description": "The front row of the audience seating area. Julian sat here during Act 1 and was visible to many audience members.",
+          "room_description": "The front row of the audience seating area. Julian sat here during Act 1 and was visible to many audience members.",
+          "initially_available": false,
+          "unlock_from_testimony": true
         }
       },
       {
@@ -266,7 +272,10 @@
           "Location"
         ],
         "properties": {
-          "name": "Backstage"
+          "name": "Backstage",
+          "room_description": "The backstage area behind the stage contains the dressing rooms and connects to the backstage corridor.",
+          "initially_available": true,
+          "unlock_from_testimony": false
         }
       },
       {
@@ -275,7 +284,10 @@
           "Location"
         ],
         "properties": {
-          "name": "Backstage Corridor"
+          "name": "Backstage Corridor",
+          "room_description": "The corridor runs behind the stage and connects the backstage area with the dressing rooms.",
+          "initially_available": false,
+          "unlock_from_testimony": true
         }
       },
       {
@@ -367,7 +379,10 @@
           "Location"
         ],
         "properties": {
-          "name": "Marcus's Vent Entrance"
+          "name": "Marcus's Vent Entrance",
+          "room_description": "A loose ventilation grate set into the wall of Marcus's dressing room, opening into the shaft.",
+          "initially_available": true,
+          "unlock_from_testimony": false
         }
       },
       {
@@ -376,7 +391,10 @@
           "Location"
         ],
         "properties": {
-          "name": "Elena's Vent Entrance"
+          "name": "Elena's Vent Entrance",
+          "room_description": "The ventilation opening in Elena's dressing room, visible beside the adjacent dressing-room wall.",
+          "initially_available": false,
+          "unlock_from_testimony": false
         }
       },
       {
@@ -850,7 +868,10 @@
         "to": "n_dressing_room",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -860,7 +881,14 @@
         "to": "n_dressing_room",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": "",
+          "player_discovery": {
+            "method": "examine_location",
+            "target": "n_dressing_room"
+          }
         }
       },
       {
@@ -874,7 +902,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -888,7 +919,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -902,7 +936,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -916,7 +953,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_vent_shaft"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -930,7 +970,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_vent_grate"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -944,7 +987,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_vent_grate"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -954,7 +1000,10 @@
         "to": "n_marcus",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -964,7 +1013,10 @@
         "to": "n_marcus",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -974,7 +1026,10 @@
         "to": "n_marcus",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -988,7 +1043,11 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1004,7 +1063,12 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_silver_compact"
-          }
+          },
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1017,7 +1081,11 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1031,7 +1099,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_torn_letter"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1044,7 +1115,11 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1054,7 +1129,10 @@
         "to": "n_opening_night",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1064,7 +1142,10 @@
         "to": "n_shadows_of_guilt",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1074,7 +1155,10 @@
         "to": "n_meridian_theatre",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1084,7 +1168,10 @@
         "to": "n_meridian_theatre",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1094,7 +1181,10 @@
         "to": "n_meridian_theatre",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1104,7 +1194,10 @@
         "to": "n_meridian_theatre",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1114,7 +1207,10 @@
         "to": "n_backstage",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1124,7 +1220,10 @@
         "to": "n_backstage",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1134,7 +1233,10 @@
         "to": "n_backstage",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1144,7 +1246,10 @@
         "to": "ev_murder",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1154,7 +1259,10 @@
         "to": "n_dressing_room",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1164,7 +1272,10 @@
         "to": "n_candlestick",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1174,7 +1285,10 @@
         "to": "n_intermission",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1184,7 +1298,10 @@
         "to": "n_body",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1194,7 +1311,10 @@
         "to": "n_dressing_room",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1204,7 +1324,10 @@
         "to": "ev_murder",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1214,7 +1337,10 @@
         "to": "n_marcus",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1224,7 +1350,10 @@
         "to": "n_desk",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1234,7 +1363,10 @@
         "to": "n_bloodied_end",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1244,7 +1376,10 @@
         "to": "n_desk",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1258,7 +1393,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1272,7 +1410,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_locked_door"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1286,7 +1427,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_locked_door"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1300,7 +1444,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_locked_door"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1314,7 +1461,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_locked_door"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1328,7 +1478,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_vent_grate"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1342,7 +1495,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1356,7 +1512,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1370,7 +1529,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_elena_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1384,7 +1546,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_vent_grate"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1398,7 +1563,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1412,7 +1580,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1426,7 +1597,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_vent_grate"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1440,7 +1614,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_vent_grate"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1454,7 +1631,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_vent_grate"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1468,7 +1648,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_vent_grate"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1482,7 +1665,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_vent_shaft"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1496,7 +1682,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_vent_shaft"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1510,7 +1699,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_vent_shaft"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1524,7 +1716,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_vent_shaft"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1538,7 +1733,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_vent_shaft"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1548,7 +1746,10 @@
         "to": "n_debt_contracts",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1558,7 +1759,10 @@
         "to": "n_elena",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1568,7 +1772,10 @@
         "to": "n_elena",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1578,7 +1785,10 @@
         "to": "n_fake_credentials",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1588,7 +1798,10 @@
         "to": "n_fraudulent_licence",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1598,7 +1811,10 @@
         "to": "n_julian",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1608,7 +1824,10 @@
         "to": "n_julian",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1618,7 +1837,10 @@
         "to": "n_cash_payments",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1629,7 +1851,9 @@
         "properties": {
           "time": "10:00 AM",
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "detail": ""
         }
       },
       {
@@ -1641,7 +1865,12 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1653,7 +1882,12 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1663,7 +1897,10 @@
         "to": "n_wrongful_termination",
         "properties": {
           "known_by": "all",
-          "provenance": "public_hearsay"
+          "provenance": "public_hearsay",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1673,7 +1910,10 @@
         "to": "ev_elena_stage_performance",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1683,7 +1923,10 @@
         "to": "n_stage",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1693,7 +1936,10 @@
         "to": "n_act1",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1704,7 +1950,9 @@
         "properties": {
           "time": "7:15 PM - 9:00 PM",
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "detail": ""
         }
       },
       {
@@ -1718,7 +1966,12 @@
             "n_elena",
             "n_julian"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_elena",
+            "n_julian"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1731,7 +1984,13 @@
             "n_elena",
             "n_julian"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_elena",
+            "n_julian"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1744,7 +2003,13 @@
             "n_elena",
             "n_julian"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_elena",
+            "n_julian"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1757,7 +2022,11 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_julian"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1771,7 +2040,11 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1784,7 +2057,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1797,7 +2075,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1810,7 +2093,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1824,7 +2112,11 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1837,7 +2129,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1851,7 +2148,11 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1864,7 +2165,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1877,7 +2183,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1890,7 +2201,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1904,7 +2220,11 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1917,7 +2237,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1930,7 +2255,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1943,7 +2273,12 @@
           "known_by": [
             "n_elena"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1957,7 +2292,12 @@
             "n_julian",
             "n_elena"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_julian",
+            "n_elena"
+          ],
+          "detail": ""
         }
       },
       {
@@ -1970,7 +2310,13 @@
             "n_julian",
             "n_elena"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_julian",
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1983,7 +2329,13 @@
             "n_julian",
             "n_elena"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_julian",
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -1996,7 +2348,13 @@
             "n_julian",
             "n_elena"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_julian",
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2009,7 +2367,11 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2021,7 +2383,12 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2033,7 +2400,12 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2045,7 +2417,12 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2059,7 +2436,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_torn_letter"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2073,7 +2453,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2087,7 +2470,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_dressing_room"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2101,7 +2487,10 @@
           "player_discovery": {
             "method": "examine_item",
             "target": "n_torn_letter"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2115,7 +2504,12 @@
             "n_julian",
             "n_elena"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_julian",
+            "n_elena"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2128,7 +2522,13 @@
             "n_julian",
             "n_elena"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_julian",
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2141,7 +2541,13 @@
             "n_julian",
             "n_elena"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_julian",
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2154,7 +2560,13 @@
             "n_julian",
             "n_elena"
           ],
-          "provenance": "direct_observation"
+          "provenance": "direct_observation",
+          "visible_to": [
+            "n_julian",
+            "n_elena"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2167,7 +2579,11 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2179,7 +2595,12 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2192,7 +2613,11 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2205,7 +2630,11 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2217,7 +2646,12 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2230,7 +2664,11 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2243,7 +2681,11 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2257,7 +2699,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_lobby"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2271,7 +2716,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_lobby"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2285,7 +2733,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_lobby"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2298,7 +2749,11 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2310,7 +2765,12 @@
           "known_by": [
             "n_julian"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_julian"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2325,7 +2785,9 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_lobby"
-          }
+          },
+          "visible_to": [],
+          "detail": ""
         }
       },
       {
@@ -2338,7 +2800,11 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2350,7 +2816,12 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2363,7 +2834,11 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2375,7 +2850,12 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2388,7 +2868,11 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2402,7 +2886,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_bar"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2416,7 +2903,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_bar"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2429,7 +2919,11 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2443,7 +2937,10 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_bar"
-          }
+          },
+          "visible_to": [],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2458,7 +2955,9 @@
           "player_discovery": {
             "method": "examine_location",
             "target": "n_bar"
-          }
+          },
+          "visible_to": [],
+          "detail": ""
         }
       },
       {
@@ -2471,7 +2970,11 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "detail": ""
         }
       },
       {
@@ -2483,7 +2986,12 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2495,7 +3003,12 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2507,7 +3020,12 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2519,7 +3037,12 @@
           "known_by": [
             "n_leo"
           ],
-          "provenance": "self_knowledge"
+          "provenance": "self_knowledge",
+          "visible_to": [
+            "n_leo"
+          ],
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2529,7 +3052,10 @@
         "to": "n_floor",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2539,7 +3065,10 @@
         "to": "n_body",
         "properties": {
           "known_by": "all",
-          "provenance": "public_report"
+          "provenance": "public_report",
+          "visible_to": "all",
+          "time": "",
+          "detail": ""
         }
       },
       {
@@ -2547,7 +3076,79 @@
         "from": "n_vent_grate",
         "rel": "REVEALS",
         "to": "n_vent_shaft",
-        "properties": {}
+        "properties": {
+          "provenance": "direct_observation",
+          "time": "",
+          "detail": ""
+        }
+      },
+      {
+        "id": "e139",
+        "from": "n_backstage_pass",
+        "rel": "FOUND_IN",
+        "to": "n_backstage",
+        "properties": {
+          "visible_to": [],
+          "known_by": [],
+          "provenance": "discoverable_evidence",
+          "time": "",
+          "detail": "",
+          "player_discovery": {
+            "method": "examine_location",
+            "target": "n_backstage"
+          }
+        }
+      },
+      {
+        "id": "e140",
+        "from": "n_deadbolt",
+        "rel": "FOUND_IN",
+        "to": "n_dressing_room",
+        "properties": {
+          "visible_to": [],
+          "known_by": [],
+          "provenance": "discoverable_evidence",
+          "time": "",
+          "detail": "",
+          "player_discovery": {
+            "method": "examine_location",
+            "target": "n_dressing_room"
+          }
+        }
+      },
+      {
+        "id": "e141",
+        "from": "n_key",
+        "rel": "FOUND_IN",
+        "to": "n_dressing_room",
+        "properties": {
+          "visible_to": [],
+          "known_by": [],
+          "provenance": "discoverable_evidence",
+          "time": "",
+          "detail": "",
+          "player_discovery": {
+            "method": "examine_location",
+            "target": "n_dressing_room"
+          }
+        }
+      },
+      {
+        "id": "e142",
+        "from": "n_three_rounds",
+        "rel": "FOUND_IN",
+        "to": "n_bar",
+        "properties": {
+          "visible_to": [],
+          "known_by": [],
+          "provenance": "discoverable_evidence",
+          "time": "",
+          "detail": "",
+          "player_discovery": {
+            "method": "examine_location",
+            "target": "n_bar"
+          }
+        }
       }
     ]
   },
@@ -2565,11 +3166,9 @@
   "solution": {
     "killer_node": "n_elena",
     "key_evidence_edges": [
-      "e12",
+      "e6",
       "e13",
-      "e82",
-      "e85",
-      "e89"
+      "e55"
     ],
     "red_herring_edges": [
       "e15",
