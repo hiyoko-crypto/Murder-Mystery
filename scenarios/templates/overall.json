@@ -12,68 +12,66 @@
     "action": "TBD",
     "locked_room_note": "TBD"
   },
-  "knowledge_graph":{
+  "knowledge_graph": {
     "nodes": [
       {
         "id": "TBD",
         "labels": [
-            "Character",
-            "Victim"
+          "Character",
+          "Victim"
         ],
         "properties": {
-            "name": "TBD",
-            "role": "victim",
-            "bio": "TBD"
+          "name": "TBD",
+          "role": "victim",
+          "bio": "TBD"
         }
       },
       {
-        
         "id": "TBD",
         "labels": [
-            "Character",
-            "Suspect"
+          "Character",
+          "Suspect"
         ],
         "properties": {
-            "name": "TBD",
-            "role": "suspect",
-            "guilty": false,
-            "bio": "TBD",
-            "tags": [
+          "name": "TBD",
+          "role": "suspect",
+          "guilty": false,
+          "bio": "TBD",
+          "tags": [
             "TBD",
             "TBD",
             "TBD",
             "TBD",
             "TBD"
-            ],
-            "victim_connection": "TBD",
-            "motive": "TBD",
-            "alibi_claim": "TBD",
-            "interrogation_style": "TBD"
+          ],
+          "victim_connection": "TBD",
+          "motive": "TBD",
+          "alibi_claim": "TBD",
+          "interrogation_style": "TBD"
         }
       },
       {
-        
         "id": "TBD",
         "labels": [
-            "Character",
-            "Suspect"
+          "Character",
+          "Suspect"
         ],
         "properties": {
-            "name": "TBD",
-            "role": "suspect",
-            "guilty": true,
-            "bio": "TBD",
-            "tags": [
+          "name": "TBD",
+          "role": "suspect",
+          "guilty": true,
+          "bio": "TBD",
+          "tags": [
             "TBD",
             "TBD",
             "TBD",
             "TBD",
             "TBD"
-            ],
-            "victim_connection": "TBD",
-            "motive": "TBD",
-            "alibi_claim": "TBD",
-            "interrogation_style": "TBD"
+          ],
+          "victim_connection": "TBD",
+          "motive": "TBD",
+          "alibi_claim": "TBD",
+          "interrogation_style": "TBD"
         }
       },
       {
@@ -108,7 +106,10 @@
         ],
         "properties": {
           "name": "TBD",
-          "description": "TBD"
+          "description": "TBD",
+          "room_description": "TBD",
+          "initially_available": true,
+          "unlock_from_testimony": false
         }
       },
       {
@@ -118,10 +119,12 @@
         ],
         "properties": {
           "name": "TBD",
-          "description": "TBD"
+          "description": "TBD",
+          "room_description": "TBD",
+          "initially_available": false,
+          "unlock_from_testimony": false
         }
       }
-      
     ],
     "edges": [
       {
@@ -130,14 +133,16 @@
         "rel": "TBD",
         "to": "TBD",
         "properties": {
-            "visible_to": ["TBD"],
-            "time": "TBD",
-            "detail": "TBD"
+          "visible_to": [
+            "TBD"
+          ],
+          "time": "TBD",
+          "detail": "TBD"
         }
       }
     ]
   },
-  "suspects":[
+  "suspects": [
     {
       "node_id": "TBD",
       "subgraph": {
@@ -157,66 +162,7 @@
       }
     }
   ],
-  "examine_rules": {
-        "locations": {
-        "LOCATIONS1": {
-            "initially_available": true,
-            "unlock_from_testimony": false,
-            "items_present": [
-            "ITEMS1",
-            "ITEMS2",
-            "ITEMS3",
-            "ITEMS4"
-            ],
-            "description": "TBD"
-        },
-        "LOCATIONS2": {
-            "initially_available": false,
-            "unlock_from_testimony": false,
-            "unlock_from_item": "ITEMS3",
-            "items_present": [
-            "ITEMS5"
-            ],
-            "description": "TBD"
-        },
-        "LOCATIONS3": {
-            "initially_available": false,
-            "unlock_from_testimony": true,
-            "items_present": [],
-            "description": "TBD"
-        },
-        "LOCATIONS4": {
-            "initially_available": false,
-            "unlock_from_testimony": true,
-            "items_present": [],
-            "description": "TBD"
-        },
-        "LOCATIONS5": {
-            "initially_available": false,
-            "unlock_from_testimony": true,
-            "items_present": [],
-            "description": "TBD"
-        }
-    },
-    "items": {
-      "ITEMS1": {
-        "unlocks_location": null
-      },
-      "ITEMS2": {
-        "unlocks_location": null
-      },
-      "ITEMS3": {
-        "unlocks_location": "LOCKED_ROOM"
-      },
-      "ITEMS4": {
-        "unlocks_location": null
-      },
-      "ITEMS5": {
-        "unlocks_location": null
-      }
-    }
-    },
-    "solution": {
+  "solution": {
     "killer_node": "KILLER",
     "key_evidence_edges": [
       "TBD",
@@ -289,7 +235,5 @@
     },
     "explanation": "Elena entered Marcus's locked dressing room via the ventilation shaft during intermission and struck him with the brass candlestick. The logical chain: locked door with no forced entry → shaft was the only entry point → vent grate was unscrewed → compact with E.R. initials found in shaft → Elena owns the compact. Julian is cleared by his confirmed alibi (lobby with investors Barton and Finch at 9:00-9:30 PM, exactly when the murder occurred). Leo had no backstage access. The torn letter implicating Julian is a red herring — his alibi is airtight for the murder time."
   },
-    "display_names_ja":{
-    }
-
+  "display_names_ja": {}
 }

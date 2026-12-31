@@ -163,8 +163,8 @@ function parseKgFormat(raw: RawScenario & { knowledge_graph: NonNullable<RawScen
     }
   }
 
-  // A clue can open a place in two ways: a REVEALS edge, or the place's own
-  // unlock_from_item rule (examine_rules). Both are read here.
+  // REVEALS is the current KG source. Keep the old examine_rules fallback so
+  // scenarios generated before the schema migration still display correctly.
   const reveals: Record<string, string> = {}
   for (const edge of kg.edges) {
     if (edge.rel === 'REVEALS') reveals[edge.from] = edge.to

@@ -68,6 +68,25 @@ Do not treat an inference as direct evidence.
 
 A character's statement is evidence that the character made that statement, not necessarily evidence that the statement is true.
 
+### 1.4 Investigation Data in the Knowledge Graph
+
+The game reads investigation data from the knowledge graph. Do not output an
+`examine_rules` section or duplicate item/location lists outside the graph.
+- Represent each inspectable item's physical location with an edge from the
+  item to its Location using `rel: "FOUND_IN"`.
+- Add `properties.player_discovery` to discoverable evidence edges with
+  `method: "examine_location"` and `target` set to the Location ID that the
+  player must inspect. Every required evidence item must have a reachable
+  `FOUND_IN` edge.
+- Put room text and exploration flags on Location node properties:
+  `room_description`, boolean `initially_available`, and boolean
+  `unlock_from_testimony`.
+- Use an edge from an Item to a Location with `rel: "REVEALS"` when examining
+  that item opens the location.
+- Ensure at least one Location is initially available. The referenced nodes
+  must exist and required evidence must be obtainable by investigation or
+  testimony.
+
 ## 2. Detective Mystery Design Requirements
 
 Design the knowledge graph according to Golden Age fair-play detective fiction principles.

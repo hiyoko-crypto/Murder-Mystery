@@ -303,6 +303,15 @@ class ScenarioGenerationService:
             })
             if not report["solvable"] or not report["initial_locations"]:
                 raise RegistrationValidationError(f"Solvability check returned {report['status']} or no initial location.")
+            unreachable_key_evidence = sorted(set(
+                report.get("inaccessible_key_evidence_edges", [])
+                + report.get("hidden_key_evidence_edges", [])
+            ))
+            if unreachable_key_evidence:
+                raise RegistrationValidationError(
+                    "Required evidence is not obtainable through investigation or testimony: "
+                    + ", ".join(unreachable_key_evidence)
+                )
 
             scenario_id = f"{GENERATED_PREFIX}{job_id}"
             scenario["scenario_id"] = scenario_id
