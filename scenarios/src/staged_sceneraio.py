@@ -523,6 +523,9 @@ def run_stage(
             raise ValueError("Stage 2 must not return examine_rules; use KG edges and Location properties.")
         location_properties = fragment.get("location_properties")
         locations = {n["id"]: n for n in kg["nodes"] if "Location" in n.get("labels", [])}
+        item_ids = {
+            n["id"] for n in kg["nodes"] if "Item" in n.get("labels", [])
+        }
         if not isinstance(location_properties, dict) or set(location_properties) != set(locations):
             raise ValueError("Stage 2 must return location_properties for every Location node.")
         for location_id, props in location_properties.items():
@@ -535,6 +538,14 @@ def run_stage(
                     raise ValueError(f"Location {location_id} needs boolean {flag}.")
         if not any(props["initially_available"] for props in location_properties.values()):
             raise ValueError("At least one Location must be initially_available.")
+        # The discovery trigger is fully determined by a physical placement edge.
+        # Normalize it here instead of failing the whole stage for a model omission.
+        for edge in edges:
+            if edge.get("from") in item_ids and edge.get("rel") == "FOUND_IN" and edge.get("to") in locations:
+                edge["properties"]["player_discovery"] = {
+                    "method": "examine_location",
+                    "target": edge["to"],
+                }
         for node in kg["nodes"]:
             if "Item" not in node.get("labels", []):
                 continue

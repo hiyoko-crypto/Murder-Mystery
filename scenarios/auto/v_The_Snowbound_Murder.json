@@ -1,0 +1,316 @@
+{
+  "scenario_id": "MST_001",
+  "title": "The Snowbound Murder",
+  "status": "SOLVABLE",
+  "solvable": true,
+  "assumptions": {
+    "assume_all_character_knowledge_obtainable": true,
+    "hidden_from_detective_means_character_conceals_fact": true,
+    "concealed_facts_can_be_exposed_by_interrogation_or_investigation": true,
+    "initially_available_locations_are_open": true,
+    "testimony_unlocks_unlock_from_testimony_locations": true,
+    "player_discovery_requires_its_target_to_be_accessible": true
+  },
+  "iteration_count": 1,
+  "initial_locations": [
+    "n_location1",
+    "n_location2",
+    "n_location3",
+    "n_location4",
+    "n_location5"
+  ],
+  "interrogated_actor_ids": [
+    "n_suspect1",
+    "n_suspect2",
+    "n_suspect3",
+    "n_suspect4"
+  ],
+  "accessible_locations": [
+    "n_location1",
+    "n_location2",
+    "n_location3",
+    "n_location4",
+    "n_location5"
+  ],
+  "known_nodes": [
+    "n_evidence1",
+    "n_location1",
+    "n_location2",
+    "n_location3",
+    "n_location4",
+    "n_location5",
+    "n_suspect1",
+    "n_suspect2",
+    "n_suspect3",
+    "n_suspect4",
+    "n_victim",
+    "n_weapon"
+  ],
+  "acquired_edge_ids": [
+    "e001",
+    "e002",
+    "e003",
+    "e004",
+    "e005",
+    "e006",
+    "e007",
+    "e008",
+    "e009",
+    "e010",
+    "e011",
+    "e012",
+    "e013",
+    "e014",
+    "e015",
+    "e016",
+    "e020",
+    "e021",
+    "e022",
+    "e023",
+    "e024"
+  ],
+  "acquisition_log": [
+    {
+      "edge_id": "e001",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e002",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e003",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e004",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e005",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e006",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e007",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e008",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e009",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e010",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e011",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e012",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e013",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e014",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e015",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e016",
+      "via": "public",
+      "trigger": "known_by=all"
+    },
+    {
+      "edge_id": "e020",
+      "via": "interrogation",
+      "trigger": "n_suspect4"
+    },
+    {
+      "edge_id": "e021",
+      "via": "interrogation",
+      "trigger": "n_suspect4"
+    },
+    {
+      "edge_id": "e022",
+      "via": "interrogation",
+      "trigger": "n_suspect4"
+    },
+    {
+      "edge_id": "e023",
+      "via": "interrogation",
+      "trigger": "n_suspect2"
+    },
+    {
+      "edge_id": "e024",
+      "via": "interrogation",
+      "trigger": "n_suspect1"
+    }
+  ],
+  "score": 11,
+  "minimum_score": 5,
+  "required_groups_satisfied": true,
+  "proof_groups": [
+    {
+      "id": "access_and_escape",
+      "edge_ids": [
+        "e020",
+        "e021",
+        "e022"
+      ],
+      "acquired_edge_ids": [
+        "e020",
+        "e021",
+        "e022"
+      ],
+      "missing_edge_ids": [],
+      "unknown_edge_ids": [],
+      "acquired_count": 3,
+      "min_required": 2,
+      "weight": 4,
+      "required": true,
+      "satisfied": true,
+      "description": "Proves killer's knowledge of hidden panel, presence in study during murder, and physical evidence of exit"
+    },
+    {
+      "id": "motive_confirmation",
+      "edge_ids": [
+        "e011"
+      ],
+      "acquired_edge_ids": [
+        "e011"
+      ],
+      "missing_edge_ids": [],
+      "unknown_edge_ids": [],
+      "acquired_count": 1,
+      "min_required": 1,
+      "weight": 3,
+      "required": true,
+      "satisfied": true,
+      "description": "Establishes business rivalry motive directly linking suspect to victim"
+    },
+    {
+      "id": "alibi_discrepancy",
+      "edge_ids": [
+        "e015",
+        "e022"
+      ],
+      "acquired_edge_ids": [
+        "e015",
+        "e022"
+      ],
+      "missing_edge_ids": [],
+      "unknown_edge_ids": [],
+      "acquired_count": 2,
+      "min_required": 1,
+      "weight": 2,
+      "required": false,
+      "satisfied": true,
+      "description": "Contradicts suspect's alibi with physical evidence of movement after claimed bedtime"
+    },
+    {
+      "id": "weapon_connection",
+      "edge_ids": [
+        "e002"
+      ],
+      "acquired_edge_ids": [
+        "e002"
+      ],
+      "missing_edge_ids": [],
+      "unknown_edge_ids": [],
+      "acquired_count": 1,
+      "min_required": 1,
+      "weight": 1,
+      "required": false,
+      "satisfied": true,
+      "description": "Links murder weapon to study location where killer was present"
+    },
+    {
+      "id": "red_herring_analysis",
+      "edge_ids": [
+        "e008",
+        "e009",
+        "e010"
+      ],
+      "acquired_edge_ids": [
+        "e008",
+        "e009",
+        "e010"
+      ],
+      "missing_edge_ids": [],
+      "unknown_edge_ids": [],
+      "acquired_count": 3,
+      "min_required": 1,
+      "weight": 1,
+      "required": false,
+      "satisfied": true,
+      "description": "Identifies alternative motives that are disproven by other evidence"
+    }
+  ],
+  "missing_required_edges": [],
+  "inaccessible_proof_edges": [],
+  "concealed_proof_edges": [
+    "e020",
+    "e021",
+    "e022"
+  ],
+  "hidden_proof_edges": [
+    "e020",
+    "e021",
+    "e022"
+  ],
+  "key_evidence_edge_ids": [
+    "e011",
+    "e020",
+    "e021",
+    "e022"
+  ],
+  "hidden_key_evidence_edges": [
+    "e020",
+    "e021",
+    "e022"
+  ],
+  "concealed_key_evidence_edges": [
+    "e020",
+    "e021",
+    "e022"
+  ],
+  "inaccessible_key_evidence_edges": [],
+  "red_herring_edge_ids": [
+    "e008",
+    "e009",
+    "e010"
+  ],
+  "unknown_solution_edge_ids": [],
+  "structural_errors": [],
+  "notes": []
+}

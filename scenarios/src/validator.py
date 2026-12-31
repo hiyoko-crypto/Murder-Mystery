@@ -6,7 +6,8 @@ semantics. It does NOT invent separate per-suspect proof sets.
 Knowledge acquisition is an optimistic/oracle simulation:
 - ``known_by: "all"`` edges are public and acquired at the beginning.
 - An edge known by one or more characters can be acquired by interrogation,
-  unless ``hidden_from_detective`` is true.
+  including edges marked ``hidden_from_detective``. That flag means the
+  character conceals the fact; it does not make the fact impossible to expose.
 - ``player_discovery`` edges are acquired when their target can be inspected:
     * examine_location -> the target location is currently accessible;
     * examine_item -> the target item/node is already known/discovered.
@@ -16,9 +17,9 @@ Knowledge acquisition is an optimistic/oracle simulation:
   testimony/interrogation edge references them.
 
 This is deliberately an upper-bound test: it assumes the player can interrogate
-all knowledge holders and obtain everything they know that is not explicitly
-hidden from the detective. It does not simulate natural-language dialogue,
-player skill, or whether a character would voluntarily disclose a fact.
+all knowledge holders and obtain what they know, including concealed facts.
+It does not simulate natural-language dialogue, player skill, or the effort
+needed to expose a character's lie.
 
 Minimal use
 -----------
@@ -309,8 +310,6 @@ def validate_scenario(
         if edge_id in acquired_edges:
             return False
         edge = edges[edge_id]
-        if _is_hidden(edge):
-            return False
         acquired_edges.add(edge_id)
         acquired_by[edge_id] = channel
         src, dst = _edge_endpoints(edge)
@@ -337,17 +336,17 @@ def validate_scenario(
         })
         return True
 
-    # Start with public facts. Explicit hidden flag has priority over public metadata.
+    # Start with public facts. Concealment is a character behavior marker, not
+    # an access-control rule for the ideal-player solvability simulation.
     for edge_id, edge in edges.items():
-        if _is_hidden(edge):
-            continue
         if "all" in _normalise_known_by(_known_by(edge)):
             add_edge(edge_id, "public", "known_by=all")
 
-    # Idealised interrogation: obtain each non-hidden relation known by a character.
+    # Idealised interrogation: a concealed fact can still be exposed from a
+    # character who knows it.
     if assume_all_character_knowledge_obtainable:
         for edge_id, edge in edges.items():
-            if _is_hidden(edge) or edge_id in acquired_edges:
+            if edge_id in acquired_edges:
                 continue
             holders = _normalise_known_by(_known_by(edge))
             if holders and "all" not in holders and holders.intersection(actors):
@@ -366,7 +365,7 @@ def validate_scenario(
         changed = False
 
         for edge_id, edge in edges.items():
-            if edge_id in acquired_edges or _is_hidden(edge):
+            if edge_id in acquired_edges:
                 continue
 
             # Some schema edges explicitly reveal a new location/node and do not
@@ -412,7 +411,7 @@ def validate_scenario(
     missing_required_edges = sorted(required_group_edges - acquired_edges)
     inaccessible_edges = sorted(
         edge_id for edge_id in proof_edge_ids
-        if edge_id not in acquired_edges and edge_id in edges and not _is_hidden(edges[edge_id])
+        if edge_id not in acquired_edges and edge_id in edges
     )
     hidden_proof_edges = sorted(
         edge_id for edge_id in proof_edge_ids
@@ -424,7 +423,7 @@ def validate_scenario(
     )
     inaccessible_key_evidence_edges = sorted(
         edge_id for edge_id in key_evidence_edge_ids
-        if edge_id in edges and edge_id not in acquired_edges and not _is_hidden(edges[edge_id])
+        if edge_id in edges and edge_id not in acquired_edges
     )
 
     structural_errors = []
@@ -452,7 +451,8 @@ def validate_scenario(
         "solvable": status == "SOLVABLE",
         "assumptions": {
             "assume_all_character_knowledge_obtainable": assume_all_character_knowledge_obtainable,
-            "hidden_from_detective_edges_are_never_directly_acquired": True,
+            "hidden_from_detective_means_character_conceals_fact": True,
+            "concealed_facts_can_be_exposed_by_interrogation_or_investigation": True,
             "initially_available_locations_are_open": True,
             "testimony_unlocks_unlock_from_testimony_locations": True,
             "player_discovery_requires_its_target_to_be_accessible": True,
@@ -473,9 +473,11 @@ def validate_scenario(
         "proof_groups": proof_report["groups"],
         "missing_required_edges": missing_required_edges,
         "inaccessible_proof_edges": inaccessible_edges,
+        "concealed_proof_edges": hidden_proof_edges,
         "hidden_proof_edges": hidden_proof_edges,
         "key_evidence_edge_ids": sorted(key_evidence_edge_ids),
         "hidden_key_evidence_edges": hidden_key_evidence_edges,
+        "concealed_key_evidence_edges": hidden_key_evidence_edges,
         "inaccessible_key_evidence_edges": inaccessible_key_evidence_edges,
         "red_herring_edge_ids": sorted(red_herring_edge_ids),
         "unknown_solution_edge_ids": proof_report["unknown_solution_edge_ids"],

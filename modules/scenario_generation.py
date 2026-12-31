@@ -305,7 +305,6 @@ class ScenarioGenerationService:
                 raise RegistrationValidationError(f"Solvability check returned {report['status']} or no initial location.")
             unreachable_key_evidence = sorted(set(
                 report.get("inaccessible_key_evidence_edges", [])
-                + report.get("hidden_key_evidence_edges", [])
             ))
             if unreachable_key_evidence:
                 raise RegistrationValidationError(

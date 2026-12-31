@@ -1,0 +1,655 @@
+{
+  "scenario_id": "MST_001",
+  "title": "The Snowbound Murder",
+  "setting": "A remote alpine hotel cut off by a blizzard, with guests and staff trapped inside.",
+  "murder_details": {
+    "time_of_murder": "2:15 AM",
+    "time_discovered": "10:00 AM next day",
+    "public_summary": "Hotel owner Harold Grimsby found dead in his locked study with no signs of forced entry. A broken glass and a letter opener near the body are the only physical clues.",
+    "summary": "Harold Grimsby was killed with a letter opener during the storm. The killer used a hidden mechanism in the study wall to escape the locked room, leaving no trace of exit.",
+    "setting": "Mountain lodge with 12 guest rooms, a dining hall, kitchen, and staff quarters.",
+    "weapon": "Antique letter opener (Victorian-era brass)",
+    "action": "Stabbed through the heart while seated at his desk",
+    "locked_room_note": "The study door had a bolt that could only be engaged from the inside, yet no one saw the killer leave."
+  },
+  "knowledge_graph": {
+    "nodes": [
+      {
+        "id": "n_victim",
+        "labels": [
+          "Character",
+          "Victim"
+        ],
+        "properties": {
+          "name": "Harold Grimsby",
+          "role": "victim",
+          "bio": "Owner of the Snowpeak Lodge, known for his reclusive nature and strict business practices."
+        }
+      },
+      {
+        "id": "n_suspect1",
+        "labels": [
+          "Character",
+          "Suspect"
+        ],
+        "properties": {
+          "name": "Marie Lefevre",
+          "role": "suspect",
+          "guilty": false,
+          "bio": "Head chef with a history of debt. Was seen in the kitchen at 1:30 AM.",
+          "tags": [
+            "Alibi",
+            "Financial trouble",
+            "Kitchen access"
+          ],
+          "victim_connection": "Harold threatened to fire her over financial discrepancies",
+          "motive": "Fear of losing her job and livelihood",
+          "alibi_claim": "Preparing a midnight snack for guests",
+          "interrogation_style": "Defensive but cooperative"
+        }
+      },
+      {
+        "id": "n_suspect2",
+        "labels": [
+          "Character",
+          "Suspect"
+        ],
+        "properties": {
+          "name": "Clara Whitaker",
+          "role": "suspect",
+          "guilty": false,
+          "bio": "Maid with a secret affair with Harold. Found cleaning the study at 11:00 PM.",
+          "tags": [
+            "Romantic involvement",
+            "Access to rooms",
+            "Emotional instability"
+          ],
+          "victim_connection": "Had a secret relationship with the victim",
+          "motive": "Jealousy and fear of exposure",
+          "alibi_claim": "Finished cleaning at 11:30 PM and returned to her quarters",
+          "interrogation_style": "Emotionally volatile"
+        }
+      },
+      {
+        "id": "n_suspect3",
+        "labels": [
+          "Character",
+          "Suspect"
+        ],
+        "properties": {
+          "name": "Jack Hargrove",
+          "role": "suspect",
+          "guilty": false,
+          "bio": "Bartender with a gambling addiction. Seen in the lounge at 1:00 AM.",
+          "tags": [
+            "Alcoholism",
+            "Financial debt",
+            "Guest interactions"
+          ],
+          "victim_connection": "Harold owed Jack a large sum from a high-stakes poker game",
+          "motive": "Desperation to recover lost money",
+          "alibi_claim": "Serving drinks to guests until 1:30 AM",
+          "interrogation_style": "Aggressive and confrontational"
+        }
+      },
+      {
+        "id": "n_suspect4",
+        "labels": [
+          "Character",
+          "Suspect"
+        ],
+        "properties": {
+          "name": "Thomas Vane",
+          "role": "suspect",
+          "guilty": true,
+          "bio": "Guest and former business partner of Harold. Arrived under false pretenses.",
+          "tags": [
+            "Business rivalry",
+            "Lies about purpose",
+            "Access to study"
+          ],
+          "victim_connection": "Had a falling out over a failed business venture",
+          "motive": "Revenge and financial retaliation",
+          "alibi_claim": "In his room from 12:00 AM to 3:00 AM",
+          "interrogation_style": "Calm and evasive"
+        }
+      },
+      {
+        "id": "n_weapon",
+        "labels": [
+          "Item",
+          "MurderWeapon"
+        ],
+        "properties": {
+          "name": "Victorian Letter Opener",
+          "description": "Brass letter opener with Harold's initials engraved. Found on the desk with bloodstains.",
+          "significance": "Primary murder weapon and key to the locked-room mechanism"
+        }
+      },
+      {
+        "id": "n_evidence1",
+        "labels": [
+          "Item",
+          "Evidence"
+        ],
+        "properties": {
+          "name": "Broken Glass",
+          "description": "A shattered wine glass near the desk, suggesting a struggle or spill.",
+          "significance": "Red herring; actually from a previous guest's accident"
+        }
+      },
+      {
+        "id": "n_location1",
+        "labels": [
+          "Location",
+          "CrimeScene"
+        ],
+        "properties": {
+          "name": "Study",
+          "description": "The victim's private office with a heavy oak door, bolted from the inside. A hidden panel in the wall was discovered later.",
+          "room_description": "The victim's private office with a heavy oak door, bolted from the inside. A hidden panel in the wall was discovered later.",
+          "initially_available": true,
+          "unlock_from_testimony": false
+        }
+      },
+      {
+        "id": "n_location2",
+        "labels": [
+          "Location"
+        ],
+        "properties": {
+          "name": "Dining Hall",
+          "description": "Main restaurant area with a long table and a view of the storm. Contains a broken wine glass.",
+          "room_description": "Main restaurant area with a long table and a view of the storm. Contains a broken wine glass.",
+          "initially_available": true,
+          "unlock_from_testimony": false
+        }
+      },
+      {
+        "id": "n_location3",
+        "labels": [
+          "Location"
+        ],
+        "properties": {
+          "name": "Kitchen",
+          "description": "Well-stocked kitchen with a view of the back entrance. Marie was seen here at 1:30 AM.",
+          "room_description": "Well-stocked kitchen with a view of the back entrance. Marie was seen here at 1:30 AM.",
+          "initially_available": true,
+          "unlock_from_testimony": false
+        }
+      },
+      {
+        "id": "n_location4",
+        "labels": [
+          "Location"
+        ],
+        "properties": {
+          "name": "Guest Room 7",
+          "description": "Thomas Vane's room with a window overlooking the snow-covered courtyard. Footprints were found outside.",
+          "room_description": "Thomas Vane's room with a window overlooking the snow-covered courtyard. Footprints were found outside.",
+          "initially_available": true,
+          "unlock_from_testimony": false
+        }
+      },
+      {
+        "id": "n_location5",
+        "labels": [
+          "Location"
+        ],
+        "properties": {
+          "name": "Staff Quarters",
+          "description": "Living area for staff with a shared bathroom. Clara's room is here.",
+          "room_description": "Living area for staff with a shared bathroom. Clara's room is here.",
+          "initially_available": true,
+          "unlock_from_testimony": false
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e001",
+        "from": "n_victim",
+        "rel": "DIED_IN",
+        "to": "n_location1",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_report",
+          "time": "2:15 AM",
+          "detail": ""
+        }
+      },
+      {
+        "id": "e002",
+        "from": "n_weapon",
+        "rel": "FOUND_IN",
+        "to": "n_location1",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "discoverable_evidence",
+          "time": "",
+          "detail": "",
+          "player_discovery": {
+            "method": "examine_location",
+            "target": "n_location1"
+          }
+        }
+      },
+      {
+        "id": "e003",
+        "from": "n_evidence1",
+        "rel": "FOUND_IN",
+        "to": "n_location2",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "discoverable_evidence",
+          "time": "",
+          "detail": "",
+          "player_discovery": {
+            "method": "examine_location",
+            "target": "n_location2"
+          }
+        }
+      },
+      {
+        "id": "e004",
+        "from": "n_suspect1",
+        "rel": "WORKS_AT",
+        "to": "n_location3",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "",
+          "detail": ""
+        }
+      },
+      {
+        "id": "e005",
+        "from": "n_suspect2",
+        "rel": "LIVES_IN",
+        "to": "n_location5",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "",
+          "detail": ""
+        }
+      },
+      {
+        "id": "e006",
+        "from": "n_suspect3",
+        "rel": "WORKS_AT",
+        "to": "n_location2",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "",
+          "detail": ""
+        }
+      },
+      {
+        "id": "e007",
+        "from": "n_suspect4",
+        "rel": "LIVES_IN",
+        "to": "n_location4",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "",
+          "detail": ""
+        }
+      },
+      {
+        "id": "e008",
+        "from": "n_suspect1",
+        "rel": "THREATENED_BY",
+        "to": "n_victim",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "",
+          "detail": "Harold threatened to fire her over financial discrepancies"
+        }
+      },
+      {
+        "id": "e009",
+        "from": "n_suspect2",
+        "rel": "ROMANTIC_INVOLVEMENT",
+        "to": "n_victim",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "",
+          "detail": "Had a secret relationship with the victim"
+        }
+      },
+      {
+        "id": "e010",
+        "from": "n_suspect3",
+        "rel": "OWED_MONEY",
+        "to": "n_victim",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "",
+          "detail": "Harold owed Jack a large sum from a high-stakes poker game"
+        }
+      },
+      {
+        "id": "e011",
+        "from": "n_suspect4",
+        "rel": "BUSINESS_RIVALRY",
+        "to": "n_victim",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "",
+          "detail": "Had a falling out over a failed business venture"
+        }
+      },
+      {
+        "id": "e012",
+        "from": "n_suspect1",
+        "rel": "ALIBI_AT_TIME",
+        "to": "n_location3",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "1:30 AM",
+          "detail": "Was seen in the kitchen preparing a midnight snack"
+        }
+      },
+      {
+        "id": "e013",
+        "from": "n_suspect2",
+        "rel": "ALIBI_AT_TIME",
+        "to": "n_location5",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "11:30 PM",
+          "detail": "Finished cleaning the study and returned to her quarters"
+        }
+      },
+      {
+        "id": "e014",
+        "from": "n_suspect3",
+        "rel": "ALIBI_AT_TIME",
+        "to": "n_location2",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "1:00 AM",
+          "detail": "Serving drinks to guests until 1:30 AM"
+        }
+      },
+      {
+        "id": "e015",
+        "from": "n_suspect4",
+        "rel": "ALIBI_AT_TIME",
+        "to": "n_location4",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "12:00 AM - 3:00 AM",
+          "detail": "Claimed to be in his room during the murder"
+        }
+      },
+      {
+        "id": "e016",
+        "from": "n_suspect1",
+        "rel": "COLLEAGUES",
+        "to": "n_suspect2",
+        "properties": {
+          "visible_to": "all",
+          "known_by": "all",
+          "provenance": "public_hearsay",
+          "time": "",
+          "detail": "Both staff members at the hotel"
+        }
+      },
+      {
+        "id": "e020",
+        "from": "n_suspect4",
+        "rel": "KNEW_ABOUT_HIDDEN_PANEL",
+        "to": "n_location1",
+        "properties": {
+          "visible_to": [
+            "n_suspect4"
+          ],
+          "known_by": [
+            "n_suspect4"
+          ],
+          "provenance": "self_knowledge",
+          "time": "2:00 AM",
+          "detail": "Thomas discovered the hidden panel in the study wall during his visit the previous day",
+          "hidden_from_detective": true
+        }
+      },
+      {
+        "id": "e021",
+        "from": "n_suspect4",
+        "rel": "WAS_IN_STUDY_AT_TIME",
+        "to": "n_location1",
+        "properties": {
+          "visible_to": [
+            "n_suspect4"
+          ],
+          "known_by": [
+            "n_suspect4"
+          ],
+          "provenance": "self_knowledge",
+          "time": "2:15 AM",
+          "detail": "Thomas entered the study through the hidden panel during the murder",
+          "hidden_from_detective": true
+        }
+      },
+      {
+        "id": "e022",
+        "from": "n_suspect4",
+        "rel": "LEFT_FOOTPRINTS",
+        "to": "n_location4",
+        "properties": {
+          "visible_to": [
+            "n_suspect4"
+          ],
+          "known_by": [
+            "n_suspect4"
+          ],
+          "provenance": "self_knowledge",
+          "time": "2:30 AM",
+          "detail": "Footprints outside Thomas's room were left when he returned after the murder",
+          "hidden_from_detective": true
+        }
+      },
+      {
+        "id": "e023",
+        "from": "n_suspect2",
+        "rel": "KNEW_ABOUT_AFFAIR_ENDING",
+        "to": "n_victim",
+        "properties": {
+          "visible_to": [
+            "n_suspect2"
+          ],
+          "known_by": [
+            "n_suspect2"
+          ],
+          "provenance": "self_knowledge",
+          "time": "11:00 PM",
+          "detail": "Clara discovered Harold planned to end their affair the next morning",
+          "hidden_from_detective": true
+        }
+      },
+      {
+        "id": "e024",
+        "from": "n_suspect1",
+        "rel": "KNEW_GLASS_WAS_RED_HERRING",
+        "to": "n_evidence1",
+        "properties": {
+          "visible_to": [
+            "n_suspect1"
+          ],
+          "known_by": [
+            "n_suspect1"
+          ],
+          "provenance": "self_knowledge",
+          "time": "1:30 AM",
+          "detail": "Marie knew the broken glass was from a previous guest's accident",
+          "hidden_from_detective": true
+        }
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "node_id": "n_suspect1",
+      "subgraph": {
+        "visible_edges": [
+          "e001",
+          "e004",
+          "e008",
+          "e012",
+          "e016"
+        ],
+        "hidden_edges": [
+          "e024"
+        ]
+      }
+    },
+    {
+      "node_id": "n_suspect2",
+      "subgraph": {
+        "visible_edges": [
+          "e001",
+          "e005",
+          "e009",
+          "e013",
+          "e016"
+        ],
+        "hidden_edges": [
+          "e023"
+        ]
+      }
+    },
+    {
+      "node_id": "n_suspect3",
+      "subgraph": {
+        "visible_edges": [
+          "e001",
+          "e006",
+          "e010",
+          "e014",
+          "e016"
+        ],
+        "hidden_edges": []
+      }
+    },
+    {
+      "node_id": "n_suspect4",
+      "subgraph": {
+        "visible_edges": [
+          "e001",
+          "e007",
+          "e011",
+          "e015",
+          "e016"
+        ],
+        "hidden_edges": [
+          "e020",
+          "e021",
+          "e022"
+        ]
+      }
+    }
+  ],
+  "solution": {
+    "killer_node": "n_suspect4",
+    "key_evidence_edges": [
+      "e020",
+      "e021",
+      "e022",
+      "e011"
+    ],
+    "red_herring_edges": [
+      "e009",
+      "e010",
+      "e008"
+    ],
+    "proof_graph": {
+      "minimum_score": 5,
+      "groups": [
+        {
+          "id": "access_and_escape",
+          "edge_ids": [
+            "e020",
+            "e021",
+            "e022"
+          ],
+          "min_required": 2,
+          "weight": 4,
+          "required": true,
+          "description": "Proves killer's knowledge of hidden panel, presence in study during murder, and physical evidence of exit"
+        },
+        {
+          "id": "motive_confirmation",
+          "edge_ids": [
+            "e011"
+          ],
+          "min_required": 1,
+          "weight": 3,
+          "required": true,
+          "description": "Establishes business rivalry motive directly linking suspect to victim"
+        },
+        {
+          "id": "alibi_discrepancy",
+          "edge_ids": [
+            "e015",
+            "e022"
+          ],
+          "min_required": 1,
+          "weight": 2,
+          "required": false,
+          "description": "Contradicts suspect's alibi with physical evidence of movement after claimed bedtime"
+        },
+        {
+          "id": "weapon_connection",
+          "edge_ids": [
+            "e002"
+          ],
+          "min_required": 1,
+          "weight": 1,
+          "required": false,
+          "description": "Links murder weapon to study location where killer was present"
+        },
+        {
+          "id": "red_herring_analysis",
+          "edge_ids": [
+            "e008",
+            "e009",
+            "e010"
+          ],
+          "min_required": 1,
+          "weight": 1,
+          "required": false,
+          "description": "Identifies alternative motives that are disproven by other evidence"
+        }
+      ]
+    },
+    "explanation": "The killer needed knowledge of the hidden panel (e020) to commit the locked-room murder, was present during the murder (e021), and left physical evidence of their exit (e022). The business rivalry motive (e011) provides clear intent. While other suspects had potential motives (e008, e009, e010), their alibis and lack of access to the study's secret mechanism eliminate them. The footprints (e022) directly contradict Thomas Vane's alibi (e015), confirming his presence after the murder."
+  },
+  "display_names_ja": {}
+}
