@@ -6,7 +6,7 @@ Designed for an Ollama OpenAI-compatible endpoint, e.g.
 
 Pipeline:
   1. metadata + core nodes + murder mechanism
-  2. ordinary/public edges + examine_rules
+  2. ordinary/public edges + investigation properties on Location nodes
   3. hidden edges + suspects' visible/hidden edge subgraphs
   4. solution / proof_graph
 
@@ -100,7 +100,6 @@ def make_empty_scenario() -> dict:
         "murder_details": {},
         "knowledge_graph": {"nodes": [], "edges": []},
         "suspects": [],
-        "examine_rules": {"locations": {}, "items": {}},
         "solution": {},
         "display_names_ja": {},
     }
@@ -163,8 +162,9 @@ Node requirements:
   information. Suspects should have guilty (boolean), tags, victim_connection,
   motive, alibi_claim, and interrogation_style when applicable.
 - Only the actual killer has guilty=true.
-- Evidence/item nodes should describe what the detective can inspect. Locations
-  should have descriptions and initially_available where relevant.
+- Evidence/item nodes should describe what the detective can inspect. Location
+  nodes must have properties.room_description, initially_available (boolean),
+  and unlock_from_testimony (boolean).
 - Include enough core nodes to express the method and the locked-room / access
   problem, but do not generate edges yet.
 - The private summary must state the actual method and killer truthfully.
@@ -173,17 +173,24 @@ Node requirements:
 """
 
 STAGE2 = r"""
-STAGE 2 — ORDINARY RELATIONSHIPS: generate non-hidden edges and examine_rules.
+STAGE 2 — ORDINARY RELATIONSHIPS: generate non-hidden edges and investigation metadata.
 
 You receive the complete Stage 1 result. Preserve all established facts.
 Return exactly:
 {
   "edges": [ ... ],
-  "examine_rules": {
-    "locations": { ... },
-    "items": { ... }
+  "location_properties": {
+    "n_location_id": {
+      "room_description": "...",
+      "initially_available": true,
+      "unlock_from_testimony": false
+    }
   }
 }
+
+location_properties must have exactly one entry for every Location node in the
+current scenario. These are properties of those existing Location nodes; do not
+create another rule section.
 
 Ordinary edge structure must follow the reference example:
 {
@@ -229,14 +236,16 @@ Generate a connected, useful graph:
 - relationships that establish opportunity or rule out suspects
 - misleading clues / red herrings, without making them conclusive proof
 
-examine_rules:
-- locations keys must be existing location node IDs.
-- Each location entry should include initially_available, unlock_from_testimony,
-  items_present, and description. Add unlock_from_item only when appropriate.
-- items keys must be existing item/evidence node IDs.
-- Each item entry should include unlocks_location (a location ID or null).
-- Use actual node IDs, never placeholder labels like LOCATIONS1 / ITEMS1.
-- Ensure every referenced item/location exists.
+- Every inspectable item/evidence node must have a `FOUND_IN` edge to its
+  discovery Location. Mark that edge with
+  `player_discovery: {"method":"examine_location","target":"<location id>"}`.
+- `FOUND_IN` means the item is physically present at the destination Location.
+- Set each Location's `room_description`, `initially_available`, and
+  `unlock_from_testimony` in `location_properties`. At least one Location must
+  have `initially_available: true`.
+- If examining an item opens a location, add a `REVEALS` edge from that item to
+  the Location. Do not encode this in node properties or a separate rules list.
+- Use actual node IDs, never placeholder labels. Ensure every reference exists.
 - Do not generate hidden edges or solution data in this stage.
 """
 
@@ -510,11 +519,43 @@ def run_stage(
         node_ids = {n["id"] for n in kg["nodes"]}
         edges = fragment.get("edges")
         validate_edge_fragment(edges, node_ids, set())
-        rules = fragment.get("examine_rules")
-        if not isinstance(rules, dict) or not isinstance(rules.get("locations"), dict) or not isinstance(rules.get("items"), dict):
-            raise ValueError("Stage 2 must return examine_rules.locations and examine_rules.items objects.")
+        if "examine_rules" in fragment:
+            raise ValueError("Stage 2 must not return examine_rules; use KG edges and Location properties.")
+        location_properties = fragment.get("location_properties")
+        locations = {n["id"]: n for n in kg["nodes"] if "Location" in n.get("labels", [])}
+        if not isinstance(location_properties, dict) or set(location_properties) != set(locations):
+            raise ValueError("Stage 2 must return location_properties for every Location node.")
+        for location_id, props in location_properties.items():
+            if not isinstance(props, dict):
+                raise ValueError(f"Location properties for {location_id} must be an object.")
+            if not isinstance(props.get("room_description"), str) or not props["room_description"].strip():
+                raise ValueError(f"Location {location_id} needs a non-empty room_description.")
+            for flag in ("initially_available", "unlock_from_testimony"):
+                if not isinstance(props.get(flag), bool):
+                    raise ValueError(f"Location {location_id} needs boolean {flag}.")
+        if not any(props["initially_available"] for props in location_properties.values()):
+            raise ValueError("At least one Location must be initially_available.")
+        for node in kg["nodes"]:
+            if "Item" not in node.get("labels", []):
+                continue
+            item_id = node["id"]
+            found_edges = [e for e in edges if e.get("from") == item_id and e.get("rel") == "FOUND_IN"]
+            if not found_edges:
+                raise ValueError(f"Inspectable item {item_id} needs a FOUND_IN edge to a Location.")
+            for edge in found_edges:
+                if edge.get("to") not in locations:
+                    raise ValueError(f"FOUND_IN edge {edge.get('id')} for {item_id} must target a Location.")
+                discovery = (edge.get("properties") or {}).get("player_discovery")
+                if not isinstance(discovery, dict) or discovery.get("method") != "examine_location" or discovery.get("target") != edge.get("to"):
+                    raise ValueError(f"FOUND_IN edge {edge.get('id')} needs matching examine_location discovery metadata.")
+        for edge in edges:
+            if edge.get("rel") == "REVEALS":
+                source = next((n for n in kg["nodes"] if n.get("id") == edge.get("from")), None)
+                if not source or "Item" not in source.get("labels", []) or edge.get("to") not in locations:
+                    raise ValueError(f"REVEALS edge {edge.get('id')} must point from an Item to a Location.")
         scenario["knowledge_graph"]["edges"] = edges
-        scenario["examine_rules"] = rules
+        for location_id, props in location_properties.items():
+            locations[location_id].setdefault("properties", {}).update(props)
 
     elif stage == 3:
         node_ids = {n["id"] for n in kg["nodes"]}
@@ -552,6 +593,8 @@ def validate_whole_scenario(scenario: dict) -> list[str]:
     kg = scenario.get("knowledge_graph", {})
     nodes = kg.get("nodes", [])
     edges = kg.get("edges", [])
+    if "examine_rules" in scenario:
+        errors.append("Top-level examine_rules is obsolete; investigation data must be in the knowledge graph.")
     node_ids = [n.get("id") for n in nodes]
     edge_ids = [e.get("id") for e in edges]
     if len(node_ids) != len(set(node_ids)):
@@ -567,6 +610,46 @@ def validate_whole_scenario(scenario: dict) -> list[str]:
         missing_props = required_props - set(p)
         if missing_props:
             errors.append(f"Edge {e.get('id')} lacks properties: {sorted(missing_props)}")
+    locations = {
+        n.get("id"): n for n in nodes
+        if isinstance(n, dict) and "Location" in n.get("labels", [])
+    }
+    items = [
+        n for n in nodes
+        if isinstance(n, dict) and "Item" in n.get("labels", [])
+    ]
+    for location_id, node in locations.items():
+        props = node.get("properties", {})
+        for field in ("room_description",):
+            if not isinstance(props.get(field), str) or not props[field].strip():
+                errors.append(f"Location {location_id} needs a non-empty {field}.")
+        for field in ("initially_available", "unlock_from_testimony"):
+            if not isinstance(props.get(field), bool):
+                errors.append(f"Location {location_id} needs boolean {field}.")
+    if locations and not any(
+        node.get("properties", {}).get("initially_available") is True
+        for node in locations.values()
+    ):
+        errors.append("At least one Location must be initially_available.")
+    for item in items:
+        item_id = item.get("id")
+        found_edges = [
+            edge for edge in edges
+            if edge.get("from") == item_id and edge.get("rel") == "FOUND_IN"
+        ]
+        if not found_edges:
+            errors.append(f"Inspectable item {item_id} has no FOUND_IN edge.")
+        for edge in found_edges:
+            if edge.get("to") not in locations:
+                errors.append(f"FOUND_IN edge {edge.get('id')} does not target a Location.")
+            discovery = (edge.get("properties") or {}).get("player_discovery")
+            if not isinstance(discovery, dict) or discovery.get("method") != "examine_location" or discovery.get("target") != edge.get("to"):
+                errors.append(f"FOUND_IN edge {edge.get('id')} needs matching examine_location discovery metadata.")
+    for edge in edges:
+        if edge.get("rel") == "REVEALS":
+            source = next((n for n in nodes if n.get("id") == edge.get("from")), None)
+            if not source or "Item" not in source.get("labels", []) or edge.get("to") not in locations:
+                errors.append(f"REVEALS edge {edge.get('id')} must point from an Item to a Location.")
     solution = scenario.get("solution", {})
     if solution:
         try:
