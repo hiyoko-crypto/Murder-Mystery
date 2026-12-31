@@ -597,6 +597,14 @@ def evaluate_indictment_from_extraction(
                 "importance": "supporting",
                 "group_id": g["id"],
                 "detail": g["description"],
+                "matched_facts": [
+                    _describe_edge(eid, loader.nodes, loader.edges)
+                    for eid in g["matched_edge_ids"]
+                ],
+                "missing_facts": [
+                    _describe_edge(eid, loader.nodes, loader.edges)
+                    for eid in missing_eids
+                ],
                 "undiscovered_items": _undiscovered_items_for_edges(
                     missing_eids, loader.nodes, loader.edges, found_item_ids
                 ),
@@ -638,6 +646,79 @@ def evaluate_indictment_from_extraction(
         "failed_groups": _strip_internal_group_fields(failed_groups),
         "failed_required_groups": _strip_internal_group_fields(failed_required_groups),
         "feedback": feedback,
+    }
+
+
+def build_continuing_feedback(evaluation: dict, reason_text: str, accused_name: str) -> dict:
+    """Limit feedback during play to the player's own claims and general guidance."""
+    feedback = evaluation["feedback"]
+    if evaluation.get("extraction_error") is not None:
+        return dict(feedback)
+
+    def player_quote(value: str) -> str:
+        quote = (value or "").strip()
+        # Only repeat a literal excerpt of the submitted text. The extractor
+        # sees the solution graph and may otherwise quote an undisclosed fact.
+        return quote if len(quote) >= 2 and quote in reason_text else ""
+
+    wrong_points = []
+    for point in feedback["wrong_points"]:
+        kind = point["type"]
+        quote = player_quote(point.get("quote", ""))
+        if kind == "wrong_culprit":
+            detail = f"{accused_name} is not the murderer."
+        elif kind == "contradiction":
+            detail = (
+                f"Your statement ('{quote}') contradicts the case facts."
+                if quote else "Part of your reasoning contradicts the case facts."
+            )
+        elif kind == "red_herring":
+            detail = (
+                f"Your statement ('{quote}') does not establish who committed the murder."
+                if quote else "Some of your reasoning relies on a misleading clue."
+            )
+        else:
+            continue
+        public_point = {"type": kind, "detail": detail}
+        if public_point not in wrong_points:
+            wrong_points.append(public_point)
+
+    groups = evaluation["passed_groups"] + evaluation["failed_groups"]
+    matched_ids = {eid for group in groups for eid in group["matched_edge_ids"]}
+    contradicted_ids = {eid for group in groups for eid in group["contradicted_edge_ids"]}
+    supported_ids = matched_ids - contradicted_ids - set(evaluation["red_herring_edge_ids"])
+    matches = _best_match_by_edge(evaluation["mentioned_edges"])
+    passed_points = []
+    for edge_id in sorted(supported_ids):
+        quote = player_quote(matches.get(edge_id, {}).get("quote", ""))
+        if quote:
+            point = {"detail": f"Your statement ('{quote}') contains a fact supported by the case."}
+            if point not in passed_points:
+                passed_points.append(point)
+    if supported_ids and not passed_points:
+        passed_points.append({"detail": "Your reasoning includes facts supported by the case."})
+
+    # Keep the existing importance values so clients can merge or label the
+    # two kinds of missing grounds without receiving names or graph IDs.
+    missing_points = []
+    importance_values = {point["importance"] for point in feedback["missing_points"]}
+    if "required" in importance_values:
+        missing_points.append({
+            "importance": "required",
+            "detail": "Decisive grounds needed to establish the case are insufficient in your reasoning.",
+        })
+    if "supporting" in importance_values:
+        missing_points.append({
+            "importance": "supporting",
+            "detail": "Your reasoning needs additional supporting grounds.",
+        })
+
+    return {
+        "failure_reasons": list(feedback["failure_reasons"]),
+        "summary": "The indictment was rejected. Review the feedback and continue investigating.",
+        "wrong_points": wrong_points,
+        "passed_points": passed_points,
+        "missing_points": missing_points,
     }
 
 

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Generator
 
 from modules.i18n import set_lang
-from modules.indictment_evaluator import evaluate_indictment
+from modules.indictment_evaluator import build_continuing_feedback, evaluate_indictment
 from modules.scenario_loader import ScenarioLoader
 from modules.location_tracker import LocationTracker
 from modules.translator import translate_display_text, translate_display_texts
@@ -264,9 +264,13 @@ class GameSession:
             else:
                 self.game_status = "playing"
 
-        raw_feedback = deepcopy(evaluation.get("feedback", {}))
         if self.game_status in ("won", "lost"):
+            raw_feedback = deepcopy(evaluation.get("feedback", {}))
             raw_feedback["solution_explanation"] = solution.get("explanation", "")
+        else:
+            raw_feedback = build_continuing_feedback(
+                evaluation, reason, self.loader.get_node_name(suspect_id)
+            )
 
         if won:
             raw_message = solution.get("explanation", "Correct.")
