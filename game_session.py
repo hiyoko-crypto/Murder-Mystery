@@ -5,6 +5,7 @@ The API / HTTP layer calls these methods only.
 No CLI, no HTTP concerns here — pure game logic.
 """
 
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Generator
 
@@ -12,8 +13,23 @@ from modules.i18n import set_lang
 from modules.indictment_evaluator import evaluate_indictment
 from modules.scenario_loader import ScenarioLoader
 from modules.location_tracker import LocationTracker
-from modules.translator import translate_display_text
+from modules.translator import translate_display_text, translate_display_texts
 from suspect_agents.suspect_agent_kg_verbatim import SuspectAgentKGVerbatim
+
+
+MIN_INDICT_ATTEMPTS = 1
+MAX_INDICT_ATTEMPTS = 3
+DEFAULT_INDICT_ATTEMPTS = 3
+
+
+def validate_max_indict_attempts(value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("max_indict_attempts must be an integer between 1 and 3.")
+    if not (MIN_INDICT_ATTEMPTS <= value <= MAX_INDICT_ATTEMPTS):
+        raise ValueError(
+            f"max_indict_attempts must be between {MIN_INDICT_ATTEMPTS} and {MAX_INDICT_ATTEMPTS}."
+        )
+    return value
 
 
 # ── Data shapes returned to the caller ───────────────────────────────
@@ -58,12 +74,17 @@ class ItemDetail:
 
 @dataclass
 class IndictResult:
-    correct:          bool
-    accused_name:     str
-    reason_accepted:  bool
-    won:              bool
-    message:          str
-    evaluation:       dict
+    correct:            bool
+    accused_name:       str
+    reason_accepted:    bool
+    won:                bool
+    message:            str
+    evaluation:         dict
+    game_status:        str
+    attempts_used:      int
+    max_attempts:       int
+    remaining_attempts: int
+    feedback:           dict
 
 
 @dataclass
@@ -73,14 +94,26 @@ class GameState:
     available_locations:  list[LocationInfo]
     found_items:          list[ItemInfo]
     turn:                 int
+    max_indict_attempts:  int
+    indict_attempts_used: int
+    remaining_attempts:   int
+    game_status:          str
 
 
 # ── GameSession ───────────────────────────────────────────────────────
 
 class GameSession:
-    def __init__(self, scenario_path: str, language: str = "en"):
+    def __init__(
+        self,
+        scenario_path: str,
+        language: str = "en",
+        max_indict_attempts: int = DEFAULT_INDICT_ATTEMPTS,
+    ):
         set_lang(language)
         self.language = language
+        self.max_indict_attempts = validate_max_indict_attempts(max_indict_attempts)
+        self.indict_attempts_used = 0
+        self.game_status = "playing"
 
         self.loader  = ScenarioLoader(scenario_path)
         self.tracker = LocationTracker(self.loader)
@@ -94,6 +127,17 @@ class GameSession:
         self.turn = 0
         self._new_location_ids: set[str] = set()
         self._translation_cache: dict[str, str] = {}
+
+    @property
+    def remaining_indict_attempts(self) -> int:
+        return max(0, self.max_indict_attempts - self.indict_attempts_used)
+
+    def set_max_indict_attempts(self, max_indict_attempts: int) -> int:
+        validated = validate_max_indict_attempts(max_indict_attempts)
+        if self.indict_attempts_used > 0 or self.game_status != "playing":
+            raise RuntimeError("Cannot change max_indict_attempts after an indictment has been submitted.")
+        self.max_indict_attempts = validated
+        return self.max_indict_attempts
 
     # ── Briefing ──────────────────────────────────────────────────────
 
@@ -196,23 +240,40 @@ class GameSession:
     def indict(self, suspect_id: str, reason: str) -> IndictResult:
         if suspect_id not in self.agents:
             raise ValueError(f"Unknown suspect: {suspect_id}")
+        if self.game_status != "playing":
+            raise RuntimeError(f"Game has already ended ({self.game_status}).")
 
-        agent = self.agents[suspect_id]
         solution = self.loader.data.get("solution", {})
-        evaluation = evaluate_indictment(suspect_id, reason, self.loader)
+        evaluation = evaluate_indictment(
+            suspect_id,
+            reason,
+            self.loader,
+            found_item_ids=set(self.tracker.found_items),
+        )
         correct = evaluation["accused_correct"]
         reason_accepted = evaluation["reason_accepted"]
         won = evaluation["won"]
+        extraction_error = evaluation.get("extraction_error")
+
+        if extraction_error is None:
+            self.indict_attempts_used += 1
+            if won:
+                self.game_status = "won"
+            elif self.indict_attempts_used >= self.max_indict_attempts:
+                self.game_status = "lost"
+            else:
+                self.game_status = "playing"
+
+        raw_feedback = deepcopy(evaluation.get("feedback", {}))
+        if self.game_status in ("won", "lost"):
+            raw_feedback["solution_explanation"] = solution.get("explanation", "")
 
         if won:
-            message = solution.get("explanation", "Correct.")
-        elif not correct:
-            message = f"Wrong. {agent.suspect_name} is not the murderer."
-        elif not reason_accepted:
-            message = "The suspect is correct, but your reasoning does not establish the case."
+            raw_message = solution.get("explanation", "Correct.")
         else:
-            message = "The indictment fails."
-        message = self._display_text(message)
+            raw_message = raw_feedback.get("summary", "The indictment fails.")
+
+        message, feedback = self._localize_indict_output(raw_message, raw_feedback)
 
         return IndictResult(
             correct=correct,
@@ -221,6 +282,11 @@ class GameSession:
             won=won,
             message=message,
             evaluation=evaluation,
+            game_status=self.game_status,
+            attempts_used=self.indict_attempts_used,
+            max_attempts=self.max_indict_attempts,
+            remaining_attempts=self.remaining_indict_attempts,
+            feedback=feedback,
         )
 
     # ── State snapshot ────────────────────────────────────────────────
@@ -233,6 +299,10 @@ class GameSession:
             available_locations=options["locations"],
             found_items=options["items"],
             turn=self.turn,
+            max_indict_attempts=self.max_indict_attempts,
+            indict_attempts_used=self.indict_attempts_used,
+            remaining_attempts=self.remaining_indict_attempts,
+            game_status=self.game_status,
         )
 
     # ── Internal helpers ──────────────────────────────────────────────
@@ -275,3 +345,100 @@ class GameSession:
                 self.loader.get_display_names_ja(),
             )
         return self._translation_cache[text]
+
+    def _display_texts_batch(self, texts: list[str]) -> dict[str, str]:
+        """Translate a collection of unique strings in one batch call, reusing cache."""
+        if self.language != "ja":
+            return {t: t for t in texts}
+
+        unique = []
+        seen = set()
+        for t in texts:
+            if t and t not in seen:
+                seen.add(t)
+                unique.append(t)
+
+        missing = [t for t in unique if t not in self._translation_cache]
+        if missing:
+            translated = translate_display_texts(
+                missing,
+                self.loader.get_display_names_ja(),
+            )
+            for src, dst in zip(missing, translated):
+                self._translation_cache[src] = dst
+
+        return {t: self._translation_cache.get(t, t) for t in unique}
+
+    def _localize_indict_output(self, message: str, feedback: dict) -> tuple[str, dict]:
+        if self.language != "ja":
+            return message, feedback
+
+        display_names = self.loader.get_display_names_ja()
+        to_translate: list[str] = []
+
+        def collect(value: str | None) -> None:
+            if isinstance(value, str) and value:
+                to_translate.append(value)
+
+        collect(message)
+        collect(feedback.get("summary"))
+        collect(feedback.get("solution_explanation"))
+
+        for pt in feedback.get("passed_points", []):
+            collect(pt.get("detail"))
+
+        for wp in feedback.get("wrong_points", []):
+            collect(wp.get("detail"))
+            collect(wp.get("fact"))
+            collect(wp.get("claim"))
+
+        for mp in feedback.get("missing_points", []):
+            collect(mp.get("detail"))
+            for f in mp.get("matched_facts", []):
+                collect(f)
+            for f in mp.get("missing_facts", []):
+                collect(f)
+            for wm in mp.get("weak_mentions", []):
+                collect(wm.get("fact"))
+
+        tr = self._display_texts_batch(to_translate)
+
+        def lookup(value: str | None) -> str:
+            if not value:
+                return ""
+            return tr.get(value, value)
+
+        localized_message = lookup(message)
+        if feedback.get("summary"):
+            feedback["summary"] = lookup(feedback["summary"])
+        if "solution_explanation" in feedback:
+            feedback["solution_explanation"] = lookup(feedback["solution_explanation"])
+
+        for pt in feedback.get("passed_points", []):
+            if pt.get("detail"):
+                pt["detail"] = lookup(pt["detail"])
+
+        for wp in feedback.get("wrong_points", []):
+            if wp.get("detail"):
+                wp["detail"] = lookup(wp["detail"])
+            if wp.get("fact"):
+                wp["fact"] = lookup(wp["fact"])
+            if wp.get("claim"):
+                wp["claim"] = lookup(wp["claim"])
+
+        for mp in feedback.get("missing_points", []):
+            if mp.get("detail"):
+                mp["detail"] = lookup(mp["detail"])
+            if "matched_facts" in mp:
+                mp["matched_facts"] = [lookup(f) for f in mp["matched_facts"]]
+            if "missing_facts" in mp:
+                mp["missing_facts"] = [lookup(f) for f in mp["missing_facts"]]
+            for wm in mp.get("weak_mentions", []):
+                if wm.get("fact"):
+                    wm["fact"] = lookup(wm["fact"])
+            if "undiscovered_items" in mp:
+                mp["undiscovered_items"] = [
+                    display_names.get(name, name) for name in mp["undiscovered_items"]
+                ]
+
+        return localized_message, feedback

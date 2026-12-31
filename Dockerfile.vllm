@@ -1,0 +1,14 @@
+# NVIDIA GPU vLLM OpenAI-compatible server.
+# Supply MODEL_ID at runtime; model weights are downloaded into the mounted HF cache.
+FROM vllm/vllm-openai:v0.33.0
+
+ENV MODEL_ID="" \
+    SERVED_MODEL_NAME="scenario-model" \
+    HF_HOME="/root/.cache/huggingface" \
+    VLLM_CACHE_ROOT="/root/.cache/vllm"
+
+EXPOSE 8000
+
+# Override the upstream entrypoint so MODEL_ID can be configured at runtime.
+ENTRYPOINT ["/bin/bash", "-lc"]
+CMD ["if [ -z \"$MODEL_ID\" ]; then echo >&2 'Set MODEL_ID to a Hugging Face model ID or mounted local model path.'; exit 2; fi; exec vllm serve \"$MODEL_ID\" --host 0.0.0.0 --port 8000 --served-model-name \"$SERVED_MODEL_NAME\""]

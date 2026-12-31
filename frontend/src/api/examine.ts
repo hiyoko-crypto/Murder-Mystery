@@ -34,13 +34,47 @@ export interface BriefingResult {
   suspects: { id: string; name: string }[]
 }
 
+/** "playing" = still has indictments left; "won" / "lost" = the case is decided. */
+export type GameStatus = 'playing' | 'won' | 'lost'
+
+export interface FeedbackPoint {
+  type?: string
+  group_id?: string
+  detail: string
+  /** Missing evidence: "required" = decisive, "supporting" = would have helped */
+  importance?: 'required' | 'supporting'
+  matched_facts?: string[]
+  missing_facts?: string[]
+  undiscovered_items?: string[]
+}
+
+/** Why an indictment was turned down. No scores: only what was wrong and what was missing. */
+export interface IndictFeedback {
+  /** Contains 'extraction_error' when the reasoning could not be read (that attempt is not used up) */
+  failure_reasons: string[]
+  summary: string
+  passed_points: FeedbackPoint[]
+  wrong_points: FeedbackPoint[]
+  missing_points: FeedbackPoint[]
+  /** Only once the case is decided (won / lost) */
+  solution_explanation?: string
+}
+
 export interface IndictResult {
   correct: boolean
   accused_name: string
   reason_accepted: boolean
   won: boolean
   message: string
+  game_status: GameStatus
+  attempts_used: number
+  max_attempts: number
+  remaining_attempts: number
+  feedback?: IndictFeedback | null
 }
+
+/** The case is already decided (HTTP 409): an indictment after the last one. */
+export class CaseClosedError extends Error {}
 
 export async function examineLocation(locationId: string, lang = 'ja'): Promise<ExamineLocationResult> {
   const res = await fetch(`${BASE}/examine/location/${locationId}?lang=${lang}`, { method: 'POST' })
@@ -94,6 +128,7 @@ export async function callIndict(suspectId: string, reason: string, lang = 'ja')
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ suspect_id: suspectId, reason, lang }),
   })
+  if (res.status === 409) throw new CaseClosedError('case already decided')
   if (!res.ok) throw new Error(`indict ${res.status}`)
   return res.json()
 }

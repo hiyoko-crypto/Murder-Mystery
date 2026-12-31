@@ -1,0 +1,21 @@
+.atm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.atm__label {
+  margin-right: 4px;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: var(--nr-text-dim);
+}
+
+.atm__gavel {
+  color: var(--nr-gold-bright);
+}
+
+.atm__gavel.is-used {
+  color: var(--nr-text-faint);
+  opacity: 0.55;
+}

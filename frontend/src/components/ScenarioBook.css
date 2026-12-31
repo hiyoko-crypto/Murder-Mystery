@@ -159,6 +159,10 @@ button.sbk__row:hover:not(:disabled) {
   color: var(--nr-ink-soft);
 }
 
+.sbk__row--soon.is-blank {
+  visibility: hidden;
+}
+
 .sbk__row--soon {
   grid-template-columns: 26px 1fr;
   opacity: 0.8;
