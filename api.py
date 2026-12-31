@@ -18,6 +18,13 @@ from game_session import (
     validate_max_indict_attempts,
 )
 from modules.i18n import set_lang
+from modules.scenario_generation import (
+    GENERATED_PREFIX,
+    GenerateScenarioRequest,
+    GenerationBusyError,
+    ScenarioGenerationService,
+    list_generation_models,
+)
 
 
 # ── Session state ─────────────────────────────────────────────────────────────
@@ -28,6 +35,7 @@ _current_scenario_path: str | None = None
 _max_indict_attempts: int = DEFAULT_INDICT_ATTEMPTS
 
 SCENARIO_GLOB = "scenarios/*.json"
+scenario_generation = ScenarioGenerationService()
 
 
 def _list_scenario_files() -> list[str]:
@@ -146,14 +154,49 @@ def get_scenario():
 
 @app.get("/scenarios")
 def list_scenarios():
-    return [
-        {
-            "id": os.path.basename(f).replace(".json", ""),
-            "path": f,
-            "active": f == _current_scenario_path,
+    entries = []
+    for path in _list_scenario_files():
+        scenario_id = os.path.basename(path).replace(".json", "")
+        entry = {
+            "id": scenario_id,
+            "path": path,
+            "active": path == _current_scenario_path,
+            "generated": scenario_id.startswith(GENERATED_PREFIX),
         }
-        for f in _list_scenario_files()
-    ]
+        try:
+            with open(path, encoding="utf-8") as source:
+                data = json.load(source)
+            entry["title"] = data.get("title")
+            entry["setting"] = data.get("setting")
+            entry["suspect_count"] = len(data.get("suspects", []))
+        except (OSError, ValueError, TypeError, AttributeError):
+            # Preserve the existing list entry even when its metadata cannot be read.
+            entry.update(title=None, setting=None, suspect_count=None)
+        entries.append(entry)
+    return entries
+
+
+@app.get("/scenario_generation/models")
+def generation_models():
+    return list_generation_models()
+
+
+@app.post("/scenario_generation", status_code=202)
+def generate_scenario(req: GenerateScenarioRequest):
+    try:
+        return scenario_generation.start(req)
+    except GenerationBusyError as exc:
+        raise HTTPException(409, {"message": str(exc), "job_id": exc.job_id}) from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.get("/scenario_generation/{job_id}")
+def generation_status(job_id: str):
+    job = scenario_generation.get(job_id)
+    if job is None:
+        raise HTTPException(404, "Scenario generation job not found")
+    return job
 
 
 @app.post("/select_scenario")
