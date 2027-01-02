@@ -18,6 +18,7 @@ export default defineConfig({
       // URL「/scenario-select」まで転送され、再読み込みで404になっていた。
       '^/scenario($|\\?)': 'http://127.0.0.1:8000',
       '/scenarios':       'http://127.0.0.1:8000',
+      '/scenario_generation': 'http://127.0.0.1:8000',
       '/select_scenario': 'http://127.0.0.1:8000',
       '/chat':            'http://127.0.0.1:8000',
       '/state':           'http://127.0.0.1:8000',

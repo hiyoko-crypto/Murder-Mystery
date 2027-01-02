@@ -2,8 +2,7 @@ import { X } from 'lucide-react'
 import { useLanguage } from '../../contexts/languageCtx'
 import { useSceneTransition } from '../../contexts/sceneTransitionContext'
 import type { Suspect } from '../../types'
-import { suspectAvatarEmoji } from '../../utils/avatar'
-import { portraitUrl } from '../../utils/portraits'
+import { useScenario } from '../../contexts/scenarioCtx'
 import { Panel, SectionTitle } from '../ui/Noir'
 import './TalkPanel.css'
 
@@ -11,6 +10,7 @@ import './TalkPanel.css'
 export default function TalkPanel({ suspects, onClose }: { suspects: Suspect[]; onClose: () => void }) {
   const { lang, t, tt } = useLanguage()
   const { go } = useSceneTransition()
+  const { portrait } = useScenario()
 
   return (
     <div className="loc__stage">
@@ -23,17 +23,14 @@ export default function TalkPanel({ suspects, onClose }: { suspects: Suspect[]; 
         </div>
         <div className="loc__cards">
           {suspects.length === 0 && <p className="loc__stage-msg">{t('loc.nobody')}</p>}
-          {suspects.map((suspect) => {
-            const portrait = portraitUrl(suspect.id, 'neutral')
-            return (
-              <button key={suspect.id} className="loc-card" onClick={() => go(`/interrogate/${suspect.id}`, 'step')}>
-                <span className="loc-card__img">
-                  {portrait ? <img src={portrait} alt="" /> : suspectAvatarEmoji(suspect.bio, suspect.id)}
-                </span>
-                <span className="loc-card__name">{suspect.name}</span>
-              </button>
-            )
-          })}
+          {suspects.map((suspect) => (
+            <button key={suspect.id} className="loc-card" onClick={() => go(`/interrogate/${suspect.id}`, 'step')}>
+              <span className="loc-card__img">
+                <img src={portrait(suspect.id, 'neutral')} alt="" />
+              </span>
+              <span className="loc-card__name">{suspect.name}</span>
+            </button>
+          ))}
         </div>
       </Panel>
     </div>

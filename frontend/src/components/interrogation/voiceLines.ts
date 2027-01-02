@@ -33,8 +33,9 @@ const GENERIC: Record<Lang, VoiceLines> = {
 }
 
 /** Each suspect has their own way of speaking in these lines (gender, manner);
- *  the generic lines are only the fallback for a suspect without an entry. */
-export function voiceLinesFor(suspectId: string, lang: Lang): VoiceLines {
-  const own = (suspectVoices as Record<string, Partial<Record<Lang, VoiceLines>>>)[suspectId]?.[lang]
-  return own ?? GENERIC[lang]
+ *  the generic lines are only the fallback for a suspect without an entry (`own` false: a scenario
+ *  without lines of its own, whose ids may coincide with another scenario's). */
+export function voiceLinesFor(suspectId: string, lang: Lang, own: boolean): VoiceLines {
+  const lines = (suspectVoices as Record<string, Partial<Record<Lang, VoiceLines>>>)[suspectId]?.[lang]
+  return (own ? lines : undefined) ?? GENERIC[lang]
 }

@@ -35,7 +35,7 @@ const MAP_NAMES: Record<string, Record<string, string>> = {
     n_dressing_room: 'マーカスの楽屋', n_elena_room: 'エレナの楽屋', n_vent_shaft: '換気ダクト',
     n_lobby: 'ロビー', n_bar: 'バー',
   },
-  z_The_Four_Pillars_of_Murder: {
+  The_Four_Pillars_of_Murder: {
     n_loc_vance_office: 'ヴァンス博士の書斎', n_loc_monitoring_station: 'モニタリング室',
     n_loc_sector2_sandbox: 'デジタル空間', n_loc_server_room: 'サーバー室',
   },
@@ -97,11 +97,32 @@ export default function StyleGuidePage() {
     return (
       <EndingScreen
         suspectName="エレナ・ロストヴァ"
-        defeat={{ reasons: [
-          tt('ジュリアン・ワイルド博士は殺人者ではありません。関連する時間帯にロビーには目撃者がいました。', 'Dr. Julian Wilde is not the killer: there were witnesses in the lobby at the time.'),
-          tt('「ジュリアンが楽屋でマーカスを燭台で殴った」という発言は、確立された事実と矛盾する。', 'The claim "Julian struck Marcus with the candlestick" contradicts the established facts.'),
-          tt('銀のコンパクトミラーは換気ダクトで見つかり、エレナのものだ。', 'The silver compact mirror was found in the duct and belongs to Elena.'),
-        ] }}
+        defeat={{ feedback: {
+          failure_reasons: ['wrong_culprit', 'contradiction', 'missing_required_evidence'],
+          summary: '',
+          wrong_points: [
+            { type: 'wrong_culprit', detail: tt('ジュリアン・ワイルド博士は殺人者ではありません。関連する時間帯にロビーには目撃者がいました。', 'Dr. Julian Wilde is not the killer: there were witnesses in the lobby at the time.') },
+            { type: 'contradiction', detail: tt('「ジュリアンが楽屋でマーカスを燭台で殴った」という発言は、確立された事実と矛盾する。', 'The claim "Julian struck Marcus with the candlestick" contradicts the established facts.') },
+          ],
+          passed_points: [{ group_id: 'g1', detail: tt('楽屋のドアは内部から施錠されており、押し入りの痕跡はない。', 'The dressing-room door was locked from inside, with no sign of forced entry.') }],
+          missing_points: [
+            {
+              importance: 'required',
+              detail: tt('銀のコンパクトミラーが、犯人と換気ダクトを結びつける。', 'The silver compact ties the killer to the ventilation duct.'),
+              missing_facts: [
+                tt('銀のコンパクトミラーは換気ダクトで見つかった。', 'The silver compact mirror was found in the duct.'),
+                tt('銀のコンパクトミラーには E.R. と刻まれている。', 'The silver compact mirror is engraved with E.R.'),
+              ],
+              undiscovered_items: [tt('銀のコンパクトミラー', 'Silver compact mirror')],
+            },
+            {
+              importance: 'supporting',
+              detail: tt('換気ダクトはマーカスの楽屋とエレナの楽屋をつないでいる。', 'The ventilation duct connects Marcus’s and Elena’s dressing rooms.'),
+              missing_facts: [tt('換気口の格子は外されていた。', 'The ventilation grate had been removed.')],
+              undiscovered_items: [tt('換気口の格子', 'Vent grille'), tt('銀のコンパクトミラー', 'Silver compact mirror')],
+            },
+          ],
+        } }}
         message={truth}
       />
     )
@@ -117,14 +138,14 @@ export default function StyleGuidePage() {
             feedback={{
               failure_reasons: ['wrong_culprit', 'contradiction', 'missing_required_evidence'],
               summary: '',
-              passed_points: [{ group_id: 'g1', detail: tt('銀のコンパクトミラーは換気ダクトで見つかり、エレナのものでした。', 'The silver compact mirror was found in the duct and belongs to Elena.') }],
+              passed_points: [{ detail: tt('あなたの主張（「楽屋は内側から鍵がかかっていた」）には、事件の事実と合う点があります。', 'Your statement (‘the room was locked from inside’) contains a fact supported by the case.') }],
               wrong_points: [
-                { type: 'wrong_culprit', detail: tt('ジュリアン・ワイルド博士は殺人者ではありません。関連する時間帯にロビーには目撃者がいました。', 'Dr. Julian Wilde is not the killer: there were witnesses in the lobby at the time.') },
-                { type: 'contradiction', detail: tt('「幕間に楽屋へ行き」というあなたの主張は、既知の事実と矛盾します：ジュリアン・ワイルド博士は午後 9 時〜9 時 30 分に劇場ロビーを出ていませんでした。', 'Your claim that he went to the dressing room contradicts the facts: Dr. Julian Wilde never left the lobby between 9:00 and 9:30 PM.') },
+                { type: 'wrong_culprit', detail: tt('ジュリアン・ワイルド博士は殺人者ではありません。', 'Dr. Julian Wilde is not the murderer.') },
+                { type: 'contradiction', detail: tt('あなたの主張（「幕間に楽屋へ行き」）は、事件の事実と矛盾します。', 'Your statement (‘he went to the dressing room’) contradicts the case facts.') },
               ],
               missing_points: [
-                { importance: 'required', detail: tt('換気ダクトはマーカスの楽屋とエレナの楽屋をつないでいる。', 'The ventilation duct connects Marcus’s and Elena’s dressing rooms.'), undiscovered_items: [tt('換気口の格子', 'Vent grille')] },
-                { importance: 'supporting', detail: tt('楽屋のドアは内部から施錠されており、押し入りの痕跡はない。', 'The dressing-room door was locked from inside, with no sign of forced entry.') },
+                { importance: 'required', detail: tt('事件を立証するための決定的な根拠が、推理に不足しています。', 'Decisive grounds needed to establish the case are insufficient in your reasoning.') },
+                { importance: 'supporting', detail: tt('推理には、さらに裏付けとなる根拠が必要です。', 'Your reasoning needs additional supporting grounds.') },
               ],
             }}
           />
@@ -213,7 +234,7 @@ export default function StyleGuidePage() {
           <div className="sg-row">
             <GoldButton size="lg" variant="primary" label="ゲーム開始" sub="Start Game" chevron />
             <GoldButton label="推理を突きつける" chevron variant="primary" />
-            <GoldButton label="追及する" variant="danger" />
+            <GoldButton label="推理を提出する" variant="danger" />
             <GoldButton label="無効" disabled />
           </div>
 

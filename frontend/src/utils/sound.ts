@@ -94,7 +94,7 @@ interface PlayOptions {
 
 /** Every sound the game plays: which sound, how, and where (shown on /style-guide?sounds). */
 export const CUES = {
-  bookPaper: { sound: 'paper', where: 'タイトルのノート・事件の一覧（3種からランダム）' },
+  bookPaper: { sound: 'paper', where: 'タイトルのノートをめくる・一覧で事件を選ぶ（3種からランダム）' },
   notebookOpen: { sound: 'paper', opts: { variant: 0, rate: 0.8 }, where: '捜査ノートを開く（paper-1・少しゆっくり）' },
   notebookPage: { sound: 'paper', opts: { variant: 0 }, where: '捜査ノートのページめくり（paper-1）' },
   found: { sound: 'found', where: '「調べる」で手がかりを見つけた' },

@@ -3,7 +3,6 @@ import { MessageCircle, Search, KeyRound, Gavel } from 'lucide-react'
 import { useLanguage } from '../../contexts/languageCtx'
 import { useCaseNotes, type HistoryEntry, type HistoryEventType } from '../../contexts/caseNotesCtx'
 import { useScenario } from '../../contexts/scenarioCtx'
-import { portraitUrl } from '../../utils/portraits'
 import ItemIcon from '../ItemIcon'
 import Polaroid from './Polaroid'
 import EmptySpread from './EmptySpread'
@@ -20,14 +19,14 @@ const HISTORY_LABEL: Record<HistoryEventType, { ja: string; en: string }> = {
   chat: { ja: '聞き込み', en: 'Questioned' },
   unlock_location: { ja: '新しい場所', en: 'New place' },
   examine_location: { ja: '現場の調査', en: 'Examined' },
-  indict: { ja: '追及', en: 'Confronted' },
+  indict: { ja: '推理の提出', en: 'Submitted' },
 }
 
 /** 記録: the log of what the detective did. List on the left page, the chosen entry on the right. */
 export default function HistoryList() {
   const { lang, tt } = useLanguage()
   const { history } = useCaseNotes()
-  const { suspects, locations, items, locationBg } = useScenario()
+  const { suspects, locations, items, locationBg, portrait } = useScenario()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const activeRef = useRef<HTMLButtonElement | null>(null)
 
@@ -48,7 +47,7 @@ export default function HistoryList() {
   let photo: React.ReactNode = null
   let caption = ''
   if (selected.type === 'chat' || selected.type === 'indict') {
-    const src = selected.suspectId ? portraitUrl(selected.suspectId, 'neutral') : undefined
+    const src = selected.suspectId ? portrait(selected.suspectId, 'neutral') : undefined
     if (src) photo = <img src={src} alt="" />
     caption = suspect?.name ?? ''
   } else if (selected.locationId) {

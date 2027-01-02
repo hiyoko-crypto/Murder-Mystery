@@ -3,6 +3,7 @@ import { fetchScenario, type ApiScenario } from '../api/scenario'
 import { ScenarioContext } from './scenarioCtx'
 import { generatedBackground as generatedBgUrl } from '../utils/generatedBackgrounds'
 import { matchBackground, BG_LIBRARY, type BgCredit } from '../utils/backgroundMatch'
+import { castPortraits, faceIconUrl, hasOwnArt, portraitUrl, type Expression } from '../utils/portraits'
 import { triggerUnsplashDownload } from '../api/unsplashFallback'
 import type { Suspect, Location, Item } from '../types'
 import type { Lang } from '../i18n'
@@ -79,6 +80,15 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
   const locationBg = (id: string) => generatedBg(id) ?? bgMap[id] ?? BG_LIBRARY[0].url
   const locationBgCredit = (id: string): BgCredit | null => (generatedBg(id) ? null : bgCreditMap[id] ?? null)
 
+  const ownArt = scenario !== null && hasOwnArt(scenario.scenarioId)
+  const cast = useMemo(
+    () => (scenario ? castPortraits(scenario.scenarioId, [...scenario.suspects, ...(scenario.victim ? [scenario.victim] : [])]) : {}),
+    [scenario],
+  )
+  const portrait = (id: string, expression: Expression) => (cast[id] ? portraitUrl(cast[id], expression) : undefined)
+  // Stable, as the relationship board derives its nodes from it
+  const faceIcon = useCallback((id: string) => (cast[id] ? faceIconUrl(cast[id]) : undefined), [cast])
+
   const ja = (enName: string, lang: Lang): string => {
     if (lang !== 'ja' || !scenario?.displayNamesJa) return enName
     return scenario.displayNamesJa[enName] ?? enName
@@ -125,6 +135,9 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
       refetchScenario,
       locationBg,
       locationBgCredit,
+      portrait,
+      faceIcon,
+      ownArt,
       suspects,
       locations,
       items,

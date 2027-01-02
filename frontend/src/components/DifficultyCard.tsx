@@ -27,7 +27,7 @@ export default function DifficultyCard({ value, onChange, disabled }: {
   return (
     <aside className="diff" role="radiogroup" aria-label={tt('難易度', 'Difficulty')}>
       <h3 className="diff__title">{tt('難易度', 'DIFFICULTY')}</h3>
-      <p className="diff__note">{tt('※起訴できる回数（木槌の数）が異なります', '* Indictments allowed (number of gavels)')}</p>
+      <p className="diff__note">{tt('※推理の提出回数（木槌の数）が異なります', '* Submissions allowed (number of gavels)')}</p>
       <div className="diff__options">
         {DIFFICULTIES.map(d => (
           <button
@@ -47,7 +47,7 @@ export default function DifficultyCard({ value, onChange, disabled }: {
               </svg>
             )}
             <b>{lang === 'ja' ? d.ja : d.en}</b>
-            <span className="diff__count">{tt(`起訴 ${d.attempts}回まで`, `Up to ${d.attempts}`)}</span>
+            <span className="diff__count">{tt(`提出 ${d.attempts}回まで`, `Up to ${d.attempts}`)}</span>
             <span className="diff__gavels" aria-hidden="true">
               {Array.from({ length: d.attempts }, (_, i) => <GavelIcon key={i} size={24} />)}
             </span>

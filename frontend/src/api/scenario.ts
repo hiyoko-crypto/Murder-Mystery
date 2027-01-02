@@ -221,6 +221,12 @@ export interface ScenarioListEntry {
   id: string
   path: string
   active: boolean
+  /** Made by the scenario generation API */
+  generated?: boolean
+  /** From the scenario file; null when it could not be read */
+  title?: string | null
+  setting?: string | null
+  suspect_count?: number | null
 }
 
 export async function fetchScenarioList(): Promise<ScenarioListEntry[]> {

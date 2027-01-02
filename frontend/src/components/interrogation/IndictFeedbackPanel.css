@@ -137,18 +137,11 @@
   left: 0.15em;
 }
 
-.ifp__sub {
-  color: #6b5636;
-  font-size: 0.88rem;
-}
-
-/* what was wrong: pale red / missing and would-have-helped: beige / what was right: pale gold */
+/* what was wrong: pale red / missing: beige / what was right: pale gold */
 .ifp__block.is-wrong { border-color: rgba(166, 40, 30, 0.45); border-left-color: #a6281e; background: rgba(214, 120, 110, 0.2); }
 .ifp__block.is-wrong h3 { color: #8c2218; }
 .ifp__block.is-missing { border-left-color: #6b5636; background: rgba(120, 92, 56, 0.1); }
 .ifp__block.is-missing h3 { color: #4a3b28; }
-.ifp__block.is-supporting { border-left-color: #8a7a5c; background: rgba(120, 92, 56, 0.07); }
-.ifp__block.is-supporting h3 { color: #4a3b28; }
 .ifp__block.is-passed { border-color: rgba(176, 138, 46, 0.5); border-left-color: #b08a2e; background: rgba(214, 178, 84, 0.2); }
 .ifp__block.is-passed h3 { color: #7d5f17; }
 
@@ -156,30 +149,4 @@
   display: flex;
   justify-content: center;
   margin-top: 18px;
-}
-
-/* a brass plate, as in the mock: squared corners with a rolled gold rim and a dark groove inside it */
-.ifp__btn {
-  min-width: 300px;
-  padding: 12px 52px;
-  border: 3px solid #d9b46a;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #8a6234 0%, #6d4a25 48%, #4f3418 100%);
-  box-shadow:
-    inset 0 0 0 2px #3a2410,
-    inset 0 0 0 3px rgba(240, 210, 140, 0.55),
-    inset 0 6px 8px rgba(255, 226, 160, 0.18),
-    0 4px 10px rgba(0, 0, 0, 0.5);
-  color: #fbeccb;
-  font: inherit;
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-  cursor: pointer;
-  transition: filter 0.15s;
-}
-
-.ifp__btn:hover {
-  filter: brightness(1.15);
 }

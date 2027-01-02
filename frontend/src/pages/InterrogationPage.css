@@ -100,14 +100,20 @@
   gap: 12px;
 }
 
+/* When the window is short the log, the clue grid and the input give way; the rest keeps its size,
+   so the input never slides under the buttons and the buttons never leave the panel. */
+.iv__side > * {
+  flex-shrink: 0;
+}
+
 .iv__muted {
   color: var(--nr-text-dim);
   font-size: 0.9rem;
 }
 
 .iv__input-row {
-  flex: 1; /* the input takes all the room the log and evidence strips leave */
-  min-height: 0;
+  flex: 1 1 140px; /* the input takes all the room the log and evidence strips leave */
+  min-height: 72px;
   display: flex;
   gap: 8px;
 }
@@ -115,7 +121,6 @@
 .iv__input {
   flex: 1;
   min-width: 0;
-  min-height: 160px;
   resize: none;
   padding: 12px 14px;
   background: rgba(8, 6, 4, 0.7);
@@ -242,6 +247,28 @@
 .iv__blackout.is-on {
   opacity: 1;
   pointer-events: auto;
+}
+
+@media (max-height: 740px) {
+  .iv__side {
+    gap: 8px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .iv__side > .iv__indict {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .iv__evidence-tip {
+    display: none;
+  }
+
+  /* picking a clue: the log steps aside for the grid */
+  .iv__side:has(.iv__evidence-grid) > :is(.iv__side-head, .iv__log) {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {

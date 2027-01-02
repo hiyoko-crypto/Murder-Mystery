@@ -43,8 +43,8 @@ const SCENES: { title: string; note: string; images: { path: string; url: string
     images: pick('maps/'),
   },
   {
-    title: '尋問・追及',
-    note: '容疑者ごとの立ち絵。neutral（普段）・nervous（追及中）・resigned（自白）。icon は会話ログ・捜査ノート・タイムラインの丸い顔写真。背景はその容疑者がいる現場の背景です。',
+    title: '尋問・推理の提出',
+    note: '容疑者ごとの立ち絵。neutral（普段）・nervous（推理の提出中）・resigned（自白）。icon は会話ログ・捜査ノート・タイムラインの丸い顔写真。generic-* は専用の画像がない事件（自動生成した事件など）の汎用の人物です。背景はその容疑者がいる現場の背景です。',
     images: pick('portraits/'),
   },
   {

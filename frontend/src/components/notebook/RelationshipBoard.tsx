@@ -16,7 +16,6 @@ import '@xyflow/react/dist/style.css'
 import { useCaseNotes, type RelationshipNode } from '../../contexts/caseNotesCtx'
 import { useScenario } from '../../contexts/scenarioCtx'
 import { useLanguage } from '../../contexts/languageCtx'
-import { suspectIconUrl } from '../../utils/portraits'
 import FannedEdge from './relationship/FannedEdge'
 import RelNode from './relationship/RelNode'
 import NodeEditor from './relationship/NodeEditor'
@@ -28,19 +27,19 @@ const edgeTypes = { fanned: FannedEdge }
 
 const nodeTypes = { relNode: RelNode }
 
-function toFlowNodes(nodes: RelationshipNode[], victimId: string | undefined): Node[] {
+function toFlowNodes(nodes: RelationshipNode[], victimId: string | undefined, faceIcon: (id: string) => string | undefined): Node[] {
   return nodes.map(n => ({
     id: n.id,
     type: 'relNode',
     position: { x: n.x, y: n.y },
-    data: { label: n.label, icon: suspectIconUrl(n.id), victim: n.id === victimId },
+    data: { label: n.label, icon: faceIcon(n.id), victim: n.id === victimId },
     className: n.id === victimId ? 'rel-node rel-node-victim' : 'rel-node',
   }))
 }
 
 export default function RelationshipBoard() {
   const { lang, tt } = useLanguage()
-  const { scenario, victimName } = useScenario()
+  const { scenario, victimName, faceIcon } = useScenario()
   const victimId = scenario?.victim?.id
   const {
     relationshipNodes,
@@ -64,7 +63,7 @@ export default function RelationshipBoard() {
       n.id === victimId && n.label === victimRawName && victimShownName !== victimRawName ? { ...n, label: victimShownName } : n),
     [relationshipNodes, victimId, victimRawName, victimShownName],
   )
-  const [nodes, setNodes] = useState<Node[]>(() => toFlowNodes(shownNodes, victimId))
+  const [nodes, setNodes] = useState<Node[]>(() => toFlowNodes(shownNodes, victimId, faceIcon))
   const [editor, setEditor] = useState<EdgeEditorState | null>(null)
   const [nodeEditor, setNodeEditor] = useState<NodeEditorState | null>(null)
   const [nodeName, setNodeName] = useState('')
@@ -73,10 +72,10 @@ export default function RelationshipBoard() {
 
   // Re-derive the flow nodes whenever the stored nodes change. Done while
   // rendering (not in an effect) so React re-renders once with the new state.
-  const [syncedFrom, setSyncedFrom] = useState({ shownNodes, victimId })
-  if (syncedFrom.shownNodes !== shownNodes || syncedFrom.victimId !== victimId) {
-    setSyncedFrom({ shownNodes, victimId })
-    setNodes(toFlowNodes(shownNodes, victimId))
+  const [syncedFrom, setSyncedFrom] = useState({ shownNodes, victimId, faceIcon })
+  if (syncedFrom.shownNodes !== shownNodes || syncedFrom.victimId !== victimId || syncedFrom.faceIcon !== faceIcon) {
+    setSyncedFrom({ shownNodes, victimId, faceIcon })
+    setNodes(toFlowNodes(shownNodes, victimId, faceIcon))
   }
 
   // The edge's label doubles as its drag handle (see FannedEdge) — a plain

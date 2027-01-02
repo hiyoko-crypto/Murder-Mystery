@@ -40,8 +40,8 @@
 }
 
 .iv__log.is-compact {
-  flex: none;
-  height: 150px;
+  flex: 0 3 150px;
+  min-height: 48px;
 }
 
 .iv__log-entry {

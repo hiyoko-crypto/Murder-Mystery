@@ -1,4 +1,5 @@
 import { loadJson, saveJson } from '../utils/storage'
+import { scenarioFileId } from '../utils/scenarioFile'
 import bakedBriefings from '../data/briefingCache.json'
 
 const BASE = import.meta.env.VITE_API_URL ?? ''
@@ -43,7 +44,7 @@ export interface FeedbackPoint {
   detail: string
   /** Missing evidence: "required" = decisive, "supporting" = would have helped */
   importance?: 'required' | 'supporting'
-  matched_facts?: string[]
+  /** Only once the case is decided: the facts that were lacking, and the clues never found */
   missing_facts?: string[]
   undiscovered_items?: string[]
 }
@@ -102,15 +103,18 @@ function briefingCacheKey(scenarioId: string, lang: string): string {
 
 /** Briefing shipped in briefingCache.json, if this scenario has been baked. */
 export function bakedBriefing(scenarioId: string, lang: string): BriefingResult | undefined {
-  return (bakedBriefings as Record<string, Record<string, BriefingResult>>)[scenarioId]?.[lang]
+  return (bakedBriefings as Record<string, Record<string, BriefingResult>>)[scenarioFileId(scenarioId)]?.[lang]
+}
+
+/** The briefing if it is at hand without asking the backend: baked, or kept from an earlier time it was opened. */
+export function knownBriefing(scenarioId: string, lang: string): BriefingResult | undefined {
+  return bakedBriefing(scenarioId, lang)
+    ?? (scenarioId ? loadJson<BriefingResult | null>(briefingCacheKey(scenarioId, lang), null) ?? undefined : undefined)
 }
 
 export async function fetchBriefing(scenarioId: string, lang = 'ja'): Promise<BriefingResult> {
-  const baked = bakedBriefing(scenarioId, lang)
-  if (baked) return baked
-
-  const cached = scenarioId ? loadJson<BriefingResult | null>(briefingCacheKey(scenarioId, lang), null) : null
-  if (cached) return cached
+  const known = knownBriefing(scenarioId, lang)
+  if (known) return known
 
   // Generous timeout: right after switching scenarios the backend's Japanese
   // translation cache is cold, and every briefing field is its own LLM call

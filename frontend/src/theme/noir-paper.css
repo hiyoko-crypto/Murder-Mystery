@@ -80,6 +80,33 @@
   mask-composite: exclude;
 }
 
+/* ── Button on a sheet of paper: flat dark brown; --plain is the other choice beside it ── */
+
+.nr-sheet-btn {
+  min-width: 230px;
+  padding: 11px 30px;
+  background: #4f3418;
+  border: 2px solid #4f3418;
+  border-radius: 4px;
+  color: #fbeccb;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.nr-sheet-btn:hover:not(:disabled) { background: #6d4a25; }
+.nr-sheet-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.nr-sheet-btn--plain {
+  background: transparent;
+  color: #3a2614;
+}
+
+.nr-sheet-btn--plain:hover:not(:disabled) { background: rgba(79, 52, 24, 0.14); }
+
 /* ── Close button (✕) ───────────────────────────────────────────────────── */
 
 .nr-close {

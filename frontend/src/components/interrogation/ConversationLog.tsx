@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useLanguage } from '../../contexts/languageCtx'
 import type { Message } from '../../types'
-import { suspectIconUrl } from '../../utils/portraits'
+import { useScenario } from '../../contexts/scenarioCtx'
 import { DetectiveMark } from '../ui/Noir'
 import './ConversationLog.css'
 
@@ -13,9 +13,10 @@ export default function ConversationLog({ messages, suspectId, suspectName }: {
   suspectName: string
 }) {
   const { t, tt } = useLanguage()
+  const { faceIcon } = useScenario()
   const [expanded, setExpanded] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
-  const suspectIcon = suspectIconUrl(suspectId)
+  const suspectIcon = faceIcon(suspectId)
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
+import type { IndictFeedback } from '../api/examine'
 import { useLanguage } from '../contexts/languageCtx'
 import { useScenario } from '../contexts/scenarioCtx'
-import { suspectIconUrl } from '../utils/portraits'
 import { GoldButton } from './ui/Noir'
 import './EndingScreen.css'
 import Atmosphere from './Atmosphere'
@@ -15,16 +15,60 @@ interface Props {
   /** The explanation text from the solution */
   message: string
   /** Out of indictments: the paper reports the case as unsolved, with why the reasoning failed */
-  defeat?: { reasons: string[] }
+  defeat?: { feedback: IndictFeedback | null }
+}
+
+/** Everything the last indictment got wrong, got right and lacked, now that nothing has to be held back. */
+function DefeatReport({ feedback }: { feedback: IndictFeedback }) {
+  const { tt } = useLanguage()
+  const { wrong_points, passed_points, missing_points } = feedback
+  const undiscovered = [...new Set(missing_points.flatMap(p => p.undiscovered_items ?? []))]
+  return (
+    <div className="paper__report">
+      {wrong_points.length > 0 && (
+        <>
+          <h3 className="paper__subhead">{tt('誤っていた点', 'WHAT WAS WRONG')}</h3>
+          <ul>{wrong_points.map((p, i) => <li key={i}>{p.detail}</li>)}</ul>
+        </>
+      )}
+      {passed_points.length > 0 && (
+        <>
+          <h3 className="paper__subhead">{tt('合っていた点', 'WHAT WAS RIGHT')}</h3>
+          <ul>{passed_points.map((p, i) => <li key={i}>{p.detail}</li>)}</ul>
+        </>
+      )}
+      {missing_points.length > 0 && (
+        <>
+          <h3 className="paper__subhead">{tt('根拠の不足', 'MISSING GROUNDS')}</h3>
+          <ul>
+            {missing_points.map((p, i) => (
+              <li key={i}>
+                {p.detail}
+                {p.missing_facts && p.missing_facts.length > 0 && (
+                  <ul className="paper__facts">{p.missing_facts.map((fact, j) => <li key={j}>{fact}</li>)}</ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {undiscovered.length > 0 && (
+        <>
+          <h3 className="paper__subhead">{tt('未発見の証拠', 'UNDISCOVERED EVIDENCE')}</h3>
+          <ul>{undiscovered.map(name => <li key={name}>{name}</li>)}</ul>
+        </>
+      )}
+    </div>
+  )
 }
 
 /** The ending: the front page of the morning paper, spun onto the desk, with a "solved" stamp. */
 export default function EndingScreen({ suspectName, portrait, confession, message, defeat }: Props) {
   const navigate = useNavigate()
   const { lang, tt, t } = useLanguage()
-  const { scenario, victimName: getVictimName } = useScenario()
+  const { scenario, victimName: getVictimName, faceIcon } = useScenario()
   const victimName = getVictimName(lang)
-  const victimPhoto = scenario?.victim ? suspectIconUrl(scenario.victim.id) : undefined
+  const victimPhoto = scenario?.victim ? faceIcon(scenario.victim.id) : undefined
 
   return (
     <div className="noir">
@@ -75,12 +119,7 @@ export default function EndingScreen({ suspectName, portrait, confession, messag
                   )}
                 </div>
               )}
-              {defeat && defeat.reasons.length > 0 && (
-                <div className="paper__reasons">
-                  <h3 className="paper__subhead">{tt('敗因', 'WHY IT FAILED')}</h3>
-                  <ul>{defeat.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
-                </div>
-              )}
+              {defeat?.feedback && <DefeatReport feedback={defeat.feedback} />}
               {!defeat && confession && (
                 <blockquote className="paper__confession">
                   <span className="paper__confession-label">{tt('本人の言葉', 'IN THE CONFESSION')}</span>
