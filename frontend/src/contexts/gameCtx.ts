@@ -18,7 +18,8 @@ interface GameContextValue {
   locationItemCatalog: Record<string, string[]>
   /** Descriptions of found clues in the current language (translated by the backend). */
   itemDescriptions: Record<string, string>
-  refetchState: () => Promise<void>
+  /** Reads the state again; gives the submissions left, or null when it could not be read. */
+  refetchState: () => Promise<number | null>
   difficulty: Difficulty
   setDifficulty: (d: Difficulty) => void
   attempts: Attempts

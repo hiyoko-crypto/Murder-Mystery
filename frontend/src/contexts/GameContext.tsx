@@ -58,10 +58,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const refetchState = useCallback(async () => {
     try {
       const res = await fetch(`/state?lang=${lang}`)
-      if (!res.ok) return
-      applyState(await res.json())
+      if (!res.ok) return null
+      const data: StateResponse = await res.json()
+      applyState(data)
+      return data.remaining_attempts ?? null
     } catch {
       // network error — keep existing state
+      return null
     }
   }, [lang, applyState])
 

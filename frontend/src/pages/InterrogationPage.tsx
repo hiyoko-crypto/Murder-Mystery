@@ -238,6 +238,12 @@ export default function InterrogationPage() {
       } else {
         console.warn('indict failed:', err)
         restore()
+        // The AI can also fail after the verdict (while it is translated), and then the submission is
+        // used up: say that none was used only when the count confirms it.
+        if (await refetchState() === attempts.remaining) {
+          deliverReply({ role: 'suspect', text: tt('…（通信エラー。提出回数は減っていません。もう一度提出してください）', '…(Connection error. You have not used up a submission. Please submit it again.)') })
+          return
+        }
       }
       deliverReply(getErrorReply())
     } finally {
