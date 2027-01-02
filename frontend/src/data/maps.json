@@ -10,7 +10,7 @@
     "n_lobby": { "x": 46, "y": 82 },
     "n_bar": { "x": 79, "y": 78 }
   },
-  "z_The_Four_Pillars_of_Murder": {
+  "The_Four_Pillars_of_Murder": {
     "n_loc_vance_office": { "x": 25.5, "y": 28 },
     "n_loc_monitoring_station": { "x": 51.5, "y": 24 },
     "n_loc_sector2_sandbox": { "x": 78, "y": 50 },

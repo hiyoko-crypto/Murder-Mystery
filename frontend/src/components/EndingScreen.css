@@ -304,24 +304,32 @@
 
 .paper__unknown > span { position: relative; }
 
-.paper__reasons {
-  margin: 0 0 14px;
-  break-inside: avoid;
-}
-
-.paper__reasons ul {
+.paper__report ul {
+  margin-bottom: 14px;
   list-style: none;
   font-size: 1rem;
   line-height: 1.7;
 }
 
-.paper__reasons li {
+.paper__report li {
   position: relative;
   padding-left: 0.9em;
 }
 
-.paper__reasons li::before {
+.paper__report li::before {
   content: '•';
   position: absolute;
   left: 0;
+}
+
+/* the facts a missing ground consists of, under it */
+.paper__report .paper__facts {
+  margin-bottom: 4px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #3a2c1c;
+}
+
+.paper__report .paper__facts li::before {
+  content: '–';
 }

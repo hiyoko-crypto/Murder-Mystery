@@ -22,7 +22,7 @@ import { useTypewriter } from '../components/interrogation/useTypewriter'
 import { useEndingSequence } from '../components/interrogation/useEndingSequence'
 import { useIndictFlash } from '../components/interrogation/useIndictFlash'
 import { voiceLinesFor } from '../components/interrogation/voiceLines'
-import { portraitUrl, type Expression } from '../utils/portraits'
+import type { Expression } from '../utils/portraits'
 import type { Item, Message } from '../types'
 import './InterrogationPage.css'
 
@@ -31,7 +31,7 @@ export default function InterrogationPage() {
   const { go } = useSceneTransition()
   const { foundItems, refetchState, getConversation, setConversation, attempts, setAttempts } = useGame()
   const { lang, t, tt } = useLanguage()
-  const { suspects: getSuspects, items: getItems, locations: getLocations, locationBg } = useScenario()
+  const { suspects: getSuspects, items: getItems, locations: getLocations, locationBg, portrait, ownArt } = useScenario()
   const { appendHistory } = useCaseNotes()
 
   const suspects     = getSuspects(lang)
@@ -71,7 +71,7 @@ export default function InterrogationPage() {
   // Why the last indictment was turned down (shown while the case goes on)
   const [rejection, setRejection] = useState<{ feedback: IndictFeedback; max: number; remaining: number } | null>(null)
   // Out of indictments: the newspaper reports the case as unsolved
-  const [defeat, setDefeat] = useState<{ message: string; reasons: string[] } | null>(null)
+  const [defeat, setDefeat] = useState<{ message: string; feedback: IndictFeedback | null } | null>(null)
 
   const suspect = suspects.find((s) => s.id === id)
 
@@ -84,10 +84,10 @@ export default function InterrogationPage() {
   // Face shown in the portrait slot: calm while questioned, shaken while
   // accused, resigned once the confession starts.
   const expression: Expression = confessing ? 'resigned' : interrogating ? 'nervous' : 'neutral'
-  const resignedPortrait = portraitUrl(suspect.id, 'resigned')
+  const resignedPortrait = portrait(suspect.id, 'resigned')
 
   if (defeat) {
-    return <EndingScreen suspectName={suspect.name} message={defeat.message} defeat={{ reasons: defeat.reasons }} />
+    return <EndingScreen suspectName={suspect.name} message={defeat.message} defeat={{ feedback: defeat.feedback }} />
   }
 
   if (indictResult) {
@@ -102,7 +102,7 @@ export default function InterrogationPage() {
     setLoading(false)
   }
 
-  const voice = voiceLinesFor(suspect.id, lang)
+  const voice = voiceLinesFor(suspect.id, lang, ownArt)
 
   const getErrorReply = (): Message =>
     ({ role: 'suspect', text: tt('…（通信エラー。バックエンドを確認してください）', '…(Connection error. Please check the backend.)') })
@@ -227,10 +227,7 @@ export default function InterrogationPage() {
         ),
       })
       if (res.game_status === 'lost') {
-        const reasons = [...(feedback?.wrong_points ?? []), ...(feedback?.missing_points.filter(p => p.importance !== 'supporting') ?? [])]
-          .map(p => p.detail)
-          .slice(0, 4)
-        setDefeat({ message: feedback?.solution_explanation ?? res.message, reasons })
+        setDefeat({ message: feedback?.solution_explanation || res.message, feedback })
         return
       }
       // The case goes on

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { useCaseNotes, type TimelineEntry } from '../../contexts/caseNotesCtx'
-import { suspectIconUrl } from '../../utils/portraits'
 import { useLanguage } from '../../contexts/languageCtx'
 import { useScenario } from '../../contexts/scenarioCtx'
 import { parseClock, formatClock } from '../../utils/clockTime'
@@ -20,7 +19,7 @@ const UNTIMED = -1
  */
 export default function TimelineBoard() {
   const { lang, tt } = useLanguage()
-  const { suspects: getSuspects, victimName, scenario } = useScenario()
+  const { suspects: getSuspects, victimName, scenario, faceIcon } = useScenario()
   const { timeline, addTimelineEntry, updateTimelineEntry, removeTimelineEntry } = useCaseNotes()
   const suspects = getSuspects(lang)
   const murderAt = scenario?.murderTime ? parseClock(scenario.murderTime) : null
@@ -72,7 +71,7 @@ export default function TimelineBoard() {
           ))}
 
           {lanes.map(lane => {
-            const face = suspectIconUrl(lane.id)
+            const face = faceIcon(lane.id)
             return [
               <div key={`${lane.id}-head`} className={`tl-lane-head${lane.id === victimId ? ' is-victim' : ''}`}>
                 {face && <img src={face} alt="" />}

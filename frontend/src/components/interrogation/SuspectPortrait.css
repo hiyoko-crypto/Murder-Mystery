@@ -1,7 +1,5 @@
 /* The suspect on the stage: the portrait, its expressions, and how it looks under the accusation spotlight. */
 
-/* Portrait slot. Holds an emoji for now; a 2D portrait <img> will replace it. */
-
 /* The portrait fills the stage and runs down behind the name plate and
    dialogue box, so the figure is cut at the waist by the box (visual-novel
    style) instead of floating above it. */
@@ -19,12 +17,6 @@
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
-}
-
-/* Silhouette stand-in turns into a dark shape when accused */
-
-.iv.is-accusing .iv__portrait > svg {
-  filter: brightness(0.25) drop-shadow(0 0 24px rgba(230, 198, 126, 0.35));
 }
 
 /* 2D portraits: the three expressions are stacked and cross-faded */
