@@ -19,7 +19,7 @@ const HISTORY_LABEL: Record<HistoryEventType, { ja: string; en: string }> = {
   chat: { ja: '聞き込み', en: 'Questioned' },
   unlock_location: { ja: '新しい場所', en: 'New place' },
   examine_location: { ja: '現場の調査', en: 'Examined' },
-  indict: { ja: '追及', en: 'Confronted' },
+  indict: { ja: '推理の提出', en: 'Submitted' },
 }
 
 /** 記録: the log of what the detective did. List on the left page, the chosen entry on the right. */

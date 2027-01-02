@@ -275,7 +275,7 @@ class GameSession:
         if won:
             raw_message = solution.get("explanation", "Correct.")
         else:
-            raw_message = raw_feedback.get("summary", "The indictment fails.")
+            raw_message = raw_feedback.get("summary", "Your reasoning was rejected.")
 
         message, feedback = self._localize_indict_output(raw_message, raw_feedback)
 

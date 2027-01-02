@@ -234,7 +234,7 @@ export default function StyleGuidePage() {
           <div className="sg-row">
             <GoldButton size="lg" variant="primary" label="ゲーム開始" sub="Start Game" chevron />
             <GoldButton label="推理を突きつける" chevron variant="primary" />
-            <GoldButton label="追及する" variant="danger" />
+            <GoldButton label="推理を提出する" variant="danger" />
             <GoldButton label="無効" disabled />
           </div>
 

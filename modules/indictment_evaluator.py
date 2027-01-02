@@ -715,7 +715,7 @@ def build_continuing_feedback(evaluation: dict, reason_text: str, accused_name: 
 
     return {
         "failure_reasons": list(feedback["failure_reasons"]),
-        "summary": "The indictment was rejected. Review the feedback and continue investigating.",
+        "summary": "Your reasoning was rejected. Review the feedback and continue investigating.",
         "wrong_points": wrong_points,
         "passed_points": passed_points,
         "missing_points": missing_points,

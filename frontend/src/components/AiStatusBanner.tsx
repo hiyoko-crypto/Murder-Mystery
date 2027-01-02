@@ -14,8 +14,8 @@ export default function AiStatusBanner() {
       <TriangleAlert size={18} />
       <span>
         {tt(
-          'AI（Ollama）が応答していません。会話・調査・追及が止まります。Ollama を起動してください。',
-          'The AI server (Ollama) is not responding, so conversations and investigation will stall. Please start Ollama.',
+          'AI（Ollama）が応答していません。会話・調査・推理の提出が止まります。Ollama を起動してください。',
+          'The AI server (Ollama) is not responding, so conversations, investigation and submitting your reasoning will stall. Please start Ollama.',
         )}
       </span>
     </div>

@@ -156,7 +156,7 @@ export default function GenerationForm({ initial, onSubmit }: {
                 </label>
               ))}
             </div>
-            <p className="gen__note">{tt('起訴できる回数は、遊ぶときの「難易度」で選びます。', 'How many indictments you get is set by DIFFICULTY when you play.')}</p>
+            <p className="gen__note">{tt('推理の提出回数は、遊ぶときの「難易度」で選びます。', 'How many times you can submit your reasoning is set by DIFFICULTY when you play.')}</p>
           </fieldset>
         </div>
       </div>
