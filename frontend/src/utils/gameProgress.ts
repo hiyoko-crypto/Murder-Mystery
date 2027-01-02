@@ -7,7 +7,7 @@
  *  - which locations they have walked into
  * All of it resets with a new game.
  */
-import { examineLocation, type ExaminedItem, type ExamineLocationResult } from '../api/examine'
+import { previewLocation, type ExaminedItem, type ExamineLocationResult } from '../api/examine'
 
 const examineCache = new Map<string, Promise<ExamineLocationResult | null>>()
 const revealed = new Set<string>()
@@ -19,7 +19,7 @@ export function getExamine(locationId: string, lang: string): Promise<ExamineLoc
   const key = `${lang}:${locationId}`
   let promise = examineCache.get(key)
   if (!promise) {
-    promise = examineLocation(locationId, lang).catch(() => {
+    promise = previewLocation(locationId, lang).catch(() => {
       examineCache.delete(key) // let a later press retry
       return null
     })
@@ -28,8 +28,8 @@ export function getExamine(locationId: string, lang: string): Promise<ExamineLoc
   return promise
 }
 
-/** Every clue an examine returned. The backend's newly/already-found split is not used: after a
- *  reload (or from an earlier run) it remembers clues this screen has not shown yet. */
+/** Every clue in a place. The backend's newly/already-found split is not used: it is as old as the
+ *  request, and each visit shows every clue again. */
 export function allClues(result: ExamineLocationResult): ExaminedItem[] {
   return [...result.newly_found, ...result.already_found]
 }

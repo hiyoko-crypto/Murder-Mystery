@@ -3,8 +3,8 @@ import { useGame } from '../../contexts/gameCtx'
 import { useLanguage } from '../../contexts/languageCtx'
 import { useScenario } from '../../contexts/scenarioCtx'
 import { useCaseNotes } from '../../contexts/caseNotesCtx'
-import { examineItem } from '../../api/examine'
-import { allClues, getExamine, isRevealed } from '../../utils/gameProgress'
+import { examineItem, findItem } from '../../api/examine'
+import { allClues, getExamine, isRevealed, markRevealed } from '../../utils/gameProgress'
 import { playCue } from '../../utils/sound'
 
 export interface Discovery {
@@ -25,17 +25,11 @@ export function useExamine(
   say: (line: string) => void,
   setNote: (note: string | null) => void,
 ) {
-  const { refetchState, holdItems, releaseItem } = useGame()
+  const { refetchState } = useGame()
   const { lang, tt } = useLanguage()
   const { scenario, locations: getLocations, items: getItems } = useScenario()
   const { appendHistory } = useCaseNotes()
   const placeName = (locId: string) => getLocations(lang).find(l => l.id === locId)?.name ?? locId
-
-  /** Search a place now and keep its clues hidden until they are shown on screen. */
-  const prefetch = (locId: string, isCancelled = () => false) =>
-    getExamine(locId, lang).then(r => {
-      if (r && !isCancelled()) holdItems(allClues(r).map(i => i.id))
-    })
 
   const [examining, setExamining] = useState(false)
   const cluesRef = useRef<Discovery[] | null>(null)
@@ -45,16 +39,12 @@ export function useExamine(
   // What Poirot is thinking while he waits for the search to finish
   const [thought, setThought] = useState<string | null>(null)
 
-  // Start examining in the background as soon as Poirot arrives: the first Japanese
-  // examine can take a while (the backend translates each clue), and what it finds
-  // stays hidden until the player actually presses Examine.
+  // Load the room in the background as soon as Poirot arrives: the first Japanese
+  // load can take a while (the backend translates each clue). Loading finds nothing:
+  // a clue counts as found only when Examine shows it.
   useEffect(() => {
-    let cancelled = false
-    void prefetch(id, () => cancelled)
-    return () => { cancelled = true }
-    // prefetch only closes over id, lang and holdItems
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, lang, holdItems])
+    void getExamine(id, lang)
+  }, [id, lang])
 
   // Looking at a clue also "examines" it on the backend, which can open a new place.
   // Only clues that open a place need it (the call also makes the local LLM translate the
@@ -117,10 +107,9 @@ export function useExamine(
       return
     }
     const d = clues[cursorRef.current++]
-    // "New" means this play-through has not shown it yet. The backend's newly/already-found split is
-    // not used: after a reload it remembers items the screen never showed.
+    // "New" means it has not been shown since the page was opened or the game was started over.
     const fresh = !isRevealed(d.itemId)
-    releaseItem(d.itemId)
+    markRevealed(d.itemId)
     setShown(d)
     playCue('found')
     say(tt(`${d.name}を発見した。`, `Found it: ${d.name}.`))
@@ -131,8 +120,8 @@ export function useExamine(
       if (opens) {
         const name = placeName(opens)
         setNote(tt(`${name}が開放されました`, `${name} is now open`))
-        // Start searching that place now, so it is ready by the time Poirot walks there.
-        void prefetch(opens)
+        // Load that place now, so it is ready by the time Poirot walks there.
+        void getExamine(opens, lang)
       }
       appendHistory({
         type: 'examine_location',
@@ -142,7 +131,11 @@ export function useExamine(
       })
     }
     if (opens) void examineClueInBackground(d)
-    if (cursorRef.current < clues.length) return
+    try {
+      await findItem(id, d.itemId, lang)
+    } catch (err) {
+      console.warn('find item failed:', err) // showing the clue again on the next visit tries again
+    }
     await refetchState()
   }
 

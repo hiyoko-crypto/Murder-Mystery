@@ -213,15 +213,19 @@ class GameSession:
         ]
         return {"locations": locations, "items": items}
 
-    def examine_location(self, location_id: str) -> ExamineResult:
-        self._new_location_ids = set()
-        result = self.tracker.examine_location(location_id)
+    def examine_location(self, location_id: str, preview: bool = False) -> ExamineResult:
+        if not preview:
+            self._new_location_ids = set()
+        result = self.tracker.examine_location(location_id, preview=preview)
         return ExamineResult(
             description=self._display_text(result["description"]),
             newly_found=[self._item_info(i) for i in result["newly_found"]],
             already_found=[self._item_info(i) for i in result["already_found"]],
             unlocked_location=None,
         )
+
+    def find_item(self, location_id: str, item_id: str) -> None:
+        self.tracker.find_item(location_id, item_id)
 
     def examine_item(self, item_id: str) -> ItemDetail:
         result = self.tracker.examine_item(item_id)

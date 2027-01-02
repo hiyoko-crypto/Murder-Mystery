@@ -10,11 +10,8 @@ export interface Attempts {
 
 interface GameContextValue {
   unlockedLocations: string[]
-  /** Clues the player has been shown (clues fetched ahead of time stay hidden until revealed). */
+  /** Clues the player has been shown. */
   foundItems: string[]
-  holdItems: (ids: string[]) => void
-  /** Marks a clue as shown; returns true if it was being held back. */
-  releaseItem: (id: string) => boolean
   locationItemCatalog: Record<string, string[]>
   /** Descriptions of found clues in the current language (translated by the backend). */
   itemDescriptions: Record<string, string>
