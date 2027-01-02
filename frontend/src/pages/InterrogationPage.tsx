@@ -430,7 +430,7 @@ export default function InterrogationPage() {
             feedback={rejection.feedback}
             max={rejection.max}
             remaining={rejection.remaining}
-            onClose={() => setRejection(null)}
+            onClose={() => go(-1, 'step')} // back to the location, to look for what was missing
           />
         )}
       </div>

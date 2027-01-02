@@ -1,6 +1,18 @@
 /* 証拠を提示する: the toggle button, the grid of found clues, and the chosen one as a chip. */
 
+.iv__side > .iv__evidence {
+  flex-shrink: 1;
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+}
+
+.iv__evidence-btn {
+  flex-shrink: 0;
+}
+
 .iv__evidence-grid {
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;

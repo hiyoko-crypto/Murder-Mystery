@@ -52,7 +52,7 @@ export default function IndictFeedbackPanel({ feedback, max, remaining, onClose 
           </div>
 
           <footer className="ifp__foot">
-            <button className="nr-sheet-btn" onClick={onClose}>{tt('尋問に戻る', 'Back to questioning')}</button>
+            <button className="nr-sheet-btn" onClick={onClose}>{tt('捜査に戻る', 'Back to the investigation')}</button>
           </footer>
         </div>
       </article>
