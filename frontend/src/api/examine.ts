@@ -77,17 +77,10 @@ export interface IndictResult {
 /** The case is already decided (HTTP 409): an indictment after the last one. */
 export class CaseClosedError extends Error {}
 
-/** What is in a place. Nothing counts as found until findItem is called for it. */
-export async function previewLocation(locationId: string, lang = 'ja'): Promise<ExamineLocationResult> {
-  const res = await fetch(`${BASE}/examine/location/${locationId}?lang=${lang}&preview=true`, { method: 'POST' })
+export async function examineLocation(locationId: string, lang = 'ja'): Promise<ExamineLocationResult> {
+  const res = await fetch(`${BASE}/examine/location/${locationId}?lang=${lang}`, { method: 'POST' })
   if (!res.ok) throw new Error(`examine location ${res.status}`)
   return res.json()
-}
-
-/** The player has now been shown this clue: it counts as found. */
-export async function findItem(locationId: string, itemId: string, lang = 'ja'): Promise<void> {
-  const res = await fetch(`${BASE}/examine/location/${locationId}/found/${itemId}?lang=${lang}`, { method: 'POST' })
-  if (!res.ok) throw new Error(`find item ${res.status}`)
 }
 
 export async function examineItem(itemId: string, lang = 'ja'): Promise<ExamineItemResult> {

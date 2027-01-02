@@ -90,11 +90,9 @@ class LocationTracker:
     # Location examination
     # ------------------------------------------------------------------
 
-    def examine_location(self, location_id: str, preview: bool = False) -> dict:
+    def examine_location(self, location_id: str) -> dict:
         """
         Examine a location: reveal items present, mark as examined.
-        With preview=True only report what is there: nothing is marked as
-        examined or found (used to load a location before the player examines it).
 
         Returns:
             {
@@ -103,8 +101,7 @@ class LocationTracker:
                 "already_found":list of item IDs already in found_items,
             }
         """
-        if not preview:
-            self.examined_locations.add(location_id)
+        self.examined_locations.add(location_id)
         node = self.loader.nodes.get(location_id, {})
 
         description  = node.get("properties", {}).get("room_description", "Nothing notable here.")
@@ -114,8 +111,7 @@ class LocationTracker:
 
         for item_id in items_here:
             if item_id not in self.found_items:
-                if not preview:
-                    self.found_items.add(item_id)
+                self.found_items.add(item_id)
                 newly_found.append(item_id)
             else:
                 already_found.append(item_id)
@@ -125,13 +121,6 @@ class LocationTracker:
             "newly_found":  newly_found,
             "already_found": already_found,
         }
-
-    def find_item(self, location_id: str, item_id: str) -> None:
-        """Mark a single item of a location as found, and the location as examined."""
-        if item_id not in self.get_catalog_items(location_id):
-            raise ValueError(f"Item '{item_id}' is not in location '{location_id}'")
-        self.examined_locations.add(location_id)
-        self.found_items.add(item_id)
 
     # ------------------------------------------------------------------
     # Item examination

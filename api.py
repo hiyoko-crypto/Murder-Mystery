@@ -149,8 +149,7 @@ def health():
 def get_scenario():
     if scenario_json is None:
         raise HTTPException(404, "No scenario JSON found in scenarios/")
-    # The solution stays on the server: it names the killer and explains the case.
-    return {key: value for key, value in scenario_json.items() if key != "solution"}
+    return scenario_json
 
 
 @app.get("/scenarios")
@@ -320,12 +319,11 @@ async def chat(req: ChatRequest):
 
 
 @app.post("/examine/location/{location_id}")
-async def examine_location(location_id: str, lang: str = "ja", preview: bool = False):
-    """preview=true returns the same contents without marking anything as examined or found."""
+async def examine_location(location_id: str, lang: str = "ja"):
     gs = _get_session(lang)
     def _examine():
         set_lang(lang)
-        return gs.examine_location(location_id, preview=preview)
+        return gs.examine_location(location_id)
     result = await asyncio.to_thread(_examine)
     return {
         "description": result.description,
@@ -339,16 +337,6 @@ async def examine_location(location_id: str, lang: str = "ja", preview: bool = F
         ],
         "unlocked_location": result.unlocked_location,
     }
-
-
-@app.post("/examine/location/{location_id}/found/{item_id}")
-def find_item(location_id: str, item_id: str, lang: str = "ja"):
-    """Mark one item as found, when the player is actually shown it."""
-    try:
-        _get_session(lang).find_item(location_id, item_id)
-    except ValueError as e:
-        raise HTTPException(404, str(e))
-    return {"status": "ok"}
 
 
 @app.get("/examine/item/{item_id}")

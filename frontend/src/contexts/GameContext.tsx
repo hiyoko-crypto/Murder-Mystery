@@ -1,9 +1,9 @@
-import { useState, useCallback, useEffect, useRef, type ReactNode } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { resetSession } from '../api/session'
 import { useLanguage } from './languageCtx'
 import { GameCtx, type Attempts } from './gameCtx'
 import { useCaseNotes } from './caseNotesCtx'
-import { resetProgress } from '../utils/gameProgress'
+import { isRevealed, markRevealed, resetProgress } from '../utils/gameProgress'
 import { attemptsFor, loadDifficulty, saveDifficulty, type Difficulty } from '../utils/difficulty'
 import type { Message } from '../types'
 
@@ -21,9 +21,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [unlockedLocations, setUnlockedLocations] = useState<string[]>([])
   const [foundItems, setFoundItems] = useState<string[]>([])
   const [itemDescriptions, setItemDescriptions] = useState<Record<string, string>>({})
-  // /state requests are numbered, so a late answer cannot bring back an older state
-  const askedRef = useRef(0)
-  const appliedRef = useRef(0)
+  const [held, setHeld] = useState<string[]>([])
+  const heldRef = useRef<string[]>([])
   const [locationItemCatalog, setLocationItemCatalog] = useState<Record<string, string[]>>({})
   const [conversations, setConversations] = useState<Record<string, Message[]>>({})
   const [difficulty, setDifficultyState] = useState<Difficulty>(loadDifficulty)
@@ -37,9 +36,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setDifficultyState(d)
   }, [])
 
-  const applyState = useCallback((data: StateResponse, request: number) => {
-    if (request < appliedRef.current) return
-    appliedRef.current = request
+  const applyState = useCallback((data: StateResponse) => {
     const locations = data.available_locations ?? []
     setUnlockedLocations(locations.map((l) => l.id))
     setLocationItemCatalog(
@@ -59,16 +56,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const refetchState = useCallback(async () => {
-    const request = ++askedRef.current
     try {
       const res = await fetch(`/state?lang=${lang}`)
-      if (!res.ok) return null
-      const data: StateResponse = await res.json()
-      applyState(data, request)
-      return data.remaining_attempts ?? null
+      if (!res.ok) return
+      applyState(await res.json())
     } catch {
       // network error — keep existing state
-      return null
     }
   }, [lang, applyState])
 
@@ -76,11 +69,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // promise callbacks, never synchronously inside the effect body.
   useEffect(() => {
     let cancelled = false
-    const request = ++askedRef.current
     fetch(`/state?lang=${lang}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: StateResponse | null) => {
-        if (data && !cancelled) applyState(data, request)
+        if (data && !cancelled) applyState(data)
       })
       .catch(() => {
         // network error — keep existing state
@@ -88,17 +80,38 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true }
   }, [lang, applyState])
 
+  const setHeldBoth = useCallback((next: string[]) => {
+    heldRef.current = next
+    setHeld(next)
+  }, [])
+
+  const holdItems = useCallback((ids: string[]) => {
+    const current = heldRef.current
+    const add = ids.filter(id => !isRevealed(id) && !current.includes(id))
+    if (add.length > 0) setHeldBoth([...current, ...add])
+  }, [setHeldBoth])
+
+  const releaseItem = useCallback((id: string) => {
+    const wasHeld = heldRef.current.includes(id)
+    markRevealed(id)
+    if (wasHeld) setHeldBoth(heldRef.current.filter(x => x !== id))
+    return wasHeld
+  }, [setHeldBoth])
+
+  const visibleFound = useMemo(() => foundItems.filter(id => !held.includes(id)), [foundItems, held])
+
   const resetGame = useCallback(async () => {
     try { await resetSession(attemptsFor(difficulty)) } catch { /* continue anyway */ }
     setUnlockedLocations([])
     setFoundItems([])
     setItemDescriptions({})
     resetProgress()
+    setHeldBoth([])
     setLocationItemCatalog({})
     setConversations({})
     resetNotebook()
     await refetchState()
-  }, [difficulty, refetchState, resetNotebook])
+  }, [difficulty, refetchState, resetNotebook, setHeldBoth])
 
   const getConversation = useCallback(
     (suspectId: string): Message[] => conversations[suspectId] ?? [],
@@ -114,7 +127,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   return (
     <GameCtx.Provider value={{
       unlockedLocations,
-      foundItems,
+      foundItems: visibleFound,
+      holdItems,
+      releaseItem,
       locationItemCatalog,
       itemDescriptions,
       refetchState,

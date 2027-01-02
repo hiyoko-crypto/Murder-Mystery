@@ -10,13 +10,15 @@ export interface Attempts {
 
 interface GameContextValue {
   unlockedLocations: string[]
-  /** Clues the player has been shown. */
+  /** Clues the player has been shown (clues fetched ahead of time stay hidden until revealed). */
   foundItems: string[]
+  holdItems: (ids: string[]) => void
+  /** Marks a clue as shown; returns true if it was being held back. */
+  releaseItem: (id: string) => boolean
   locationItemCatalog: Record<string, string[]>
   /** Descriptions of found clues in the current language (translated by the backend). */
   itemDescriptions: Record<string, string>
-  /** Reads the state again; gives the submissions left, or null when it could not be read. */
-  refetchState: () => Promise<number | null>
+  refetchState: () => Promise<void>
   difficulty: Difficulty
   setDifficulty: (d: Difficulty) => void
   attempts: Attempts
