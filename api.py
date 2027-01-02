@@ -149,7 +149,8 @@ def health():
 def get_scenario():
     if scenario_json is None:
         raise HTTPException(404, "No scenario JSON found in scenarios/")
-    return scenario_json
+    # The solution stays on the server: it names the killer and explains the case.
+    return {key: value for key, value in scenario_json.items() if key != "solution"}
 
 
 @app.get("/scenarios")
